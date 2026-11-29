@@ -77,7 +77,7 @@ Explicit human instructions may authorize a single same-version maintenance push
 
 Verify Pages HTML commit/version stamps and reviewed screenshot hashes, including maintenance releases. Stale HTML cannot satisfy publication checks.
 
-Bind each new maintenance authorization to the immediate parent. Keep the original tag. See [maintenance publication](references/operations.md#same-version-publication).
+Bind each new maintenance authorization to the immediate parent. Keep the original tag. Match the impact plan to the maintenance diff. See [maintenance publication](references/operations.md#same-version-publication).
 
 Deployment BizEvents use application/cloudevent+json; native SDLC deployment events use JSON with required HTTP202. Keep provider fields aligned and validate both transport paths using deployment-bizevents.test.ts. HTTP acceptance remains separate from tenant searchability.
 
