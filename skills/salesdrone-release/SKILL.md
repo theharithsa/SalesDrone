@@ -77,7 +77,7 @@ Explicit human instructions may authorize a single same-version maintenance push
 
 Verify Pages HTML commit/version stamps and reviewed screenshot hashes, including maintenance releases. Stale HTML cannot satisfy publication checks.
 
-For a later explicitly authorized maintenance push, bind the record to that push’s immediate parent, not the immutable original tag. github-release checks the current commit parent and verifies descent from the original tag before preserving it; an earlier maintenance record cannot authorize a subsequent push.
+Bind each new maintenance authorization to the immediate parent. Keep the original tag. See [maintenance publication](references/operations.md#same-version-publication).
 
 Deployment BizEvents use application/cloudevent+json; native SDLC deployment events use JSON with required HTTP202. Keep provider fields aligned and validate both transport paths using deployment-bizevents.test.ts. HTTP acceptance remains separate from tenant searchability.
 
