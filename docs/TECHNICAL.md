@@ -289,5 +289,7 @@ Email Beta stores thread summaries, plain-text and sanitized HTML message bodies
 deduplication keys under workspace server-only Firestore collections. Every
 thread read checks current lead access. Lead resets remove linked message bodies.
 Signed provider receipts are isolated by environment and scheduled work is
-bounded. See [Email Beta](EMAIL.md#lead-correspondence-email-beta) for the
+bounded. The production pilot uses a dedicated sender and signed callback on the
+production environment. The workspace policy is enabled for Admins with an empty
+member allowlist. See [Email Beta](EMAIL.md#lead-correspondence-email-beta) for the
 configuration and operational checks.

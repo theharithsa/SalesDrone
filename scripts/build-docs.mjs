@@ -117,6 +117,7 @@ const screenshots = [
   'email-workspace-demo.jpg',
   'email-preferences-demo.jpg',
   'email-weekly-branded-demo.jpg',
+  'email-weekly-dark-demo.jpg',
   'email-release-announcement-demo.jpg',
   'email-preprod-test-outcome-demo.jpg',
 ];

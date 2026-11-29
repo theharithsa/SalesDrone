@@ -172,7 +172,7 @@ before HTML support remain available as saved text. The inbox shows when an
 attachment is present.
 
 Admins can open **Settings → Workspace → Email notifications → Inbox Beta**.
-The inbox starts off. Admins may grant inbox access to up to 50 active members.
+New workspaces start with the inbox off. The production pilot is enabled for Admins. Admins may grant inbox access to up to 50 active members. Reload the page after saving access so the Email navigation reflects the new policy.
 Each conversation follows current lead view permission. Sending to a linked lead
 requires edit access and a current, contactable email address. Admins manage the
 Unlinked inbox and confirm links, including any suggested unique email match.
