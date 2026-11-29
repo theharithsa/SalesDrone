@@ -45,9 +45,16 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           TAG_SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq '.object.sha') || exit 0
           MAIN_SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-          if [ "$TAG_SHA" = "$GITHUB_SHA" ] && [ "$MAIN_SHA" = "$GITHUB_SHA" ]; then
-            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          if [ "$MAIN_SHA" != "$GITHUB_SHA" ]; then
+            exit 0
           fi
+          if [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
+            # An authorized same-version deployment keeps the original tag.
+            LIVE_VERSION=$(curl -fsS --max-time 12 https://salesdrone.in/version.json) || exit 0
+            jq -e --arg version "$VERSION" --arg commit "$GITHUB_SHA" \
+              '.version == $version and .commit == $commit' <<< "$LIVE_VERSION" > /dev/null || exit 0
+          fi
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
       - if: steps.source.outputs.ready == 'true'
         run: npm ci
       - name: Build public documentation for the published release

@@ -33,3 +33,7 @@ check-release verifies this with read-only GitHub/Hosting evidence; the record c
 authorize another base or published maintenance. See candidate-recovery.mjs/tests.
 
 Ingress readiness uses shared /ingress-health, avoiding Cloud Run reserved suffixes. Non-JSON provider errors hold cutover. Functions already activated requires a forward patch with its planned issue/milestone; the index-only recovery exception does not apply.
+
+## Same-version publication
+
+Retire stale candidate recovery records once their release is published. An explicitly authorized maintenance commit must descend from the original tag and name its immediate production parent. A later authorization needs a fresh record. Roadmap-only refreshes use the exact main and live production version/SHA when the original tag and main commit differ.

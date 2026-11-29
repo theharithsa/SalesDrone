@@ -1,8 +1,8 @@
 {
-  "version": "2.5.2",
-  "baseCommit": "e9a76203b484e6f8122034d75b16f130a31692e7",
+  "version": "2.15.0",
+  "baseCommit": "3b12fea3167811ae111becf6f088a4c120f56d34",
   "authorizedByUser": true,
-  "date": "2026-10-31",
-  "instruction": "See htis why that 0 is here? DOn't do lot of tests. Quickly change this and deploy. Just isssue bug, pr and merge, deploy. No version change.",
-  "reason": "Explicit same-version production maintenance for score evidence presentation, together with the already requested import cleanup feedback fix. Preserve the v2.5.2 tag and identify this one deployment by commit/run."
+  "date": "2026-11-29",
+  "instruction": "Publish now and keep v2.15.0",
+  "reason": "Publish the missing reviewed screenshot, document the verified Inbox Beta rollout, and update the release announcement. Preserve the published v2.15.0 tag and release."
 }
