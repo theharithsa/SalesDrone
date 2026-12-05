@@ -3323,6 +3323,12 @@ export default function App({ onReady }: { onReady: () => void }) {
             lead={modal === 'edit' ? selected || undefined : undefined}
             initialCompany={modal === 'lead' && page === 'companies' ? companyForNewLead : undefined}
             admin={admin}
+            assignment={modal === 'lead' && admin && can('assignments:write') && session ? {
+              members: assignees,
+              creatorUid: session.identity.uid,
+              loading: assigneesLoading,
+              error: assigneesError,
+            } : undefined}
             choices={fieldOptions.values}
             onCancel={() => setModal(null)}
             onSave={async (d, k) => {

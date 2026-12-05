@@ -1,4 +1,4 @@
-export type Assignee = { id: string; name: string; active: boolean };
+export type Assignee = { id: string; name: string; active: boolean; leadAssignable?: boolean };
 export default function AssigneeFilter({
   value,
   onChange,

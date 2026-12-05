@@ -11,6 +11,10 @@ access tokens, account screenshots or exploit credentials in public issues.
 
 ## Trust boundaries
 
+An explicit assignee on lead creation requires current Admin membership and
+assignment permission. The API rechecks authorization inside the transaction,
+including on request replay. Ineligible recipients create no record or alert.
+
 - Google identities must be verified by Firebase Auth; server membership and
   capabilities decide live access. A successful Google login alone grants no data.
 - Protected bootstrap admins are bound to their first verified Auth UID. Other

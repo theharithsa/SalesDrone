@@ -78,6 +78,19 @@ async function fixture({ send, chooseInsight, environment = 'pre-production', al
     at: value => { tick = value; }, ready: value => { ready = value; } };
 }
 
+test('delegated lead creation queues one opted-in assignment email and no outcome email', async () => {
+  const f = await fixture();
+  await f.policy();
+  await f.preferences('rep', { leadUpdates: true });
+  const key = randomUUID();
+  const input = { name: 'Synthetic new lead', phone: '+12025550142', enquiryDate: '2026-11-23',
+    source: 'Website', assignedToUid: 'rep' };
+  const created = (await f.call('admin', 'post', '/leads', input, key).expect(200)).body;
+  await f.call('admin', 'post', '/leads', input, key).expect(200);
+  const jobs = await f.jobs();
+  assert.deepEqual(jobs.map(j => [j.event, j.uid, j.leadId]), [['lead_assigned', 'rep', created.id]]);
+});
+
 test('email controls are scoped, versioned and paused by default', async () => {
   const f = await fixture();
   assert.deepEqual((await f.call('admin', 'get', '/email/settings')).body, { ...emailSettings(), deliveryReady: true });

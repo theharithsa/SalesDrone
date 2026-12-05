@@ -447,6 +447,32 @@ describe('configured enquiry form order', () => {
   });
 });
 
+it('offers an eligible teammate only on the Admin new enquiry form', async () => {
+  const user = userEvent.setup();
+  const onSave = vi.fn().mockResolvedValue(undefined);
+  const assignment = {
+    creatorUid: 'admin', loading: false, error: '',
+    members: [
+      { id: 'admin', name: 'Creator', active: true, leadAssignable: true },
+      { id: 'rep', name: 'Eligible teammate', active: true, leadAssignable: true },
+      { id: 'inactive', name: 'Unavailable teammate', active: false, leadAssignable: false },
+    ],
+  };
+  const { rerender } = render(<LeadForm admin assignment={assignment} onSave={onSave} onCancel={vi.fn()} />);
+  const picker = screen.getByRole('combobox', { name: 'Assign to' });
+  expect(picker).toHaveValue('');
+  expect(within(picker).queryByRole('option', { name: 'Unavailable teammate' })).not.toBeInTheDocument();
+  await user.selectOptions(picker, 'rep');
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Enquiry source' }), 'Website');
+  await user.type(screen.getByRole('textbox', { name: 'Phone number' }), '+12025550147');
+  await user.click(screen.getByRole('button', { name: 'Create enquiry' }));
+  await waitFor(() => expect(onSave).toHaveBeenCalledWith(
+    expect.objectContaining({ assignedToUid: 'rep' }), expect.any(String),
+  ));
+  rerender(<LeadForm assignment={assignment} onSave={onSave} onCancel={vi.fn()} />);
+  expect(screen.queryByRole('combobox', { name: 'Assign to' })).not.toBeInTheDocument();
+});
+
 it('opens saved Product selections and submits several selected choices', async () => {
   const user = userEvent.setup();
   const onSave = vi.fn().mockResolvedValue(undefined);

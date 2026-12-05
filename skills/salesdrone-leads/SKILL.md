@@ -48,7 +48,7 @@ leads, dedupeKeys, requests, leadTransitions, activities, tasks, reminderDeliver
 
 - Normalize contact values without discarding original input; Manual browser creation requires phone and date and permits an empty name. Scoped PAT creation and legacy/import review retain their compatible contact rules. Duplicate overrides must be intentional.
 - Keep stage, call outcome, legacy status and disposition distinct. Archive retains records; the scoped Settings archive browser is read-only and restore is not implemented (#4).
-- Use expectedVersion and idempotency semantics; reauthorize request replays and protect contact-key ownership on edits.
+- Use expectedVersion, reauthorize idempotent replays, and preserve contact-key ownership. Admins with assignment permission may assign new leads to an eligible member.
 - Do-not-contact and needsReview suppress outreach, while administrative tasks can remain. Assignment changes invalidate old inference and delivery eligibility. Archive and reassignment currently cancel all pending tasks; outreach-only behavior is an unresolved policy (#15/#21).
 - Filter server-side with validated custom definitions and identical demo semantics. Preserve bounded scans and cursor bindings; do not fetch the whole workspace to filter in the browser.
 

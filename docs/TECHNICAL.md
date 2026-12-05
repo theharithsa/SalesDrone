@@ -293,3 +293,14 @@ bounded. The production pilot uses a dedicated sender and signed callback on the
 production environment. The workspace policy is enabled for Admins with an empty
 member allowlist. See [Email Beta](EMAIL.md#lead-correspondence-email-beta) for the
 configuration and operational checks.
+
+## Initial lead assignment
+
+Admin lead creation can include a teammate. The transaction rechecks the
+caller's assignment capability and the recipient's active lead access before
+saving the lead and its existing notification. The creator remains the audit
+actor. The assignment email follows existing workspace settings and recipient
+preferences. It records no stage change. The form reuses the existing assignee
+directory. A delegated create adds up to one member read and, when email is
+available, one policy read and two existing queue writes. There is no new poller
+or delivery schedule.
