@@ -802,32 +802,32 @@
   {
     "file": "email-workspace-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "b98e455ce7f9c77acf4e265cf1d9001896b52c119e08ea391dac5f6e501dbdf3",
-    "capturedAt": "2026-11-27",
-    "viewport": "390 x 900 CSS pixels; Chrome viewport override",
-    "capturePixels": "375 x 1318",
-    "version": "2.15.0",
-    "review": "Fictional Admin controls using stubbed email policy and member data. Release announcements are off by default."
+    "sha256": "da0ae7a46276e9d930bfed5c9ba77ba98c82498ce56e4b82d067ded8ce2ffc5f",
+    "capturedAt": "2026-12-05",
+    "viewport": "390 x 1600 CSS pixels at 100% in isolated Chromium",
+    "capturePixels": "390 x 1582",
+    "version": "2.16.0",
+    "review": "Fictional Admin controls with workspace email, announcements and the event switches enabled. No live records."
   },
   {
     "file": "email-release-announcement-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "ee7dde06a011af6447d389785392dcf1c9e49b5d6fb43421af7f289c7628a9a8",
-    "capturedAt": "2026-11-27",
-    "viewport": "390 x 900 CSS pixels; Chrome viewport override",
-    "capturePixels": "390 x 574",
-    "version": "2.15.0",
-    "review": "Synthetic release announcement from the real renderer. Both themes checked at 320, 390, 768 and 1440 CSS pixels."
+    "sha256": "78de949bffb55072173e9424a0b7473e88a4041c32f51fc68fa02d956ba92c75",
+    "capturedAt": "2026-12-05",
+    "viewport": "390 x 1600 CSS pixels at 100% in isolated Chromium",
+    "capturePixels": "390 x 532",
+    "version": "2.16.0",
+    "review": "Rendered release email with synthetic v2.16.0 facts and a Manage email preferences link. Browser preview only."
   },
   {
     "file": "email-preferences-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "f36427285d43a4e2ee939f9a5781853d62d6c87f924210d7afa07affa90b0219",
-    "capturedAt": "2026-11-25T22:17:11.374Z",
-    "viewport": "390 x 1400 CSS pixels; checked in the in-app Chromium browser",
-    "capturePixels": "557 x 1870",
-    "version": "2.15.0",
-    "review": "Member preferences for a fictional account with both digest schedules shown. No live data or account."
+    "sha256": "0e4e67d7565b974dc640d4977f397916f63229050869e433c05f63712569c7a3",
+    "capturedAt": "2026-12-05",
+    "viewport": "390 x 1600 CSS pixels at 100% in isolated Chromium",
+    "capturePixels": "390 x 1454",
+    "version": "2.16.0",
+    "review": "Fictional preferences in the Chromium component fixture. Default categories, release opt-out, and digest controls are visible. No live records."
   },
   {
     "file": "email-weekly-branded-demo.jpg",

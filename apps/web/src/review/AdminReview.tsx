@@ -224,12 +224,12 @@ function AdminReview() {
     async (path: string, method = 'GET', body: any = {}) => {
       const key = path.split('?')[0];
       if (key === '/email/settings')
-        return { version: 1, enabled: false, deliveryReady: false, outcomeRecipientUid: null,
+        return { version: 1, enabled: true, releaseAnnouncementsEnabled: true, deliveryReady: true, outcomeRecipientUid: null,
           events: Object.fromEntries(['invitation','access_ready','lead_assigned','lead_converted','lead_failed',
             'task_assigned','task_completed','task_rescheduled','task_reopened','daily','weekly'].map(event => [event, true])) };
       if (key === '/email/preferences')
-        return { version: 1, leadUpdates: true, taskUpdates: true, dailyEnabled: true, dailyTime: '09:00',
-          weeklyEnabled: true, weeklyTime: '09:00', weeklyDay: 1, timezone: 'Asia/Kolkata', digestInsights: true };
+        return { version: 1, leadUpdates: true, taskUpdates: true, releaseUpdates: true, dailyEnabled: true, dailyTime: '09:00',
+          weeklyEnabled: true, weeklyTime: '09:00', weeklyDay: 1, timezone: 'Asia/Kolkata', digestInsights: false };
       if (key === '/email/deliveries') return { items: [], nextCursor: null };
       if (key === '/email/preview')
         return templatePreview(body.template, 'https://salesdrone.example.test');

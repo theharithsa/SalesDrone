@@ -13,6 +13,7 @@ import { Children, isValidElement, useRef, useState, type FormEvent, type ReactE
 import { localInstant } from '../lib/dates';
 import {Lead, dateOnly} from '../lib/types';
 import { ErrorMessage, SaveButton, useSubmit } from './UI';
+import type { Assignee } from './AssigneeFilter';
 const inputData = (e: FormEvent<HTMLFormElement>) =>
   Object.fromEntries(new FormData(e.currentTarget));
 function arrangeFormFields(
@@ -35,6 +36,7 @@ function arrangeFormFields(
 export function LeadForm({
   lead,
   initialCompany,
+  assignment,
   onSave,
   onCancel,
   admin = false,
@@ -44,6 +46,7 @@ export function LeadForm({
   config?: FieldOptions;
   lead?: Lead;
   initialCompany?: string;
+  assignment?: { members: Assignee[]; creatorUid: string; loading: boolean; error: string };
   onSave: (data: any, key: string) => Promise<void>;
   onCancel: () => void;
   admin?: boolean;
@@ -108,6 +111,7 @@ export function LeadForm({
         setFieldError('');
         if (lead && !d.comments) delete d.comments;
         if (!lead) d.name ??= '';
+        if (lead || !admin || !assignment || !d.assignedToUid) delete d.assignedToUid;
         // Hidden country-code controls still use the configured default for new contacts.
         if (!lead && !visible('countryCode'))
           d.countryCode = choices.countryCode[0];
@@ -301,7 +305,21 @@ export function LeadForm({
       </>,
       config.customFields.filter((field) => !field.deleted),
       lead?.customFields,
-    )}</div>
+    )}
+        {!lead && admin && assignment ? (
+          <label className="material-field">
+            <span className="field-label">Assign to</span>
+            <select name="assignedToUid" disabled={assignment.loading || !!assignment.error}>
+              <option value="">Assign to me</option>
+              {assignment.members.filter(member => member.leadAssignable && member.id !== assignment.creatorUid).map(member => (
+                <option key={member.id} value={member.id}>{member.name}</option>
+              ))}
+            </select>
+            {assignment.loading ? <small role="status">Loading teammates…</small> : null}
+            {assignment.error ? <small>Teammates couldn’t load. You can still create the lead for yourself.</small> : null}
+          </label>
+        ) : null}
+      </div>
       <p className="field-hint">
         New initial discussions and comments are checked for dated follow-ups
         when automatic reminders are enabled. Manual reminders remain available.

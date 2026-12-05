@@ -10,6 +10,7 @@ import {
   validateScreenshotEvidence,
   validateChangeCoverage,
 } from "./readiness-policy.mjs";
+const preProductionCheck = process.env.SDR_PREPROD_CHECK === 'true';
 const read = async (p) => JSON.parse(await readFile(p, "utf8"));
 const { version } = await read("package.json"),
   plan = await read(`releases/${version}.json`),
@@ -30,13 +31,13 @@ validateScreenshotEvidence(
 );
 if (plan.milestone) {
   requireMilestoneReference(plan);
-  if (plan.milestone.readiness !== "ready")
+  if (!preProductionCheck && plan.milestone.readiness !== "ready")
     throw Error(
       "Milestone #" +
         plan.milestone.number +
         " is still in planning; production publication is held",
     );
-  if (process.env.GITHUB_ACTIONS === "true" && process.env.SDR_PREPROD_CHECK !== "true") {
+  if (process.env.GITHUB_ACTIONS === "true" && !preProductionCheck) {
     const event = process.env.GITHUB_EVENT_PATH
       ? JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, "utf8"))
       : {};

@@ -64,12 +64,18 @@ idle schedules and provider usage from pilot metrics before promoting.
 
 Quick stage edits reuse one versioned lead PATCH and the existing refresh. Header order and custom type changes reuse one field-options write and its existing audit. Type changes perform zero lead reads or writes to migrate saved values. These controls add no idle requests.
 
+Default enrollment uses up to six member reads, twelve account/preference
+reads, and up to nineteen writes per temporary worker pass. It adds no
+persistent read after the cursor is complete. First-time member activation
+can add two reads and up to three writes. Delivery volume can increase as
+more users receive mail. Existing daily caps and provider quotas still apply.
+
 ### Release announcement budget
 
 With announcements off, the existing email worker adds zero reads. When enabled,
 one workspace progress read per quarter hour checks whether the published build
 has already been announced. While staging, one transaction reads progress and
-policy and scans up to six member records, adding two queue writes per recipient
+policy and scans up to six member records and release preferences, adding two queue writes per recipient
 and one cursor write per batch. Staging is capped at twelve recipients a day and
 delivery shares the existing thirty-attempt daily cap. No Gemini calls or new
 scheduled function are needed. Measure per-release volume in the production pilot.

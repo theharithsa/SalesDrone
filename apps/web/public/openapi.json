@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SalesDrone by AvinyaTech API",
-    "version": "1.38.0",
+    "version": "1.40.0",
     "description": "Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data."
   },
   "servers": [
@@ -21011,7 +21011,7 @@
       "post": {
         "operationId": "post_leads",
         "summary": "POST /leads",
-        "description": "Requires: leads:create. Personal access token scope: leads:create. Server verifies current membership and assigned/all lead scope. Private responses use Cache-Control: no-store. Customer name is optional. Manual browser entries need a phone number and enquiry date. Approved legacy-review and scoped PAT inputs retain their contact compatibility.",
+        "description": "Requires: leads:create. Personal access token scope: leads:create. Server verifies current membership and assigned/all lead scope. Private responses use Cache-Control: no-store. Customer name is optional. Manual browser entries need a phone number and enquiry date. Approved legacy-review and scoped PAT inputs retain their contact compatibility. Omit assignedToUid to assign the lead to the creator. Only Admins with assignments:write can supply an active member with lead access. PATs also require the assignments:write scope when this field is supplied.",
         "tags": [
           "leads"
         ],
@@ -21376,7 +21376,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LeadInput"
+                "$ref": "#/components/schemas/LeadCreateInput"
               }
             }
           }
@@ -31148,7 +31148,7 @@
       "get": {
         "operationId": "get_lead_assignees",
         "summary": "GET /lead-assignees",
-        "description": "Requires: leads:read. Personal access token scope: people:read. Server verifies current membership and assigned/all lead scope. Private responses use Cache-Control: no-store. Admin-only minimal assignee directory, including inactive members. Google sessions require members:write; PATs require explicit people:read scope. No account email or capabilities are returned.",
+        "description": "Requires: leads:read. Personal access token scope: people:read. Server verifies current membership and assigned/all lead scope. Private responses use Cache-Control: no-store. Admin-only minimal assignee directory, including inactive members. leadAssignable identifies active recipients with lead access. Google sessions require members:write; PATs require explicit people:read scope. No account email or capabilities are returned.",
         "tags": [
           "lead-assignees"
         ],
@@ -45316,6 +45316,198 @@
         },
         "additionalProperties": false
       },
+      "LeadCreateInput": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "phone": {
+            "default": "",
+            "type": "string",
+            "maxLength": 40
+          },
+          "email": {
+            "default": "",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "company": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "jobTitle": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "source": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "location": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "zone": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "enquiryDate": {
+            "default": "",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "stage": {
+            "default": "New",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "comments": {
+            "default": "",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "initialDiscussion": {
+            "default": "",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "followUp1": {
+            "default": "",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "followUp2": {
+            "default": "",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "followUp3": {
+            "default": "",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "followUp4": {
+            "default": "",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "originalPhone": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "originalEnquiryDate": {
+            "default": "",
+            "type": "string",
+            "maxLength": 100
+          },
+          "legacyStatus": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "serial": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "customFields": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^cf_[a-z0-9_]{1,60}$"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 4000
+                },
+                {
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "tags": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "website": {
+            "default": "",
+            "type": "string",
+            "maxLength": 300
+          },
+          "countryCode": {
+            "default": "+91",
+            "type": "string",
+            "pattern": "^\\+\\d{1,3}$"
+          },
+          "allowDuplicate": {
+            "default": false,
+            "type": "boolean"
+          },
+          "needsReview": {
+            "default": false,
+            "type": "boolean"
+          },
+          "assignedToUid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.:-]{0,127}$"
+          }
+        },
+        "additionalProperties": false
+      },
       "LeadPatch": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -46679,6 +46871,10 @@
           "taskUpdates": {
             "type": "boolean"
           },
+          "releaseUpdates": {
+            "type": "boolean",
+            "description": "Omit to retain the saved release announcement choice."
+          },
           "dailyEnabled": {
             "type": "boolean"
           },
@@ -46903,6 +47099,10 @@
           "taskUpdates": {
             "type": "boolean"
           },
+          "releaseUpdates": {
+            "type": "boolean",
+            "description": "Omit to retain the saved release announcement choice."
+          },
           "dailyEnabled": {
             "type": "boolean"
           },
@@ -46939,6 +47139,7 @@
         "required": [
           "leadUpdates",
           "taskUpdates",
+          "releaseUpdates",
           "dailyEnabled",
           "dailyTime",
           "weeklyEnabled",
@@ -50854,7 +51055,8 @@
         "required": [
           "id",
           "name",
-          "active"
+          "active",
+          "leadAssignable"
         ],
         "properties": {
           "id": {
@@ -50864,6 +51066,9 @@
             "type": "string"
           },
           "active": {
+            "type": "boolean"
+          },
+          "leadAssignable": {
             "type": "boolean"
           }
         }

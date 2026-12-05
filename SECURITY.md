@@ -11,6 +11,10 @@ access tokens, account screenshots or exploit credentials in public issues.
 
 ## Trust boundaries
 
+An explicit assignee on lead creation requires current Admin membership and
+assignment permission. The API rechecks authorization inside the transaction,
+including on request replay. Ineligible recipients create no record or alert.
+
 - Google identities must be verified by Firebase Auth; server membership and
   capabilities decide live access. A successful Google login alone grants no data.
 - Protected bootstrap admins are bound to their first verified Auth UID. Other
@@ -72,6 +76,14 @@ Business events describe committed server transactions and use a durable outbox.
 Ingestion is at least once; deduplicate by event.id before aggregating. Application
 data deletion does not automatically erase already exported telemetry. Define tenant
 retention and erasure processes independently. Query permissions differ from ingest.
+
+## Notification email
+
+Production member email requires active membership, a verified Google address,
+applicable preferences and suppression checks. Linked lead or task notices
+recheck current access. An Admin delegates invitation delivery by specifying
+the invite address. Pre-production delivery remains restricted to controlled
+destinations. Inbox Beta continues to use independent access and sender settings.
 
 ## Public repository and documentation
 

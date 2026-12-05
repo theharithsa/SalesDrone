@@ -29,7 +29,7 @@ export function googleIdentity(token) {
       : {}),
   };
 }
-export async function resolveIdentity(store, identity, bootstrapAdminEmails = ADMIN_EMAILS) {
+export async function resolveIdentity(store, identity, bootstrapAdminEmails = ADMIN_EMAILS, onCreated) {
   return store.run(async (tx) => {
     const member = await tx.get(path('members', identity.uid));
     if (bootstrapAdminEmails.includes(identity.email)) {
@@ -53,6 +53,7 @@ export async function resolveIdentity(store, identity, bootstrapAdminEmails = AD
         };
         tx.set(key, { uid: identity.uid });
         tx.set(path('members', identity.uid), m);
+        await onCreated?.(tx, m);
         return m;
       }
     }

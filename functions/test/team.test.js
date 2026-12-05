@@ -212,6 +212,7 @@ test("Team denies non-admin members and invalid query windows; minimal assignee 
   assert.deepEqual(Object.keys(r.body.items[0]).sort(), [
     "active",
     "id",
+    "leadAssignable",
     "name",
   ]);
   assert.equal(r.body.items.length, 3);
@@ -325,7 +326,7 @@ test('read adapter scopes permit only Admin Team and minimal people reads', asyn
   assert.equal(snapshot.body.members.find(m=>m.id==='sdr').calls,1);
   await get('/team/members/sdr/activities?days=7',team.token).expect(200);
   const directory=await get('/lead-assignees',people.token).expect(200);
-  assert.ok(directory.body.items.every(m=>Object.keys(m).sort().join(',')==='active,id,name'));
+  assert.ok(directory.body.items.every(m=>Object.keys(m).sort().join(',')==='active,id,leadAssignable,name'));
   for(const [token,url] of [[lead.token,'/team'],[lead.token,'/lead-assignees'],[team.token,'/lead-assignees'],[people.token,'/team'],[team.token,'/leads']]) await get(url,token).expect(403);
   for(const url of ['/members','/personal-access-tokens','/invitations']) await get(url,team.token).expect(403);
   await request(app).patch('/api/v1/leads/a').set('Authorization','Bearer '+team.token).send({expectedVersion:1,stage:'New'}).expect(403);

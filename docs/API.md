@@ -1,13 +1,13 @@
 # SalesDrone API integration guide
 
-Application release **v2.15.0**, OpenAPI contract **1.38.0**. All application operations
+Application candidate **v2.16.0**, OpenAPI contract **1.40.0**. All application operations
 use `/api/v1`; version numbers for the app and contract are independent.
 
 - [Interactive Swagger portal](https://sales-drone-avinya.firebaseapp.com/api/docs)
 - [Download OpenAPI 3.1 JSON](https://sales-drone-avinya.firebaseapp.com/openapi.json)
 - [Public source contract](openapi.json)
 
-The portal documents all **98 supported operations**, including GET (read), POST
+The portal documents all **119 supported operations**, including GET (read), POST
 (create or an explicit action), PATCH (update), PUT (attachment bytes) and DELETE (removal/revocation).
 Workspace lead-data reset is a separate Admin-only, previewed operation. Try it out performs
 real operations against the signed-in credential's workspace. Use synthetic test
@@ -18,6 +18,26 @@ records for write experiments, and archive them afterward.
 GET /api/v1/companies requires leads:read and applies current lead scope. It returns distinct company keys and display names from active leads. Use the optional case-insensitive name prefix and opaque cursor to page. To list the leads for a company, pass a company exact filter to GET /api/v1/leads.
 
 POST /api/v1/leads/export includes each row’s id and version. In reviewed import update mode, send these as leadId and leadVersion on the corresponding row. A supplied ID must resolve within current access. Preview compares editable nonblank columns, canonicalizes sales stage names and requires explicit review for differing values on a stale version. Changes after review require a refreshed comparison before commit.
+
+## Assign a new lead
+
+Send an optional `assignedToUid` in `POST /api/v1/leads`. Omitting it assigns
+the lead to the creator. Supplying it requires an Admin with `leads:create`
+and `assignments:write`. A personal access token needs both scopes. The
+recipient must be active and have lead read access. Ineligible recipients
+return `400 ASSIGNEE`. The lead, creator attribution, initial assignment and
+notification commit together. The same idempotency key and body never create a
+second lead or notification. The API rechecks the caller's permissions on replay.
+The Admin directory includes a `leadAssignable` indicator.
+
+## Email preferences
+
+Active members can read and update their own preferences with
+`GET/PATCH /api/v1/email/preferences`. Lead updates, shared-task updates,
+digests and release announcements default to on. Saved false values retain
+the opt-out. A PATCH requires `expectedVersion`. Older clients can omit
+`releaseUpdates` to keep the current choice. Only Admins manage workspace
+delivery and event policy.
 
 ## Choose authentication
 

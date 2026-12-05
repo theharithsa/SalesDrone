@@ -47,6 +47,8 @@ A lead’s journey highlights its current stage and lists recorded stage changes
 
 Gemini analyzes new call comments and lead notes for actionable follow-ups. Eligible reminders become tasks with visible dates and Edit/Undo; ambiguous instructions request clarification. Manual reminders, task editing, deletion, snoozing and completion remain available. On-demand dashboard AI summaries and configurable evidence-based scores help prioritize outreach; scores do not independently verify credit, licensing or distance claims.
 
+Admins with assignment access can choose an eligible teammate while creating a lead. The form defaults to assigning the lead to its creator.
+
 The notification bell opens an overlay without losing your place. Assignment and reminder notifications support read/unread state and browser push. Delivery still depends on browser permission, a registered device and platform support.
 
 ![Notifications stay over the current lead page. Synthetic demo data only.](site/assets/screenshots/notifications-demo.jpg)
@@ -274,8 +276,9 @@ Use [`@theharithsa/salesdrone-mcp`](https://github.com/theharithsa/salesdrone-mc
 
 ## Email updates and task digests
 
-Members choose lead and shared-task emails and schedule daily and weekly digests
-under Settings → Personal → Email preferences. Admins set workspace controls,
+Lead, shared-task and release emails and both scheduled task digests are on for
+eligible members by default. Members can turn each off under Settings → Personal
+→ Email preferences. Existing choices stay in effect. Admins set workspace controls,
 preview templates and check delivery under Settings → Workspace → Email
 notifications. Email Beta gives authorized members an inbox for lead correspondence with rich-text compose, formatted HTML replies and a plain-text view. The production pilot is available to Admins. Workspace Admins can grant access to other active members under Inbox Beta. The [email guide](docs/EMAIL.md) describes event rules,
 pre-production verification and rollback.

@@ -77,6 +77,49 @@ async function createLead(s, n = 1, who = 'admin') {
   ).body;
 }
 
+test('only Admins can choose an eligible initial assignee and a replay never duplicates the notification', async () => {
+  const s = setup();
+  await bootstrap(s);
+  await grant(s, 'sdr');
+  await grant(s, 'viewer', 'Viewer');
+  const memberPath = path('members', 'sdr');
+  const member = await s.store.get(memberPath);
+  await s.store.run(tx => tx.set(memberPath, {
+    ...member, capabilities: [...member.capabilities, 'assignments:write'],
+  }));
+  const payload = { ...lead(), assignedToUid: 'sdr' };
+  const denied = await s.call('sdr', 'post', '/leads', payload, randomUUID()).expect(403);
+  assert.equal(denied.body.error.code, 'ADMIN_REQUIRED');
+  const viewerPath = path('members', 'viewer');
+  const viewer = await s.store.get(viewerPath);
+  await s.store.run(tx => tx.set(viewerPath, { ...viewer, capabilities: [] }));
+  for (const assignee of ['missing', 'viewer']) {
+    const invalid = await s.call('admin', 'post', '/leads', { ...payload, assignedToUid: assignee }, randomUUID()).expect(400);
+    assert.equal(invalid.body.error.code, 'ASSIGNEE');
+  }
+  assert.equal(await s.store.count(path('leads')), 0);
+  const directory = (await s.call('admin', 'get', '/lead-assignees').expect(200)).body.items;
+  assert.equal(directory.find(entry => entry.id === 'viewer').leadAssignable, false);
+  assert.equal(directory.find(entry => entry.id === 'sdr').leadAssignable, true);
+  const key = randomUUID();
+  const first = (await s.call('admin', 'post', '/leads', payload, key).expect(200)).body;
+  assert.equal(first.assignedToUid, 'sdr');
+  assert.equal(first.createdByUid, 'admin');
+  assert.equal(first.assignmentRevision, 1);
+  await s.call('sdr', 'get', '/leads/' + first.id).expect(200);
+  const repeated = (await s.call('admin', 'post', '/leads', payload, key).expect(200)).body;
+  assert.equal(repeated.id, first.id);
+  const notifications = await s.store.query('users/sdr/notifications');
+  assert.equal(notifications.filter(row => row.leadId === first.id).length, 1);
+  assert.equal(await s.store.count(path('leads')), 1);
+  const defaultLead = (await s.call('sdr', 'post', '/leads', lead(2), randomUUID()).expect(200)).body;
+  assert.equal(defaultLead.assignedToUid, 'sdr');
+  const adminPath = path('members', 'admin');
+  const admin = await s.store.get(adminPath);
+  await s.store.run(tx => tx.set(adminPath, { ...admin, role: 'SDR' }));
+  await s.call('admin', 'post', '/leads', payload, key).expect(403);
+});
+
 test('both verified Google admins receive equal capabilities; other accounts remain isolated demo users', async () => {
   const s = setup();
   const a = (await s.call('admin', 'get', '/me').expect(200)).body;
