@@ -1,6 +1,6 @@
 # SalesDrone API integration guide
 
-Application candidate **v2.16.0**, OpenAPI contract **1.39.0**. All application operations
+Application candidate **v2.16.0**, OpenAPI contract **1.40.0**. All application operations
 use `/api/v1`; version numbers for the app and contract are independent.
 
 - [Interactive Swagger portal](https://sales-drone-avinya.firebaseapp.com/api/docs)
@@ -29,6 +29,15 @@ return `400 ASSIGNEE`. The lead, creator attribution, initial assignment and
 notification commit together. The same idempotency key and body never create a
 second lead or notification. The API rechecks the caller's permissions on replay.
 The Admin directory includes a `leadAssignable` indicator.
+
+## Email preferences
+
+Active members can read and update their own preferences with
+`GET/PATCH /api/v1/email/preferences`. Lead updates, shared-task updates,
+digests and release announcements default to on. Saved false values retain
+the opt-out. A PATCH requires `expectedVersion`. Older clients can omit
+`releaseUpdates` to keep the current choice. Only Admins manage workspace
+delivery and event policy.
 
 ## Choose authentication
 

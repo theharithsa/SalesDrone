@@ -33,3 +33,12 @@ test('deployment environment rejects missing tenant and dotenv line injection', 
   for (const value of ['bad\nAPP_CHECK_MODE=off', 'bad\rvalue', '   '])
     assert.throws(() => functionEnvironment({DYNATRACE_TENANT_URL:'https://example.live.dynatrace.com',GEMINI_MODEL:value}), /GEMINI_MODEL/);
 });
+
+test('workspace email audience needs no pilot addresses and an invalid audience fails closed', () => {
+  const setup = { DYNATRACE_TENANT_URL: 'https://example.live.dynatrace.com', SDR_EMAIL_ENABLED: 'true' };
+  assert.throws(() => functionEnvironment(setup), /pilot allowlist/);
+  assert.throws(() => functionEnvironment({ ...setup, SDR_EMAIL_AUDIENCE: 'everyone' }), /Invalid email audience/);
+  const values = parseStrict(functionEnvironment({ ...setup, SDR_EMAIL_AUDIENCE: 'workspace', SDR_EMAIL_PILOT_ALLOWLIST: 'ignored@example.test' }));
+  assert.equal(values.SDR_EMAIL_AUDIENCE, 'workspace');
+  assert.equal(values.SDR_EMAIL_PILOT_ALLOWLIST, undefined);
+});

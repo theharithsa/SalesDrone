@@ -283,6 +283,14 @@ Gemini choice constrained to server-generated insights. See
 
 The lead header uses the saved `headerFields` sequence. Quick stage changes go through the existing versioned lead update. An Admin field-type edit updates the configuration document without scanning or rewriting leads. Unchanged custom values stay intact and replacements validate against the active field definition.
 
+### Default notification email
+
+Workspace delivery uses the existing worker. It enrolls up to six members per
+batch in missing future digest schedules and preserves saved opt-outs. The
+enrollment cursor and digest writes share a transaction. Completed enrollment
+adds zero steady-state reads. Release email uses the current member preference
+at staging and again before sending, even if the job was already queued.
+
 ### Lead correspondence
 
 Email Beta stores thread summaries, plain-text and sanitized HTML message bodies, due work and content-free

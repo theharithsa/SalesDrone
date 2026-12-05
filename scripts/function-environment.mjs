@@ -12,11 +12,16 @@ export function functionEnvironment(env) {
     if (typeof value !== 'string' || !value.trim() || /[\r\n]/.test(value))
       throw Error('Missing or invalid deployment parameter: ' + name);
   if (env.SDR_EMAIL_ENABLED === 'true') {
-    const addresses = (env.SDR_EMAIL_PILOT_ALLOWLIST || '').split(',').map(value => value.trim());
-    if (!addresses.length || addresses.length > 20 || addresses.some(value => !/^[^\s,<>@]+@[^\s,<>@]+\.[^\s,<>@]+$/.test(value)))
-      throw Error('Set a valid email pilot allowlist with no more than twenty members.');
+    const audience = env.SDR_EMAIL_AUDIENCE || 'pilot';
+    if (audience !== 'pilot' && audience !== 'workspace') throw Error('Invalid email audience.');
     values.SDR_EMAIL_ENABLED = 'true';
-    values.SDR_EMAIL_PILOT_ALLOWLIST = addresses.join(',');
+    values.SDR_EMAIL_AUDIENCE = audience;
+    if (audience === 'pilot') {
+      const addresses = (env.SDR_EMAIL_PILOT_ALLOWLIST || '').split(',').map(value => value.trim());
+      if (addresses.length > 20 || addresses.some(value => !/^[^\s,<>@]+@[^\s,<>@]+\.[^\s,<>@]+$/.test(value)))
+        throw Error('Set a valid email pilot allowlist with no more than twenty members.');
+      values.SDR_EMAIL_PILOT_ALLOWLIST = addresses.join(',');
+    }
   }
   if (env.SDR_EMAIL_BETA_ENABLED === 'true') {
     const address = env.SDR_EMAIL_BETA_ADDRESS;

@@ -930,9 +930,9 @@ The app’s conversation APIs expose only your own chats. Admin status alone doe
 
 Workspace members and administrators
 
-1. Open Settings > Personal > Email preferences. Choose the lead and shared-task updates you want to receive.
+1. Open Settings > Personal > Email preferences. Turn off any lead, shared-task or release updates you don’t want.
 
-2. Enable the daily or weekly digest, choose the local time and time zone, and save. Turn on AvinyaIntelligence takeaways if you have access and want a highlighted priority.
+2. Daily and weekly digests are on by default. Change the time or turn either digest off, then save. Turn on AvinyaIntelligence takeaways if you have access and want a highlighted priority.
 
 3. Admins configure delivery under Settings > Workspace > Email notifications. Use Template preview to review a sample and Delivery history to check a test.
 
@@ -944,7 +944,7 @@ Emails cover workspace invitations and active access, lead assignments and confi
 
 In pre-production, admins can select Simulated delivery or Simulated bounce in Template preview and check the result in Delivery history.
 
-When an Admin enables release announcements, active workspace members receive a versioned email with highlights and a link to the full public release notes.
+Eligible members receive release highlights and the public notes link. You can turn off announcements from Settings or the Manage email preferences link in the message.
 
 The daily digest shows due and overdue shared tasks, the next deadline and the age of the oldest overdue task. The weekly recap shows completed tasks, leads covered and upcoming work. The on-time statistic is included when the original deadlines are known.
 
@@ -958,7 +958,7 @@ The sender uses generic copy. Lead names, contact details, task titles, private 
 
 **Why did I not get a digest?**
 
-Check that your workspace enabled the digest, your own preference is on, and you have eligible lead tasks. Empty periods, revoked access and the pilot limit can suppress a scheduled delivery.
+Check that your workspace enabled the digest, your own preference is on, and you have eligible lead tasks. Empty periods, revoked access and daily sending limits can suppress a scheduled delivery.
 
 **Why does Delivery history say Accepted?**
 

@@ -152,7 +152,7 @@ import { enqueueAnalysis, AUTO_DEFAULTS, localParts } from './automatic-reminder
 import {
   EmailSettingsPatch, EmailPreferencesPatch, EmailInvitationResend, EmailPreview, EmailTest,
   enqueueEmail, readEmailSettings, MAIL_SETTINGS, readEmailPreferences, saveEmailPreferences,
-  emailOn, writeEmailJob, datePlus,
+  emailOn, emailSettings, ensureEmailSchedules, writeEmailJob, datePlus,
 } from './email-policy.js';
 import { applyEmailReceipt, reserveEmailBudget, verifyEmailReceipt } from './email-delivery.js';
 import { assertTaskRecipient, queueLeadEmails, queueTaskEmail } from './email-events.js';
@@ -527,6 +527,8 @@ export function createApp({
     makeTask(input, member, id, leadId, now());
   const emailReady = () => emailRuntime?.ready() === true;
   const emailTrace = () => telemetry()?.capture()?.traceparent;
+  const initializeMemberEmail = (tx, member) => emailRuntime?.enrollDefaults && emailReady()
+    ? ensureEmailSchedules(tx, member, now()) : undefined;
   const eventMail = (tx, event, identity, context) => emailReady()
     ? enqueueEmail(tx, { event, identity, at: now(), trace: emailTrace(), ...context })
     : null;
@@ -540,7 +542,7 @@ export function createApp({
   }
   router.get('/me', async (req, res, next) => {
     try {
-      const rawMember = await resolveIdentity(store, req.identity, bootstrapAdminEmails);
+      const rawMember = await resolveIdentity(store, req.identity, bootstrapAdminEmails, initializeMemberEmail);
       const m = await effectiveMember(store, rawMember);
       const invitation = !m
         ? await store.get(path('invitations', hash(req.identity.email)))
@@ -598,7 +600,7 @@ export function createApp({
           );
         if (existing?.role === 'Admin')
           throw new AppError(409, 'ADMIN', 'Administrator already has access');
-        tx.set(path('members', req.identity.uid), {
+        const acceptedMember = {
           ...req.identity,
           id: req.identity.uid,
           role: inv.role,
@@ -606,7 +608,9 @@ export function createApp({
           scope: inv.scope,
           active: true,
           version: (existing?.version || 0) + 1,
-        });
+        };
+        tx.set(path('members', req.identity.uid), acceptedMember);
+        await initializeMemberEmail(tx, acceptedMember);
         tx.set(p, { ...inv, active: false, acceptedUid: req.identity.uid });
         const id = uid();
         const settingsChanges = await tracking.changes();
@@ -917,7 +921,8 @@ export function createApp({
     const input = parse(EmailSettingsPatch, req.body);
     return mutate(req, 'members:write', async (tx, member) => {
       assertAdmin(member);
-      const current = await readEmailSettings(tx);
+      const stored = await tx.get(MAIL_SETTINGS);
+      const current = emailSettings(stored);
       assertVersion(current, input.expectedVersion);
       if (input.outcomeRecipientUid) {
         const recipient = await effectiveMember(tx, await tx.get(path('members', input.outcomeRecipientUid)));
@@ -931,7 +936,7 @@ export function createApp({
           Object.keys(current.events).every(event => current.events[event] === values.events[event]))
         return { ...current, deliveryReady: emailReady() };
       const next = { ...values, version: current.version + 1 };
-      tx.set(MAIL_SETTINGS, { ...next, updatedAt: now(), updatedByUid: member.uid });
+      tx.set(MAIL_SETTINGS, { ...stored, ...next, updatedAt: now(), updatedByUid: member.uid });
       return { ...next, deliveryReady: emailReady() };
     });
   });
@@ -2517,6 +2522,7 @@ export function createApp({
         version: old.version + 1,
       };
       tx.set(path('members', m.uid), m);
+      if (!old.active || !old.capabilities.includes('leads:read')) await initializeMemberEmail(tx, m);
       if (!old.active && m.active)
         await eventMail(tx, 'access_ready', m.uid + ':' + m.version, { uid: m.uid, sourceVersion: m.version });
       return m;

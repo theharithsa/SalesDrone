@@ -4,10 +4,12 @@ import { AppError } from './contracts.js';
 import { digestFacts } from './email-digests.js';
 import {
   deliveryKey, emailOn, emailPreferencePath, emailPreferences, EMAIL_MILLIS,
+  emailSettings, ensureEmailSchedules, MAIL_SETTINGS,
   readEmailSettings, readEmailPreferences, scheduleKey, weekStart, writeDigestSchedule, writeEmailJob,
 } from './email-policy.js';
 import { EMAIL_FROM, digestCopy, sampleDigest, renderEmail, LEGACY_TEMPLATE_VERSION, TEMPLATE_VERSION } from './email-templates.js';
 import { betaPolicyPath } from './email-beta.js';
+import { documentKey } from './store.js';
 import { stageReleaseAnnouncements } from './email-release-announcement.js';
 import { readResearchSettings } from './lead-research-settings.js';
 import { resetActive, RESET_STATE } from './lead-data-reset.js';
@@ -37,6 +39,39 @@ export async function reserveEmailBudget(tx, kind, at) {
   if (count >= counters[kind] || beta && totalSends >= counters.sends) return false;
   tx.set(location, { ...prior, id, [kind]: count + 1, ...(beta ? { sends: totalSends + 1 } : {}) });
   return true;
+}
+
+async function prepareEmailSettings(store, config, at) {
+  const saved = await store.get(MAIL_SETTINGS);
+  if (!config.enrollDefaults || saved?.defaultEnrollment?.done) return emailSettings(saved);
+
+  // The regular worker enrolls a bounded slice. The cursor commits with the
+  // schedules so retries cannot miss a member or recreate their choices.
+  return store.run(async tx => {
+    const current = await tx.get(MAIL_SETTINGS);
+    const enrollment = current?.defaultEnrollment;
+    const settings = emailSettings(current);
+    if (enrollment?.done) return settings;
+    if (!enrollment && (!settings.enabled || !settings.releaseAnnouncementsEnabled)) {
+      settings.enabled = true;
+      settings.releaseAnnouncementsEnabled = true;
+      settings.version++;
+    }
+    const members = await tx.query(path('members'), {
+      order: '__name__', ...(enrollment?.cursor ? { after: [enrollment.cursor] } : {}),
+      limit: batchLimit, fields: ['active', 'capabilities'],
+    });
+    for (const member of members) {
+      await ensureEmailSchedules(tx, { ...member, uid: documentKey(member) }, at);
+    }
+    tx.set(MAIL_SETTINGS, { ...current, ...settings, defaultEnrollment: {
+      cursor: members.length ? documentKey(members.at(-1)) : enrollment?.cursor ?? null,
+      done: members.length < batchLimit,
+      startedAt: enrollment?.startedAt ?? at,
+      updatedAt: at,
+    } });
+    return settings;
+  });
 }
 
 export async function stageScheduledDigests({ store, at, telemetry, settings: policy }) {
@@ -108,8 +143,13 @@ async function sendContext(store, config, job, at) {
   const member = await effectiveMember(store, await store.get(path('members', job.uid)));
   if (!member?.active || (job.event === 'test' && member.role !== 'Admin')) return null;
   if (job.event === 'access_ready' && member.version !== job.sourceVersion) return null;
-  if (job.event === 'release' && config.environment !== 'production') return null;
-  if (job.event === 'test' || job.event === 'access_ready' || job.event === 'release')
+  if (job.event === 'release') {
+    if (config.environment !== 'production') return null;
+    const prefs = await readEmailPreferences(store, member.uid);
+    if (!prefs.releaseUpdates) return null;
+    return { email: await config.verifiedEmail(member), member, prefs };
+  }
+  if (job.event === 'test' || job.event === 'access_ready')
     return { email: await config.verifiedEmail(member), member };
 
   if (!member.capabilities.includes('leads:read') || resetActive(await store.get(RESET_STATE))) return null;
@@ -145,7 +185,7 @@ function routeRecipient(config, address, { scenario, event }) {
     if (scenario === 'bounce') return 'bounced@resend.dev';
     return config.testInbox || 'delivered@resend.dev';
   }
-  return event === 'release' || config.allowlist?.includes(address) ? address : null;
+  return config.workspaceAudience || event === 'release' || config.allowlist?.includes(address) ? address : null;
 }
 
 async function prepareEmail({ store, config, job, context, at, telemetry }) {
@@ -245,7 +285,7 @@ async function settleEmail(store, job, at, result) {
 export async function dispatchEmails({ store, config, betaEmail, at, telemetry }) {
   const stats = { accepted: 0, failed: 0, delayed: 0, suppressed: 0 };
   if (!config.ready()) return stats;
-  const settings = await readEmailSettings(store);
+  const settings = await prepareEmailSettings(store, config, at);
   await stageScheduledDigests({ store, at, telemetry, settings });
   try {
     const staged = await stageReleaseAnnouncements({ store, config, settings, at, telemetry });

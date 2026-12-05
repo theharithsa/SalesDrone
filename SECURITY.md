@@ -77,6 +77,14 @@ Ingestion is at least once; deduplicate by event.id before aggregating. Applicat
 data deletion does not automatically erase already exported telemetry. Define tenant
 retention and erasure processes independently. Query permissions differ from ingest.
 
+## Notification email
+
+Production member email requires active membership, a verified Google address,
+applicable preferences and suppression checks. Linked lead or task notices
+recheck current access. An Admin delegates invitation delivery by specifying
+the invite address. Pre-production delivery remains restricted to controlled
+destinations. Inbox Beta continues to use independent access and sender settings.
+
 ## Public repository and documentation
 
 Never publish lead spreadsheets, exports, source notes, real contact records,

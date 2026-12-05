@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2.16.0",
-  "summary": "Verify Admin-only lead assignment during enquiry creation in pre-production. Calendar work remains in the planned milestone.",
+  "summary": "Stage Admin assignment during enquiry creation and default-on workspace email with saved member opt-outs.",
   "modules": [
     "salesdrone-leads",
     "salesdrone-notifications",
@@ -14,53 +14,62 @@
     "docs/TECHNICAL.md",
     "docs/PRODUCT-GUIDE.md",
     "docs/SETTINGS.md",
-    "docs/RELEASE-GOVERNANCE.md"
+    "docs/RELEASE-GOVERNANCE.md",
+    "docs/EMAIL.md",
+    "docs/FINOPS.md"
   ],
-  "settingsSections": [],
+  "settingsSections": [
+    "email-preferences",
+    "email-workspace"
+  ],
   "api": {
     "status": "changed",
-    "reason": "Add an optional initial assignee on lead creation and an eligibility indicator in the Admin directory. Existing create requests assign to the caller.",
-    "contractVersion": "1.39.0",
-    "permissions": "Require an active Admin with leads:create and assignments:write for explicit assignment. Personal access tokens also need both scopes.",
+    "reason": "Add the optional initial assignee, directory eligibility flag and personal release preference to the existing contracts.",
+    "contractVersion": "1.40.0",
+    "permissions": "Only Admins with lead creation and assignment access or both PAT scopes can set an initial assignee. Email preferences belong to the current member. Workspace email controls stay Admin-only.",
     "tests": [
       "functions/test/app.test.js",
       "functions/test/email.test.js",
       "functions/test/emulator.integration.js",
-      "functions/test/team.test.js"
+      "functions/test/team.test.js",
+      "tests/function-environment.test.ts"
     ]
   },
   "observability": {
     "metrics": {
       "status": "existing",
-      "reason": "Reuse existing scoped request, committed lead creation, delivery and deployment signals. Add no recipient identifiers or labels.",
+      "reason": "Reuse scoped lead traces and email worker delivery signals. Enrollment adds bounded worker work and stores progress without exporting recipient identities.",
       "tests": [
-        "functions/test/observability.test.js"
+        "functions/test/observability.test.js",
+        "functions/test/email.test.js"
       ]
     },
     "traces": {
       "status": "existing",
-      "reason": "Reuse existing scoped request, committed lead creation, delivery and deployment signals. Add no recipient identifiers or labels.",
+      "reason": "Reuse scoped lead traces and email worker delivery signals. Enrollment adds bounded worker work and stores progress without exporting recipient identities.",
       "tests": [
-        "functions/test/observability.test.js"
+        "functions/test/observability.test.js",
+        "functions/test/email.test.js"
       ]
     },
     "logs": {
       "status": "existing",
-      "reason": "Reuse existing scoped request, committed lead creation, delivery and deployment signals. Add no recipient identifiers or labels.",
+      "reason": "Reuse scoped lead traces and email worker delivery signals. Enrollment adds bounded worker work and stores progress without exporting recipient identities.",
       "tests": [
-        "functions/test/observability.test.js"
+        "functions/test/observability.test.js",
+        "functions/test/email.test.js"
       ]
     },
     "businessEvents": {
       "status": "existing",
-      "reason": "Reuse existing scoped request, committed lead creation, delivery and deployment signals. Add no recipient identifiers or labels.",
+      "reason": "Reuse committed lead and personal settings events, and existing email delivery outcomes. No new business event for one-time scheduling defaults.",
       "tests": [
         "functions/test/observability.test.js"
       ]
     },
     "deploymentEvents": {
       "status": "changed",
-      "reason": "Reuse existing scoped request, committed lead creation, delivery and deployment signals. Add no recipient identifiers or labels.",
+      "reason": "Reuse the exact-version GitHub Actions verification and deployment signals for the candidate.",
       "tests": [
         "tests/release-readiness.test.ts"
       ]
@@ -84,7 +93,7 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Verify exact pre-production version and commit. Exercise the Admin picker, the default self assignment, recipient validation, a forbidden member request, scope visibility, and replay without duplicate notifications using synthetic fixtures. Record production readiness separately after all milestone issues are verified.",
+  "manualVerification": "Verify the exact pre-production build, synthetic Admin assignment and email defaults and opt-outs. Confirm the recipient boundary, bounded rollout, release marker and production email readiness before promotion.",
   "milestone": {
     "number": 75,
     "title": "v2.16.0 \u2014 CalendarService",
@@ -97,8 +106,14 @@
       274,
       275,
       279,
-      314
+      314,
+      316
     ],
     "readiness": "planning"
-  }
+  },
+  "screenshots": [
+    "email-preferences-demo.jpg",
+    "email-workspace-demo.jpg",
+    "email-release-announcement-demo.jpg"
+  ]
 }

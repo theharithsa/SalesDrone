@@ -2,7 +2,7 @@ import { releaseNotesUrl } from './email-release-links.js';
 
 export const EMAIL_FROM = 'SalesDrone <notifications@salesdrone.in>';
 export const LEGACY_TEMPLATE_VERSION = 2;
-export const TEMPLATE_VERSION = 3;
+export const TEMPLATE_VERSION = 4;
 export const templateInfo = {
   invitation: ['Workspace', 'You’re invited to SalesDrone', 'A workspace admin invited you to SalesDrone. Sign in with the Google account that received this invitation.', 'Accept invitation'],
   access_ready: ['Workspace', 'Your SalesDrone access is ready', 'A workspace admin approved your access. Sign in to get started.', 'Open SalesDrone'],
@@ -45,6 +45,7 @@ export function renderEmail({ template, origin, preprod = false, preview = false
   // The sandboxed srcdoc preview can load only the current site's public assets.
   const font = preview ? fontPath : new URL(fontPath, origin).href;
   const adaptiveMark = templateVersion >= 3;
+  const legacyReleaseFooter = release && templateVersion < 4;
   const asset = path => preview ? path : new URL(path, origin).href;
   const mark = asset(adaptiveMark ? '/brand/salesdrone-email-mark-light.png' : markPath);
   const darkMark = adaptiveMark ? asset('/brand/salesdrone-email-mark-dark.png') : null;
@@ -77,7 +78,7 @@ export function renderEmail({ template, origin, preprod = false, preview = false
     ...(takeaway ? [heading, takeaway] : []), ...supporting,
     ...(release?.highlights || []).map(line => '- ' + line),
     action + ': ' + href.href,
-    release ? 'Sent to active SalesDrone workspace members.' : 'Manage email preferences: ' + settings,
+    legacyReleaseFooter ? 'Sent to active SalesDrone workspace members.' : 'Manage email preferences: ' + settings,
   ].filter(Boolean).join('\n\n');
   const statCells = (content?.stats || []).map(([count, label]) =>
     '<td class="metric" width="' + Math.floor(100 / content.stats.length) + '%" valign="top" style="padding:12px 6px;text-align:center">' +
@@ -135,7 +136,7 @@ export function renderEmail({ template, origin, preprod = false, preview = false
         '<li style="margin-bottom:6px">' + escape(line) + '</li>').join('') + '</ul>') : '') +
     section(cta) +
     '<tr><td class="pad footer muted" style="border-top:1px solid ' + theme.border + ';padding:12px 24px;font-size:12px;line-height:20px;color:' + theme.muted + '">' +
-    (preview ? 'Synthetic template preview' : release ? 'Sent to active SalesDrone workspace members.' : '<a href="' + escape(settings) + '" style="color:' + theme.accent + '">Manage email preferences</a>') +
+    (preview ? 'Synthetic template preview' : legacyReleaseFooter ? 'Sent to active SalesDrone workspace members.' : '<a href="' + escape(settings) + '" style="color:' + theme.accent + '">Manage email preferences</a>') +
     '</td></tr></table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>';
   return { subject, html, text };
 }
