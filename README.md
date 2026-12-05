@@ -47,6 +47,8 @@ A lead’s journey highlights its current stage and lists recorded stage changes
 
 Gemini analyzes new call comments and lead notes for actionable follow-ups. Eligible reminders become tasks with visible dates and Edit/Undo; ambiguous instructions request clarification. Manual reminders, task editing, deletion, snoozing and completion remain available. On-demand dashboard AI summaries and configurable evidence-based scores help prioritize outreach; scores do not independently verify credit, licensing or distance claims.
 
+Admins with assignment access can choose an eligible teammate while creating a lead. The form defaults to assigning the lead to its creator.
+
 The notification bell opens an overlay without losing your place. Assignment and reminder notifications support read/unread state and browser push. Delivery still depends on browser permission, a registered device and platform support.
 
 ![Notifications stay over the current lead page. Synthetic demo data only.](site/assets/screenshots/notifications-demo.jpg)

@@ -35,7 +35,14 @@ export const contactKeys = (l) =>
   ]
     .filter(Boolean)
     .map(hash);
-export async function prepareLead(tx, input, { uid, id, now, member }) {
+export function isLeadAssignee(member) {
+  return member?.active === true && member.capabilities?.includes('leads:read') === true;
+}
+export async function requireLeadAssignee(tx, uid) {
+  if (!isLeadAssignee(await tx.get(path('members', uid))))
+    throw new AppError(400, 'ASSIGNEE', 'Choose an active member with lead access');
+}
+export async function prepareLead(tx, input, { uid, id, now, member, assignedToUid = uid }) {
   const lead = normalizeLead(input);
   const keys = contactKeys(lead);
   const matches = await Promise.all(
@@ -51,7 +58,7 @@ export async function prepareLead(tx, input, { uid, id, now, member }) {
   const record = {
     ...fields,
     id,
-    assignedToUid: uid,
+    assignedToUid,
     assignmentRevision: 1,
     createdByUid: uid,
     createdAt: now,

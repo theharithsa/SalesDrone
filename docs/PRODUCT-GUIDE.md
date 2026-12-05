@@ -1,6 +1,6 @@
 # SalesDrone product handbook
 
-Version 2.15.0
+Version 2.16.0
 
 [Complete settings reference](SETTINGS.md) · [API guide](API.md) · [Technical architecture](TECHNICAL.md)
 
@@ -112,7 +112,7 @@ No. Stage chips show current assignment, and recorded stage-change counts show a
 
 Members; actions depend on capability
 
-1. Open Leads and select New enquiry. Complete the required name and contact information and any workspace-specific fields. Save once and wait for confirmation.
+1. Open Leads and select New enquiry. Enter the required phone number, enquiry date and any workspace-specific fields. Admins with assignment access can use Assign to to choose an eligible teammate. Leave Assign to me selected to keep the lead. Save once and wait for confirmation.
 
 2. Enter text and run search. Open Filters to choose the search field, stage or source; choose Filter any column for company, city, sector, name, dates or supported custom fields.
 

@@ -9,6 +9,11 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-06
+
+### Added
+- Admins can assign a new enquiry to an eligible teammate before saving. The default keeps the lead assigned to its creator.
+
 ## [2.15.0] - 2026-11-29
 
 ### Added

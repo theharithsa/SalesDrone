@@ -34,7 +34,9 @@ development and pre-production verification. If the candidate is unready or
 there is nothing to ship, skip the window and explicitly carry unfinished
 issues forward.
 
-Pre-production can deploy repeatedly. Keep the app version fixed, for example
+Pre-production can deploy a candidate while its milestone is in planning.
+Production promotion requires a ready plan and verified milestone scope. Keep
+the app version fixed across pre-production builds, for example
 `2.14.0`, and distinguish builds by commit, GitHub Actions run and attempt,
 and artifact identity where available. A label such as `2.14.0 · build 3` can
 display that build separately. Patch versions such as `2.14.1` identify actual
