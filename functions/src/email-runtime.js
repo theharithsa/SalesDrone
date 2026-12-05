@@ -37,13 +37,15 @@ export function createEmailConfig({ environment, origin, chooseInsight, env = pr
   const preprod = environment === 'pre-production';
   const enabled = () => env.SDR_EMAIL_ENABLED === 'true' && env.FUNCTIONS_EMULATOR !== 'true';
   const allowlist = (env.SDR_EMAIL_PILOT_ALLOWLIST || '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean);
+  const workspaceAudience = environment === 'production' && env.SDR_EMAIL_AUDIENCE === 'workspace';
   const ready = () => enabled() && (preprod
     ? /^re_/.test(env.SDR_RESEND_API_KEY || '') && /^whsec_/.test(env.SDR_RESEND_WEBHOOK_SECRET || '')
-    : allowlist.length > 0 && allowlist.length <= 20);
+    : workspaceAudience || (allowlist.length > 0 && allowlist.length <= 20));
   const productionKey = productionSecret('SALESDRONE_RESEND_API_KEY', credential, fetchImpl);
   const productionHook = productionSecret('SALESDRONE_RESEND_WEBHOOK_SECRET', credential, fetchImpl);
   return {
-    environment, origin, ready, allowlist, chooseInsight,
+    environment, origin, ready, allowlist, workspaceAudience, chooseInsight,
+    enrollDefaults: preprod || workspaceAudience,
     release: preprod ? null : { current: BUILD_RELEASE, read: current => fetchReleaseAnnouncement(current, fetchImpl) },
     testInbox: preprod ? env.SDR_EMAIL_TEST_INBOX?.trim().toLowerCase() : null,
     send: resendClient(() => ready() ? preprod ? env.SDR_RESEND_API_KEY : productionKey() : null, fetchImpl),

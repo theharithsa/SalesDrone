@@ -76,6 +76,8 @@ for (const name of ['EmailSettings', 'EmailPreferences']) {
     required: [...Object.keys(properties), 'version', ...(name === 'EmailSettings' ? ['deliveryReady'] : [])],
   };
 }
+schemas.EmailPreferences.properties.releaseUpdates.description = 'Personal release announcement preference. Defaults to true until explicitly disabled.';
+schemas.EmailPreferencesPatch.properties.releaseUpdates.description = 'Omit to retain the saved release announcement choice.';
 schemas.ImportInput.properties.statusField.description =
   'Reviewed imports only. New browser uploads default to legacyStatus (Enquiry status): retain workbook text unless explicitly remapped. Choose none, an available built-in category or custom text/select field. Hidden/retired targets and targets already supplied by another mapped column are rejected. Non-text categories require configured values. Omission preserves legacy stage mapping for old API clients. Original sourceStatus remains in permission-filtered import row details.';
 schemas.ImportCommit = {
@@ -1477,7 +1479,7 @@ const spec = {
   openapi: '3.1.0',
   info: {
     title: 'SalesDrone by AvinyaTech API',
-    version: '1.39.0',
+    version: '1.40.0',
     description:
       'Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data.',
   },

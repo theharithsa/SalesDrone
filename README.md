@@ -276,8 +276,9 @@ Use [`@theharithsa/salesdrone-mcp`](https://github.com/theharithsa/salesdrone-mc
 
 ## Email updates and task digests
 
-Members choose lead and shared-task emails and schedule daily and weekly digests
-under Settings → Personal → Email preferences. Admins set workspace controls,
+Lead, shared-task and release emails and both scheduled task digests are on for
+eligible members by default. Members can turn each off under Settings → Personal
+→ Email preferences. Existing choices stay in effect. Admins set workspace controls,
 preview templates and check delivery under Settings → Workspace → Email
 notifications. Email Beta gives authorized members an inbox for lead correspondence with rich-text compose, formatted HTML replies and a plain-text view. The production pilot is available to Admins. Workspace Admins can grant access to other active members under Inbox Beta. The [email guide](docs/EMAIL.md) describes event rules,
 pre-production verification and rollback.

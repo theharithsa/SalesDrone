@@ -13,6 +13,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 ### Added
 - Admins can assign a new enquiry to an eligible teammate before saving. The default keeps the lead assigned to its creator.
+- Lead, shared-task, digest and release emails are on by default for eligible members. Members can turn each category off in Email preferences. Existing opt-outs are preserved.
 
 ### Security
 - Updated transitive process-launch and WebSocket dependencies to address critical audit findings.

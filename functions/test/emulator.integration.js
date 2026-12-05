@@ -1795,7 +1795,7 @@ test('email test jobs and receipt states survive the real Firestore and Google A
   const key = Buffer.alloc(32, 37), emailId = randomUUID();
   let sends = 0;
   const config = {
-    environment: 'pre-production', origin: 'https://salesdrone-preprod.example.test',
+    environment: 'pre-production', origin: 'https://salesdrone-preprod.example.test', enrollDefaults: true,
     ready: () => true, webhookSecret: () => 'whsec_' + key.toString('base64'),
     verifiedEmail: async member => {
       const account = await auth.getUser(member.uid);
@@ -1821,7 +1821,20 @@ test('email test jobs and receipt states survive the real Firestore and Google A
   const queued = await testSend().expect(200);
   assert.equal((await testSend().expect(200)).body.id, queued.body.id);
   const drain = () => dispatchEmails({ store, config, at });
-  await Promise.all([drain(), drain()]);
+  for (let pass = 0; pass < 5; pass++) await Promise.all([drain(), drain()]);
+  const policy = (await user('get', '/email/settings').expect(200)).body;
+  assert.equal(policy.enabled, true);
+  const prefs = await store.get(path('emailPreferences', recipient.uid));
+  assert.equal(prefs.releaseUpdates, true);
+  assert.ok(prefs.scheduled.daily);
+  assert.ok(prefs.scheduled.weekly);
+  assert.equal((await store.query(path('emailSchedules'), { filters: [['uid', '==', recipient.uid]] })).length, 2);
+  const {version, scheduled: _, id: _id, ...input} = prefs;
+  await user('patch', '/email/preferences', memberToken).send({ ...input, expectedVersion: version,
+    dailyEnabled: false, weeklyEnabled: false, releaseUpdates: false }).expect(200);
+  await drain();
+  assert.equal((await store.get(path('emailPreferences', recipient.uid))).releaseUpdates, false);
+  assert.equal((await store.query(path('emailSchedules'), { filters: [['uid', '==', recipient.uid]] })).length, 0);
   assert.equal(sends, 1);
   assert.equal((await store.get(path('emailJobs', queued.body.id))).state, 'Accepted');
   const raw = JSON.stringify({

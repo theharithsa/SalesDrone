@@ -1,4 +1,4 @@
-import { emailOn, readEmailSettings, writeEmailJob } from './email-policy.js';
+import { emailOn, emailPreferencePath, readEmailSettings, writeEmailJob } from './email-policy.js';
 import { documentKey } from './store.js';
 import { path } from './policy.js';
 
@@ -59,10 +59,11 @@ export async function stageReleaseAnnouncements({ store, config, settings, at, t
     const rows = await tx.query(path('members'), {
       order: '__name__', ...(progress?.cursor ? { after: [progress.cursor] } : {}), limit, fields: ['active'],
     });
+    const recipients = rows.filter(row => row.active === true).map(documentKey);
+    const preferences = await tx.getAll(recipients.map(emailPreferencePath), ['releaseUpdates']);
     let queued = 0;
-    for (const row of rows) {
-      if (row.active !== true) continue;
-      const uid = documentKey(row);
+    for (const [index, uid] of recipients.entries()) {
+      if (preferences[index]?.releaseUpdates === false) continue;
       writeEmailJob(tx, {
         event: 'release', identity: facts.version + ':' + uid, uid,
         at, settings: policy, releaseFacts: facts, trace: telemetry?.capture?.()?.traceparent,

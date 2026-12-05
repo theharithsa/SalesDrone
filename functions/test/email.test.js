@@ -24,7 +24,7 @@ const basicTask = { id: 'shared', title: 'Internal task title', leadId: lead.id,
   dueAt: '2026-11-23T07:00:00.000Z', timezone: 'Asia/Kolkata', creatorUid: 'admin', recipientUid: rep.uid,
   state: 'Pending', createdAt: '2026-11-21T00:00:00.000Z', version: 1, completedAt: null };
 
-async function fixture({ send, chooseInsight, environment = 'pre-production', allowlist, release } = {}) {
+async function fixture({ send, chooseInsight, environment = 'pre-production', allowlist, release, workspaceAudience = false } = {}) {
   let tick = initial, ready = true;
   const transport = [];
   const base = memoryStore({
@@ -34,7 +34,7 @@ async function fixture({ send, chooseInsight, environment = 'pre-production', al
   });
   const store = observableStore(base);
   const config = {
-    environment, allowlist, release,
+    environment, allowlist, release, workspaceAudience, enrollDefaults: workspaceAudience,
     origin: environment === 'production' ? 'https://example-production.test' : 'https://example-preprod.test',
     webhookSecret: () => signatureSecret, ready: () => ready, verifiedEmail: async member => member.email,
     chooseInsight,
@@ -393,7 +393,7 @@ test('weekly recap counts distinct accessible leads and prior week, and its link
   assert.equal(facts.onTime, 1);
   assert.equal(facts.priorWeek, 1);
   await f.policy();
-  await f.preferences('rep', { weeklyEnabled: true });
+  await f.preferences('rep', { weeklyEnabled: true, dailyEnabled: false });
   f.at(slot.at);
   assert.equal((await f.drain()).accepted, 1);
   assert.match(f.transport[0].payload.text, /status=Completed&from=2026-11-16&until=2026-11-23/);
@@ -476,6 +476,9 @@ test('release email requires matching published documentation and embeds only fi
   assert.match(email.html, /Open &lt;new&gt; tools/);
   assert.ok(email.html.includes('href="https://theharithsa.github.io/SalesDrone/release-notes/v2.15.0.html"'));
   assert.match(email.text, /Open <new> tools/);
+  assert.ok(email.html.includes('href="https://salesdrone.in/settings?section=email-preferences"'));
+  assert.match(email.text, /Manage email preferences/);
+  assert.doesNotMatch(renderEmail({ template: 'release', origin: 'https://salesdrone.in', facts, templateVersion: 3 }).text, /Manage email preferences/);
 });
 
 test('release broadcast is explicitly enabled, production only, and once per currently eligible member', async () => {
@@ -511,4 +514,63 @@ test('unattempted release mail waits for the next UTC day when the shared send c
   assert.equal(f.transport.length, 0);
   f.at('2026-11-24T00:00:00.000Z');
   assert.equal((await f.drain()).accepted, 2);
+});
+
+test('workspace rollout enrolls missing digest schedules and preserves account and workspace opt-outs', async () => {
+  const f = await fixture({ environment: 'production', workspaceAudience: true });
+  await f.policy({ enabled: false });
+  await f.preferences('rep', { leadUpdates: false, taskUpdates: false, releaseUpdates: false, dailyEnabled: false, weeklyEnabled: false });
+  for (let i = 0; i < 6; i++) {
+    const uid = 'member-' + i;
+    await f.write('members', uid, { ...rep, id: uid, uid });
+  }
+  const newUid = 'member-0';
+  await f.store.run(tx => tx.set('users/' + newUid, { timezone: 'America/New_York' }));
+  await f.drain();
+  assert.equal((await f.call('admin', 'get', '/email/settings').expect(200)).body.enabled, true);
+  assert.equal((await f.store.get(path('settings', 'email'))).defaultEnrollment.done, false);
+  await f.policy({ enabled: false, releaseAnnouncementsEnabled: false });
+  await f.drain();
+  await f.drain();
+  const policy = await f.store.get(path('settings', 'email'));
+  assert.equal(policy.enabled, false);
+  assert.equal(policy.releaseAnnouncementsEnabled, false);
+  assert.equal(policy.defaultEnrollment.done, true);
+  const preferences = await f.store.get(path('emailPreferences', newUid));
+  assert.equal(preferences.timezone, 'America/New_York');
+  assert.equal(preferences.releaseUpdates, true);
+  assert.equal(preferences.dailyEnabled, true);
+  assert.equal(preferences.weeklyEnabled, true);
+  assert.ok(preferences.scheduled.daily);
+  assert.ok(preferences.scheduled.weekly);
+  const optedOut = (await f.call('rep', 'get', '/email/preferences').expect(200)).body;
+  assert.equal(optedOut.leadUpdates, false);
+  assert.equal(optedOut.taskUpdates, false);
+  assert.equal(optedOut.releaseUpdates, false);
+  assert.equal(optedOut.dailyEnabled, false);
+  assert.equal(optedOut.weeklyEnabled, false);
+  assert.equal((await f.store.query(path('emailSchedules'), { filters: [['uid', '==', 'rep']] })).length, 0);
+});
+
+test('workspace delivery reaches verified non-pilot members and release opt-out suppresses queued mail', async () => {
+  const release = { current: releaseMarker, read: async () => releaseMarker };
+  const f = await fixture({ environment: 'production', workspaceAudience: true, allowlist: ['unrelated@example.test'], release });
+  await f.drain();
+  await f.policy({ events: { ...emailSettings().events, daily: false, weekly: false } });
+  const newLead = { name: 'Synthetic lead for the workspace', phone: '+12025550193',
+    enquiryDate: '2026-11-23', source: 'Website', assignedToUid: 'rep' };
+  await f.call('admin', 'post', '/leads', newLead).expect(200);
+  assert.equal((await f.drain()).accepted, 1);
+  assert.deepEqual(f.transport[0].payload.to, ['rep@example.test']);
+
+  const { body: policy } = await f.call('admin', 'get', '/email/settings').expect(200);
+  assert.equal(await stageReleaseAnnouncements({ store: f.store, config: { environment: 'production', release }, settings: policy, at: releaseAt }), 2);
+  await f.preferences('rep', { releaseUpdates: false, dailyEnabled: false });
+  const { version, releaseUpdates: _, ...legacy } = (await f.call('rep', 'get', '/email/preferences').expect(200)).body;
+  assert.equal((await f.call('rep', 'patch', '/email/preferences', { ...legacy, expectedVersion: version }).expect(200)).body.releaseUpdates, false);
+  f.at(releaseAt);
+  const result = await f.drain();
+  assert.equal(result.accepted, 1);
+  assert.equal(result.suppressed, 1);
+  assert.deepEqual(f.transport[1].payload.to, ['admin@example.test']);
 });
