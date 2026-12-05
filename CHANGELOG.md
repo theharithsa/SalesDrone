@@ -14,6 +14,9 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 ### Added
 - Admins can assign a new enquiry to an eligible teammate before saving. The default keeps the lead assigned to its creator.
 
+### Security
+- Updated transitive process-launch and WebSocket dependencies to address critical audit findings.
+
 ## [2.15.0] - 2026-11-29
 
 ### Added
