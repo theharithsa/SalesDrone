@@ -95,7 +95,7 @@ Verify staged Hosting before backend deploy. Promote that version after ingress 
 
 Promotion validates the exact pre-prod receipt and SHA-256 digest. Verify runtime and Scheduler identities before Hosting cutover. [Recovery](references/operations.md).
 
-Plan the versioned GitHub milestone and assign scoped issues before the candidate bump. Use release:plan; release.mjs rechecks the real milestone and preserves its impact plan. Keep the same version through local review. CI validates PR coverage and requires completed milestone issue states before main publication. See docs/RELEASE-GOVERNANCE.md; unfinished old issues are not completion evidence.
+Plan the versioned GitHub milestone and assign scoped issues before the candidate bump. Use release:plan; release.mjs rechecks the real milestone and preserves its impact plan. Keep the same version through local review. CI validates PR coverage and requires completed milestone issue states before main publication. See docs/RELEASE-GOVERNANCE.md; unfinished old issues are not completion evidence. If a smaller release is approved, carry unfinished issues forward before marking the current scope ready.
 
 Deploy/verify ingress after Functions and before Hosting cutover; require its revision/parser evidence alongside all five Functions. Follow [API-INGRESS.md](../../docs/API-INGRESS.md).
 

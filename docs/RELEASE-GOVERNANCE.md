@@ -32,7 +32,9 @@ Schedule the regular production promotion for Sunday in Asia/Kolkata. Put the pl
 one versioned GitHub milestone and keep that candidate version throughout
 development and pre-production verification. If the candidate is unready or
 there is nothing to ship, skip the window and explicitly carry unfinished
-issues forward.
+issues forward. If a smaller release is approved, move unfinished issues to a
+separate milestone before marking the verified scope ready. Keep the same issue
+identities, dependencies, and open states.
 
 Pre-production can deploy a candidate while its milestone is in planning.
 Production promotion requires a ready plan and verified milestone scope. Keep

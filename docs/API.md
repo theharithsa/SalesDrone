@@ -1,6 +1,6 @@
 # SalesDrone API integration guide
 
-Application candidate **v2.16.0**, OpenAPI contract **1.40.0**. All application operations
+Application release **v2.16.0**, OpenAPI contract **1.40.0**. All application operations
 use `/api/v1`; version numbers for the app and contract are independent.
 
 - [Interactive Swagger portal](https://sales-drone-avinya.firebaseapp.com/api/docs)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2.16.0",
-  "summary": "Stage Admin assignment during enquiry creation and default-on workspace email with saved member opt-outs.",
+  "summary": "Release Admin assignment during enquiry creation and workspace email defaults with saved member opt-outs.",
   "modules": [
     "salesdrone-leads",
     "salesdrone-notifications",
@@ -93,23 +93,15 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Verify the exact pre-production build, synthetic Admin assignment and email defaults and opt-outs. Confirm the recipient boundary, bounded rollout, release marker and production email readiness before promotion.",
+  "manualVerification": "Match the verified pre-production candidate and the live production version and commit. Check protected API denial, public docs and screenshot hashes, production recipient policy, the release-notes marker, and signed email delivery outcomes.",
   "milestone": {
     "number": 75,
-    "title": "v2.16.0 \u2014 CalendarService",
+    "title": "v2.16.0 \u2014 Lead assignment and email preferences",
     "issues": [
-      58,
-      270,
-      271,
-      272,
-      273,
-      274,
-      275,
-      279,
       314,
       316
     ],
-    "readiness": "planning"
+    "readiness": "ready"
   },
   "screenshots": [
     "email-preferences-demo.jpg",
