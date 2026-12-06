@@ -1,6 +1,6 @@
 # Customize SalesDrone
 
-Settings guide for **v2.15.0**. Desktop groups expand to reveal their sections; mobile uses a grouped Settings section selector. Admin-only sections are hidden for other members. Changes to workspace data are authorized by the API, not by navigation.
+Settings guide for **v2.16.0**. Desktop groups expand to reveal their sections; mobile uses a grouped Settings section selector. Admin-only sections are hidden for other members. Changes to workspace data are authorized by the API, not by navigation.
 
 ## Personal → Profile
 
@@ -773,23 +773,31 @@ Takes effect immediately. Turning it off stops new page measurements. Only fixed
 
 ### Email me lead updates
 
-**Default:** Off.
+**Default:** On unless turned off.
 
-Opt in to assignments and configured outcome updates for accessible leads.
+Choose whether to receive assignments and configured outcome updates for accessible leads.
 
 The workspace master switch and per-event switches also apply.
 
 ### Email me shared task updates
 
-**Default:** Off.
+**Default:** On unless turned off.
 
-Opt in to updates made by teammates on shared tasks you own.
+Choose whether to receive updates made by teammates on shared tasks you own.
 
 Private reminders and your own task changes do not generate mail.
 
+### Email me release announcements
+
+**Default:** On unless turned off.
+
+Choose whether to receive new-version highlights and the release notes link.
+
+Your saved choice applies to queued announcements and future releases.
+
 ### Daily task reminder
 
-**Default:** Off; 9:00 a.m. when enabled.
+**Default:** On at 9:00 a.m..
 
 Choose a local send time for your shared lead task summary.
 
@@ -797,7 +805,7 @@ Includes due and overdue counts, the next deadline and the oldest overdue age wh
 
 ### Weekly task recap
 
-**Default:** Off; Monday at 9:00 a.m. when enabled.
+**Default:** On Monday at 9:00 a.m..
 
 Choose a weekday and local send time. The recap covers the previous Monday through Sunday.
 
@@ -829,29 +837,29 @@ Also requires your current AI access. When unavailable, both digests still show 
 
 ### Enable workspace email
 
-**Default:** Off.
+**Default:** On after workspace rollout.
 
 Enable email for the workspace after the environment sender is ready.
 
 Pausing or changing workspace email policy invalidates pending work from the old policy. In-app notifications continue.
 
-### Email new releases to all active members
+### Email release announcements
 
-**Default:** Off.
+**Default:** On after workspace rollout.
 
 Send the highlights and release notes link after the app and public notes for a version are live.
 
-Production only. The workspace email switch must also be on. A release sends once per active verified member in bounded batches.
+Production only. The workspace switch and the recipient’s personal release preference also apply. Each release is sent in bounded batches.
 
 **Example:** Members receive a What’s new in SalesDrone message for a new version.
 
 ### Email event switches
 
-**Default:** On individually; master switch off.
+**Default:** On unless turned off.
 
 Switch access, lead, shared task, daily and weekly events on or off.
 
-Routine notifications require member opt-in. Outcomes use configured Lead research mappings.
+Routine delivery follows member preferences. Outcomes use configured Lead research mappings.
 
 ### Outcomes for unassigned leads
 

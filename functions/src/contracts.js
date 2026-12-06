@@ -91,6 +91,9 @@ export const LeadInput = z
     needsReview: z.boolean().default(false),
   })
   .strict();
+export const LeadCreateInput = LeadInput.extend({
+  assignedToUid: z.string().regex(/^[A-Za-z0-9_-][A-Za-z0-9_.:-]{0,127}$/).optional(),
+});
 export const LeadPatch = z
   .object(
     Object.fromEntries(

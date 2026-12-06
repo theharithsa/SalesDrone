@@ -26,6 +26,7 @@ export const EmailPreferencesPatch = z.object({
   expectedVersion: versions,
   leadUpdates: z.boolean(),
   taskUpdates: z.boolean(),
+  releaseUpdates: z.boolean().optional(),
   dailyEnabled: z.boolean(),
   dailyTime: scheduleTime,
   weeklyEnabled: z.boolean(),
@@ -53,11 +54,12 @@ export function emailSettings(value) {
 export function emailPreferences(value, timezone = 'Asia/Kolkata') {
   return {
     version: value?.version || 1,
-    leadUpdates: value?.leadUpdates === true,
-    taskUpdates: value?.taskUpdates === true,
-    dailyEnabled: value?.dailyEnabled === true,
+    leadUpdates: value?.leadUpdates !== false,
+    taskUpdates: value?.taskUpdates !== false,
+    releaseUpdates: value?.releaseUpdates !== false,
+    dailyEnabled: value?.dailyEnabled !== false,
     dailyTime: value?.dailyTime || '09:00',
-    weeklyEnabled: value?.weeklyEnabled === true,
+    weeklyEnabled: value?.weeklyEnabled !== false,
     weeklyTime: value?.weeklyTime || '09:00',
     weeklyDay: value?.weeklyDay ?? 1,
     timezone: value?.timezone || timezone,
@@ -108,12 +110,25 @@ export async function saveEmailPreferences(tx, uid, input, at) {
   if (current.version !== input.expectedVersion)
     throw new AppError(409, 'VERSION', 'Your email preferences changed. Refresh and try again.');
   const { expectedVersion: _, ...changes } = input;
-  const next = { ...changes, version: current.version + 1 };
+  const next = { ...changes, releaseUpdates: changes.releaseUpdates ?? current.releaseUpdates, version: current.version + 1 };
   const scheduled = Object.fromEntries(DIGESTS.map(type => [
     type, writeDigestSchedule(tx, uid, type, next, at, prior?.scheduled?.[type]),
   ]));
   tx.set(emailPreferencePath(uid), { id: uid, ...next, scheduled });
   return next;
+}
+/** Initialize future slots without changing saved preferences or their revision. */
+export async function ensureEmailSchedules(tx, member, at) {
+  if (!member.active || !member.capabilities?.includes('leads:read')) return;
+  const uid = member.uid;
+  const location = emailPreferencePath(uid);
+  const [prior, user] = await tx.getAll([location, 'users/' + uid]);
+  const prefs = emailPreferences(prior, user?.timezone);
+  const missing = DIGESTS.filter(type => prefs[type + 'Enabled'] && !prior?.scheduled?.[type]);
+  if (!missing.length) return;
+  const scheduled = { ...prior?.scheduled };
+  for (const type of missing) scheduled[type] = writeDigestSchedule(tx, uid, type, prefs, at);
+  tx.set(location, { id: uid, ...prefs, scheduled });
 }
 export const emailOn = (settings, event) => settings.enabled &&
   (event === 'release' ? settings.releaseAnnouncementsEnabled : settings.events[event] === true);

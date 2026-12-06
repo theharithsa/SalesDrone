@@ -4,22 +4,23 @@ import { readResearchSettings } from './lead-research-settings.js';
 import { emailOn, readEmailSettings, writeEmailJob, enqueueEmail } from './email-policy.js';
 
 export async function queueLeadEmails(tx, changes, at, trace) {
-  if (!changes.some(({ old, lead }) => old.stage !== lead.stage || old.assignedToUid !== lead.assignedToUid)) return;
+  const stageChanged = ({ old, lead }) => old !== null && old.stage !== lead.stage;
+  if (!changes.some(change => stageChanged(change) || change.old?.assignedToUid !== change.lead.assignedToUid)) return;
   const settings = await readEmailSettings(tx);
   if (!settings.enabled) return;
-  const stages = changes.some(({ old, lead }) => old.stage !== lead.stage) &&
+  const stages = changes.some(stageChanged) &&
     (settings.events.lead_converted || settings.events.lead_failed)
     ? await readResearchSettings(tx) : null;
   for (const { old, lead } of changes) {
     if (lead.archived) continue;
-    if (emailOn(settings, 'lead_assigned') && lead.assignedToUid && old.assignedToUid !== lead.assignedToUid) {
+    if (emailOn(settings, 'lead_assigned') && lead.assignedToUid && old?.assignedToUid !== lead.assignedToUid) {
       const revision = lead.assignmentRevision || 1;
       writeEmailJob(tx, {
         event: 'lead_assigned', identity: lead.id + ':' + revision,
         uid: lead.assignedToUid, leadId: lead.id, sourceVersion: revision, at, trace, settings,
       });
     }
-    if (!stages || old.stage === lead.stage) continue;
+    if (!stages || !stageChanged({ old, lead })) continue;
     const outcomeAssignee = lead.assignedToUid || null;
     const uid = outcomeAssignee || settings.outcomeRecipientUid;
     if (!uid) continue;

@@ -283,6 +283,14 @@ Gemini choice constrained to server-generated insights. See
 
 The lead header uses the saved `headerFields` sequence. Quick stage changes go through the existing versioned lead update. An Admin field-type edit updates the configuration document without scanning or rewriting leads. Unchanged custom values stay intact and replacements validate against the active field definition.
 
+### Default notification email
+
+Workspace delivery uses the existing worker. It enrolls up to six members per
+batch in missing future digest schedules and preserves saved opt-outs. The
+enrollment cursor and digest writes share a transaction. Completed enrollment
+adds zero steady-state reads. Release email uses the current member preference
+at staging and again before sending, even if the job was already queued.
+
 ### Lead correspondence
 
 Email Beta stores thread summaries, plain-text and sanitized HTML message bodies, due work and content-free
@@ -293,3 +301,14 @@ bounded. The production pilot uses a dedicated sender and signed callback on the
 production environment. The workspace policy is enabled for Admins with an empty
 member allowlist. See [Email Beta](EMAIL.md#lead-correspondence-email-beta) for the
 configuration and operational checks.
+
+## Initial lead assignment
+
+Admin lead creation can include a teammate. The transaction rechecks the
+caller's assignment capability and the recipient's active lead access before
+saving the lead and its existing notification. The creator remains the audit
+actor. The assignment email follows existing workspace settings and recipient
+preferences. It records no stage change. The form reuses the existing assignee
+directory. A delegated create adds up to one member read and, when email is
+available, one policy read and two existing queue writes. There is no new poller
+or delivery schedule.

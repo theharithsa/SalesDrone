@@ -108,6 +108,7 @@ import {
   AppError,
   parse,
   LeadInput,
+  LeadCreateInput,
   LeadPatch,
   ArchiveInput,
   AssignmentPatch,
@@ -144,14 +145,14 @@ import {
 } from './policy.js';
 import { parseLeadFilters, matchesLead } from './lead-filters.js';
 import { appendDiscussions, appendImportedComments } from './discussions.js';
-import { prepareLead, normalizeLead, contactKeys } from './leads.js';
+import { prepareLead, isLeadAssignee, requireLeadAssignee, normalizeLead, contactKeys } from './leads.js';
 import { IMPORT_CHUNK_SIZE, previewRows } from './imports.js';
 import { makeTask, queueTask } from './tasks.js';
 import { enqueueAnalysis, AUTO_DEFAULTS, localParts } from './automatic-reminders.js';
 import {
   EmailSettingsPatch, EmailPreferencesPatch, EmailInvitationResend, EmailPreview, EmailTest,
   enqueueEmail, readEmailSettings, MAIL_SETTINGS, readEmailPreferences, saveEmailPreferences,
-  emailOn, writeEmailJob, datePlus,
+  emailOn, emailSettings, ensureEmailSchedules, writeEmailJob, datePlus,
 } from './email-policy.js';
 import { applyEmailReceipt, reserveEmailBudget, verifyEmailReceipt } from './email-delivery.js';
 import { assertTaskRecipient, queueLeadEmails, queueTaskEmail } from './email-events.js';
@@ -302,7 +303,8 @@ export function createApp({
             );
           req.identity.personalAccess.requiredScopes = [scope];
           if (
-            (url === '/leads/batch' || url === '/leads/batch/preview') &&
+            (url === '/leads/batch' || url === '/leads/batch/preview' ||
+              (method === 'post' && url === '/leads')) &&
             Object.hasOwn(req.body || {}, 'assignedToUid')
           )
             req.identity.personalAccess.requiredScopes.push(
@@ -364,7 +366,7 @@ export function createApp({
         next(e);
       }
     });
-  async function mutate(req, capability, fn, { idempotent = false } = {}) {
+  async function mutate(req, capability, fn, { idempotent = false, authorize } = {}) {
     const key = req.headers['idempotency-key'];
     if (idempotent && (!key || !/^[a-f0-9-]{36}$/i.test(key)))
       throw new AppError(400, 'IDEMPOTENCY', 'Supply a UUID Idempotency-Key');
@@ -373,6 +375,7 @@ export function createApp({
       : null;
     return store.run(async (tx) => {
       const member = await requireMember(tx, req.identity, capability);
+      authorize?.(member);
       const receiptId = hash(member.uid + ':' + key);
       const requestPath = path('requests', receiptId);
       const prior = idempotent ? await tx.get(requestPath) : null;
@@ -524,6 +527,8 @@ export function createApp({
     makeTask(input, member, id, leadId, now());
   const emailReady = () => emailRuntime?.ready() === true;
   const emailTrace = () => telemetry()?.capture()?.traceparent;
+  const initializeMemberEmail = (tx, member) => emailRuntime?.enrollDefaults && emailReady()
+    ? ensureEmailSchedules(tx, member, now()) : undefined;
   const eventMail = (tx, event, identity, context) => emailReady()
     ? enqueueEmail(tx, { event, identity, at: now(), trace: emailTrace(), ...context })
     : null;
@@ -537,7 +542,7 @@ export function createApp({
   }
   router.get('/me', async (req, res, next) => {
     try {
-      const rawMember = await resolveIdentity(store, req.identity, bootstrapAdminEmails);
+      const rawMember = await resolveIdentity(store, req.identity, bootstrapAdminEmails, initializeMemberEmail);
       const m = await effectiveMember(store, rawMember);
       const invitation = !m
         ? await store.get(path('invitations', hash(req.identity.email)))
@@ -595,7 +600,7 @@ export function createApp({
           );
         if (existing?.role === 'Admin')
           throw new AppError(409, 'ADMIN', 'Administrator already has access');
-        tx.set(path('members', req.identity.uid), {
+        const acceptedMember = {
           ...req.identity,
           id: req.identity.uid,
           role: inv.role,
@@ -603,7 +608,9 @@ export function createApp({
           scope: inv.scope,
           active: true,
           version: (existing?.version || 0) + 1,
-        });
+        };
+        tx.set(path('members', req.identity.uid), acceptedMember);
+        await initializeMemberEmail(tx, acceptedMember);
         tx.set(p, { ...inv, active: false, acceptedUid: req.identity.uid });
         const id = uid();
         const settingsChanges = await tracking.changes();
@@ -914,7 +921,8 @@ export function createApp({
     const input = parse(EmailSettingsPatch, req.body);
     return mutate(req, 'members:write', async (tx, member) => {
       assertAdmin(member);
-      const current = await readEmailSettings(tx);
+      const stored = await tx.get(MAIL_SETTINGS);
+      const current = emailSettings(stored);
       assertVersion(current, input.expectedVersion);
       if (input.outcomeRecipientUid) {
         const recipient = await effectiveMember(tx, await tx.get(path('members', input.outcomeRecipientUid)));
@@ -928,7 +936,7 @@ export function createApp({
           Object.keys(current.events).every(event => current.events[event] === values.events[event]))
         return { ...current, deliveryReady: emailReady() };
       const next = { ...values, version: current.version + 1 };
-      tx.set(MAIL_SETTINGS, { ...next, updatedAt: now(), updatedByUid: member.uid });
+      tx.set(MAIL_SETTINGS, { ...stored, ...next, updatedAt: now(), updatedByUid: member.uid });
       return { ...next, deliveryReady: emailReady() };
     });
   });
@@ -1421,7 +1429,7 @@ export function createApp({
     );
   });
   route('post', '/leads', 'leads:create', (req) => {
-    const input = parse(LeadInput, req.body);
+    const { assignedToUid, ...input } = parse(LeadCreateInput, req.body);
     if (req.identity.personalAccess && req.body.source === undefined) input.source = 'Direct enquiry';
     if (req.member.role !== 'Admin' && input.needsReview)
       throw new AppError(
@@ -1438,12 +1446,14 @@ export function createApp({
           throw new AppError(400, 'PHONE_REQUIRED', 'Enter a phone number');
         assertFieldOption(options, 'stage', input.stage);
         validateCustomValues(options, input.customFields);
+        if (assignedToUid) await requireLeadAssignee(tx, assignedToUid);
         const id = uid();
         const prepared = await prepareLead(tx, input, {
           uid: m.uid,
           member: m,
           id,
           now: now(),
+          assignedToUid,
         });
         prepared.write();
         queueLeadNotification(
@@ -1453,10 +1463,20 @@ export function createApp({
           'lead_created',
           now(),
         );
+        if (assignedToUid && assignedToUid !== m.uid && emailReady())
+          await queueLeadEmails(tx, [{ old: null, lead: prepared.record }], now(), emailTrace());
         await appendDiscussions(tx, prepared.record, m, now());
         return prepared.record;
       },
-      { idempotent: true },
+      {
+        idempotent: true,
+        authorize: assignedToUid ? (member) => {
+          if (member.role !== 'Admin')
+            throw new AppError(403, 'ADMIN_REQUIRED', 'Only administrators can assign a new lead');
+          if (!member.capabilities.includes('assignments:write'))
+            throw new AppError(403, 'FORBIDDEN', 'You do not have permission to assign leads');
+        } : undefined,
+      },
     );
   });
   const requireFiles = () => {
@@ -1778,16 +1798,7 @@ export function createApp({
           'ARCHIVED',
           'Restore this lead before assigning it',
         );
-      const member = target ? await tx.get(path('members', target)) : null;
-      if (
-        target &&
-        (!member?.active || !member.capabilities.includes('leads:read'))
-      )
-        throw new AppError(
-          400,
-          'ASSIGNEE',
-          'Choose an active member with lead access',
-        );
+      if (target) await requireLeadAssignee(tx, target);
       const tasks = await tx.query(path('tasks'), {
         filters: [
           ['leadId', '==', l.id],
@@ -2424,7 +2435,7 @@ export function createApp({
     await assertTeamAccess(store,req.identity,req.member);
     const result=await list(req,'members');
     const current=await assertTeamAccess(store,req.identity,req.member);
-    return {...result,items:result.items.map(m=>({id:m.uid||m.id,name:typeof m.name==='string'&&!m.name.includes('@')?m.name:'Member unavailable',active:!!m.active})),accessVersion:current.version};
+    return {...result,items:result.items.map(m=>({id:m.uid||m.id,name:typeof m.name==='string'&&!m.name.includes('@')?m.name:'Member unavailable',active:!!m.active,leadAssignable:isLeadAssignee(m)})),accessVersion:current.version};
   });
   route('get','/team','leads:read',async req=>{
     await assertTeamAccess(store,req.identity,req.member);
@@ -2511,6 +2522,7 @@ export function createApp({
         version: old.version + 1,
       };
       tx.set(path('members', m.uid), m);
+      if (!old.active || !old.capabilities.includes('leads:read')) await initializeMemberEmail(tx, m);
       if (!old.active && m.active)
         await eventMail(tx, 'access_ready', m.uid + ':' + m.version, { uid: m.uid, sourceVersion: m.version });
       return m;

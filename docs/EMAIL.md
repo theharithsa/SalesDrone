@@ -1,9 +1,10 @@
 # Transactional email
 
 SalesDrone sends outbound email through Resend from
-notifications@salesdrone.in. The workspace starts paused. Each member can opt
-into lead updates, shared-task updates, and daily and weekly digests under
-Settings → Personal → Email preferences. Admins manage workspace controls,
+notifications@salesdrone.in. When the workspace rollout runs, delivery is
+enabled for eligible members. Lead updates, shared-task updates, daily and weekly
+digests and release announcements start on for members without a saved choice.
+Each member can turn these off under Settings → Personal → Email preferences. Admins manage workspace controls,
 synthetic previews, test sends and delivery history under Settings → Workspace →
 Email notifications.
 
@@ -25,12 +26,12 @@ Firestore reads. Template Preview loads them from the app inside its sandbox.
 | Lead converted or failed | The current assignee when a lead enters a stage configured under Lead research. An Admin can choose a member who can view unassigned leads to receive outcomes for those leads. |
 | Task assigned or reassigned | The new responsible member, if a teammate assigned the shared lead task. |
 | Task completed, rescheduled or reopened | The current responsible member when a teammate makes the corresponding change to a shared lead task. |
-| Daily reminder | An opted-in member with shared lead tasks due that day or overdue. |
-| Release announcement | Active workspace members with verified Google email, once per version after the app and public release notes are live. An Admin enables announcements in Workspace email. |
-| Weekly recap | An opted-in member with recorded completions from the previous Monday through Sunday. |
+| Daily reminder | An eligible member who has daily email enabled and has shared lead tasks due that day or overdue. |
+| Release announcement | Active workspace members with verified Google email, once per version after the app and public release notes are live. Workspace announcements and the recipient’s release preference must both be enabled. |
+| Weekly recap | An eligible member who has weekly email enabled and completed tasks in the previous Monday-through-Sunday period. |
 
 Workbooks and history imports generate no email. Routine changes require the
-recipient’s corresponding opt-in. Drafts and queued emails are bound to the
+recipient’s corresponding preference. Drafts and queued emails are bound to the
 workspace control version. Editing those controls invalidates queued work from
 the previous version. The worker rechecks source state, the recipient’s
 verified account and current lead access before each send. The message links
@@ -101,18 +102,14 @@ The GitHub deployment identity does not need Firestore index administration.
 
 ## Release announcements
 
-Enable **Email new releases to all active members** after the production
-sender and pilot are verified. It starts off and the workspace email switch
-also applies. Pre-production can preview or test the template using synthetic
-data. Production announcements are the only category sent outside the
-ordinary pilot recipient list. The worker rechecks live membership, verified
-email and suppression before delivery. An announcement contains public
-release notes only.
+**Email release announcements** is enabled with the workspace rollout. The
+workspace switch and the member’s release preference also apply. The worker
+rechecks live membership, verified email, preferences and suppression before
+delivery. Each email contains public release notes and a Manage email preferences
+link. Pre-production can preview or test the template using synthetic data.
 
-Verify the production deploy and post-deployment checks before the first send.
-Confirm that the public notes page and published Pages marker match the live
-version and commit. Then enable the workspace email and release announcement
-switches. Check release entries in Delivery history for signed final outcomes.
+Confirm the successful production checks and matching live version and Pages
+marker. Check release entries in Delivery history for signed final outcomes.
 
 The published Pages build emits a small marker for the verified application
 version and commit. The worker checks it at most once per quarter hour while
@@ -142,12 +139,19 @@ records after 30 days and deletes expired counters in bounded batches.
 To pause ordinary mail, turn off the workspace switch. To stop all pre-production
 mail including tests, run scripts/preprod-email-schedule.sh pause, clear
 PREPROD_EMAIL_ENABLED and redeploy the same way. Production remains gated by
-its own SDR_EMAIL_ENABLED and pilot member allowlist, with at most twenty
-approved addresses. Provision the separate SALESDRONE_RESEND_API_KEY and
+its own SDR_EMAIL_ENABLED flag. The production workflow uses
+SDR_EMAIL_AUDIENCE=workspace by default. Set the environment variable to
+`pilot` and redeploy to restore the existing allowlist for routine mail.
+Provision the separate SALESDRONE_RESEND_API_KEY and
 SALESDRONE_RESEND_WEBHOOK_SECRET and grant only the production runtime access
-before enabling it. Production uses the existing scheduled worker. Clear the
-production master switch and the environment flag for rollback. Never reuse a
-key disclosed in chat for a production pilot.
+before enabling it. The existing five-minute worker activates the workspace and
+announcement switches once, then seeds missing future digest schedules in
+six-member slices. A durable cursor resumes after retry. Saved category choices
+and Admin changes after activation are preserved. The rollout skips past email
+events and digest periods. Workspace mode still requires verified, active
+eligible recipients for member emails. Invitations use the Admin-approved
+address. Switch off workspace email to pause or clear the runtime flag and
+redeploy to stop the worker. Inbox Beta has its own access controls.
 
 If the pre-production callback shares a Resend workspace with production, disable
 that subscription before any production send. Resend subscriptions can deliver

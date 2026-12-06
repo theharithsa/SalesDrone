@@ -794,6 +794,7 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
       enquiryDate: '2026-10-25',
       phone: '+12025550169',
     };
+  await patCall('post', '/leads', { ...patInput, assignedToUid: memberUid }, randomUUID()).expect(403);
   let patLead = (await patCall('post', '/leads', patInput, patKey).expect(200))
     .body;
   assert.equal(
@@ -956,6 +957,18 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
       objectPath,
     ),
   );
+  const delegatedInput = { ...input, phone: '+12025550192', assignedToUid: memberUid };
+  const delegateKey = randomUUID();
+  const delegated = (await req('post', '/leads', delegatedInput, delegateKey).expect(200)).body;
+  assert.equal(delegated.assignedToUid, memberUid);
+  assert.equal(delegated.createdByUid, (await auth.verifyIdToken(token)).uid);
+  const replayed = (await req('post', '/leads', delegatedInput, delegateKey).expect(200)).body;
+  assert.equal(replayed.id, delegated.id);
+  await request(app).get('/api/v1/leads/' + delegated.id)
+    .set('Authorization', 'Bearer ' + memberToken).expect(200);
+  const alerts = await store.query('users/' + memberUid + '/notifications');
+  assert.equal(alerts.filter(item => item.leadId === delegated.id).length, 1);
+
 });
 
 test('archive Settings API persists dates and paginates with actual Firestore assigned-scope queries', async () => {
@@ -1620,7 +1633,7 @@ test('Admin Team statistics and assignee filters use actual Auth and Firestore w
  assert.deepEqual(report.comments.map(row=>row.leadId),['team-lead','team-lead']);
  await get('/team',repToken).expect(403);
  const filtered=(await get('/leads?filters=[]&assignedToUid='+repUid).expect(200)).body.items;assert.ok(filtered.some(l=>l.id==='team-lead'));assert.ok(filtered.every(l=>l.assignedToUid===repUid));
- const dir=(await get('/lead-assignees?limit=100').expect(200)).body.items;assert.ok(dir.some(m=>m.id===repUid&&m.name==='Synthetic Team SDR'));assert.ok(dir.every(m=>Object.keys(m).sort().join(',')==='active,id,name'));
+ const dir=(await get('/lead-assignees?limit=100').expect(200)).body.items;assert.ok(dir.some(m=>m.id===repUid&&m.name==='Synthetic Team SDR'));assert.ok(dir.every(m=>Object.keys(m).sort().join(',')==='active,id,leadAssignable,name'));
 });
 
 test('MCP read scopes use real Auth owners, Firestore policy and revocation without member administration',async()=>{
@@ -1632,7 +1645,7 @@ test('MCP read scopes use real Auth owners, Firestore policy and revocation with
  const pat=issue.body.token,id=issue.body.personalAccessToken.id;
  const get=url=>request(app).get('/api/v1'+url).set('Authorization','Bearer '+pat);
  const team=(await get('/team?days=7').expect(200)).body;assert.equal(team.members.reduce((n,m)=>n+m.assigned,0),0);
- const people=(await get('/lead-assignees').expect(200)).body;assert.ok(people.items.every(m=>Object.keys(m).sort().join(',')==='active,id,name'));
+ const people=(await get('/lead-assignees').expect(200)).body;assert.ok(people.items.every(m=>Object.keys(m).sort().join(',')==='active,id,leadAssignable,name'));
  await get('/members').expect(403);await get('/leads').expect(403);
  const stored=await store.get(path('personalAccessTokens',id));assert.equal(stored.token,undefined);assert.match(stored.tokenHash,/^[a-f0-9]{64}$/);
  await request(app).delete('/api/v1/personal-access-tokens/'+id).set('Authorization','Bearer '+google).send({}).expect(200);
@@ -1782,7 +1795,7 @@ test('email test jobs and receipt states survive the real Firestore and Google A
   const key = Buffer.alloc(32, 37), emailId = randomUUID();
   let sends = 0;
   const config = {
-    environment: 'pre-production', origin: 'https://salesdrone-preprod.example.test',
+    environment: 'pre-production', origin: 'https://salesdrone-preprod.example.test', enrollDefaults: true,
     ready: () => true, webhookSecret: () => 'whsec_' + key.toString('base64'),
     verifiedEmail: async member => {
       const account = await auth.getUser(member.uid);
@@ -1808,7 +1821,20 @@ test('email test jobs and receipt states survive the real Firestore and Google A
   const queued = await testSend().expect(200);
   assert.equal((await testSend().expect(200)).body.id, queued.body.id);
   const drain = () => dispatchEmails({ store, config, at });
-  await Promise.all([drain(), drain()]);
+  for (let pass = 0; pass < 5; pass++) await Promise.all([drain(), drain()]);
+  const policy = (await user('get', '/email/settings').expect(200)).body;
+  assert.equal(policy.enabled, true);
+  const prefs = await store.get(path('emailPreferences', recipient.uid));
+  assert.equal(prefs.releaseUpdates, true);
+  assert.ok(prefs.scheduled.daily);
+  assert.ok(prefs.scheduled.weekly);
+  assert.equal((await store.query(path('emailSchedules'), { filters: [['uid', '==', recipient.uid]] })).length, 2);
+  const {version, scheduled: _, id: _id, ...input} = prefs;
+  await user('patch', '/email/preferences', memberToken).send({ ...input, expectedVersion: version,
+    dailyEnabled: false, weeklyEnabled: false, releaseUpdates: false }).expect(200);
+  await drain();
+  assert.equal((await store.get(path('emailPreferences', recipient.uid))).releaseUpdates, false);
+  assert.equal((await store.query(path('emailSchedules'), { filters: [['uid', '==', recipient.uid]] })).length, 0);
   assert.equal(sends, 1);
   assert.equal((await store.get(path('emailJobs', queued.body.id))).state, 'Accepted');
   const raw = JSON.stringify({

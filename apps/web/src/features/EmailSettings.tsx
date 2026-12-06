@@ -25,6 +25,7 @@ type Preferences = {
   version: number;
   leadUpdates: boolean;
   taskUpdates: boolean;
+  releaseUpdates: boolean;
   dailyEnabled: boolean;
   dailyTime: string;
   weeklyEnabled: boolean;
@@ -111,11 +112,13 @@ export function EmailPreferences({ request, onEditingChange, canUseIntelligence 
   return <section className="panel email-settings">
     <form onSubmit={event => { event.preventDefault(); submit.run({ ...values, expectedVersion: version }); }}>
       <fieldset disabled={submit.busy} className="email-settings-group">
-        <legend>Lead and task updates</legend>
+        <legend>Email updates</legend>
         <Toggle label="Email me lead updates" detail="Assignments and configured outcomes for leads I can view."
           checked={draft.leadUpdates} onChange={leadUpdates => update({ leadUpdates })} />
         <Toggle label="Email me shared task updates" detail="Changes made by teammates to tasks I’m responsible for."
           checked={draft.taskUpdates} onChange={taskUpdates => update({ taskUpdates })} />
+        <Toggle label="Email me release announcements" detail="Highlights and release notes for new versions."
+          checked={draft.releaseUpdates} onChange={releaseUpdates => update({ releaseUpdates })} />
       </fieldset>
       <fieldset disabled={submit.busy} className="email-settings-group">
         <legend>Task digests</legend>
@@ -209,9 +212,9 @@ export function WorkspaceEmail({ request, onEditingChange, timezone }: {
         <fieldset disabled={submit.busy} className="email-settings-group">
           <legend>Workspace delivery</legend>
           {!draft.deliveryReady ? <p className="field-hint">Sender setup is pending for this environment. You can configure email and preview the templates.</p> : null}
-          <Toggle label="Enable workspace email" detail="Pause here to stop queued workspace email. Member opt-ins still apply."
+          <Toggle label="Enable workspace email" detail="Pause here to stop queued workspace email. Member preferences still apply."
             checked={draft.enabled} onChange={enabled => update({ enabled })} />
-          <Toggle label="Email new releases to all active members"
+          <Toggle label="Email release announcements"
             detail="Sends once per published version after the website and release notes are live. Pre-production uses synthetic previews."
             checked={draft.releaseAnnouncementsEnabled === true}
             onChange={releaseAnnouncementsEnabled => update({ releaseAnnouncementsEnabled })} />
@@ -219,7 +222,7 @@ export function WorkspaceEmail({ request, onEditingChange, timezone }: {
             <span className="field-label">Outcomes for unassigned leads</span>
             <select disabled={!!directoryError} value={draft.outcomeRecipientUid ?? ''}
               onChange={event => update({ outcomeRecipientUid: event.currentTarget.value || null })}>
-              <option value="">Skip outcome email for unassigned leads</option>
+              <option value="">Skip email</option>
               {draft.outcomeRecipientUid && !members.some(member => (member.uid || member.id) === draft.outcomeRecipientUid) ?
                 <option value={draft.outcomeRecipientUid}>Previously selected member</option> : null}
               {members.map(member => <option key={member.id} value={member.uid || member.id}>
