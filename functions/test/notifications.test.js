@@ -142,6 +142,11 @@ test('assignment alerts target the new owner, ignore unchanged assignment, and c
   });
   assert.equal(sent.length, 1);
   assert.equal(sent[0].token, 'rep-device');
+  assert.equal(sent[0].apns.headers['apns-push-type'], 'alert');
+  assert.equal(sent[0].apns.payload.aps.alert.body, 'You have a workspace update.');
+  assert.equal(sent[0].webpush.headers.TTL, '3600');
+  assert.ok(sent[0].data.url.startsWith('/'));
+
   l = await s.assign(l, null);
   assert.equal(
     (await s.call('rep', 'get', '/notifications').expect(200)).body.items

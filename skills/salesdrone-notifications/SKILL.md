@@ -11,7 +11,7 @@ this map is an immutable schema or a standalone microservice.
 
 ## Responsibility and entry points
 
-Domain write → recipient inbox/outbox → reminders dispatch → FCM data message → foreground/background service-worker handling → overlay/deep link → read-state patch.
+Domain write → recipient inbox/outbox → reminders dispatch → FCM data message or iOS APNs alert → native app or service worker → overlay/deep link → read-state patch.
 
 - [functions/src/notifications.js](../../functions/src/notifications.js)
 - [functions/src/reminders.js](../../functions/src/reminders.js)

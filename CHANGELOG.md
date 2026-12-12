@@ -9,6 +9,8 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 ## [Unreleased]
 
+- Native iPhone reminder delivery now includes an APNs alert with generic lock-screen text and the existing SalesDrone destination.
+
 ## [2.16.0] - 2026-12-06
 
 ### Added

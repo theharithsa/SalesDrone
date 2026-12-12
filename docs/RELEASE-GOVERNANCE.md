@@ -62,6 +62,10 @@ reintegration into the next weekly candidate.
 
 The release owner coordinates the Sunday promotion. GitHub Actions deploys after the checked promotion PR merges. The exact hour, automated window enforcement, numbered build labels and an isolated hotfix workflow remain to be defined.
 
+## Next mobile reminder change
+
+The iOS parity update adds an Apple alert to the existing FCM envelope. Dispatch still performs one send per eligible device and uses the same permission checks, expiry, retry budget, result record and server telemetry. The API and Firestore indexes keep their existing contracts. The release owner should verify notification display and deep linking on an APNs-enabled physical iPhone before promoting this change.
+
 ## Current candidate
 
 [v2.6.0 milestone](https://github.com/theharithsa/SalesDrone/milestone/5) contains #95 Lead Hygiene, #96 the dedicated Assistant and #98 release governance. Publication is gated by completed feature checks, PR scope and live milestone state. The 2.6.0 scope is Hygiene, Assistant and this release-governance repair; older issues remain separately open. #71 and #97 remain separate open observability work and must be explicitly triaged, not described as completed by research instrumentation.
