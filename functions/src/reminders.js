@@ -97,6 +97,11 @@ export async function dispatchReminders({
             deliveryId: job.id,
             url: context.url,
           },
+          apns: {
+            headers: { 'apns-push-type': 'alert', 'apns-priority': '10',
+              'apns-expiration': String(Math.floor(Date.parse(now()) / 1000) + 3600) },
+            payload: { aps: { alert: { title: 'SalesDrone', body: 'You have a workspace update.' }, sound: 'default' } },
+          },
           webpush: { headers: { TTL: '3600', Urgency: 'normal' } },
         });
         await store.run(async (tx) => {

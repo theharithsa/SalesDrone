@@ -312,3 +312,5 @@ preferences. It records no stage change. The form reuses the existing assignee
 directory. A delegated create adds up to one member read and, when email is
 available, one policy read and two existing queue writes. There is no new poller
 or delivery schedule.
+
+Apple reminder delivery uses the same authorized FCM send as web. The APNs alert uses generic lock-screen text, expires after one hour and carries the existing in-app destination. A physical iPhone and a Firebase APNs signing key are required to verify remote display.
