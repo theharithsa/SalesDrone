@@ -1491,6 +1491,13 @@ test('shared contact stage edits and hidden stage analytics persist in actual Fi
   const filter = encodeURIComponent(JSON.stringify([{ field: 'cf_products', op: 'equals', value: 'Trim' }]));
   const filtered = (await call('get', '/leads?filters=' + filter).expect(200)).body;
   assert.deepEqual(filtered.items.map((item) => item.id), [a.id]);
+  const beforeRename = (await call('get', '/field-options').expect(200)).body;
+  const renamed = (await call('patch', '/field-options', {
+    expectedVersion: beforeRename.version, values: beforeRename.values,
+    renameChoice: { fieldId: product.id, from: 'Panel', to: 'Acoustic Panel' },
+  }).expect(200)).body;
+  assert.deepEqual(renamed.choiceRename, { status: 'Completed', updatedLeads: 1 });
+  assert.deepEqual((await store.get(path('leads', a.id))).customFields.cf_products, ['Acoustic Panel', 'Trim']);
 
 });
 

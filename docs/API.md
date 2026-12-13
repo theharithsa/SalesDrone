@@ -1,6 +1,6 @@
 # SalesDrone API integration guide
 
-Application release **v2.16.1**, OpenAPI contract **1.41.0**. All application operations
+Application release **v2.17.0**, OpenAPI contract **1.42.0**. All application operations
 use `/api/v1`; version numbers for the app and contract are independent.
 
 - [Interactive Swagger portal](https://sales-drone-avinya.firebaseapp.com/api/docs)
@@ -44,6 +44,20 @@ digests and release announcements default to on. Saved false values retain
 the opt-out. A PATCH requires `expectedVersion`. Older clients can omit
 `releaseUpdates` to keep the current choice. Only Admins manage workspace
 delivery and event policy.
+
+## Product choices
+
+`GET /api/v1/field-options` reports an active Product or Products dropdown as
+`multiSelect`. Lead records can still contain a previously saved string. Read
+either a string or an array and submit an array for multiple selections. Related
+native client releases are managed independently.
+
+Admins can send `renameChoice: { fieldId, from, to }` on the existing
+`PATCH /api/v1/field-options` with the current `expectedVersion` and `values`.
+A successful rename updates matching saved selections, including archived leads.
+The Admin response includes `choiceRename` progress. If `Pending`, recheck
+with GET before submitting another field edit. Duplicate names and unavailable
+choices return 400. Stale versions and pending renames return 409.
 
 ## Choose authentication
 
@@ -338,12 +352,12 @@ The managed Functions Framework can reject malformed JSON before this Express ap
 
 ## Exact match column filters
 
-Use `op: "exact"` for source, stage or an available custom dropdown (`cf_*`). This additive option compares saved strings literally, including case, spacing and Unicode; existing `equals` is unchanged. Unsupported fields/types return 400 FILTER. All Exact predicates are sent to Firestore along with archived/assignment scope. Exact queries use descending document-ID order and signed cursors; other conditions remain bounded residual filters. Continue sparse pages until nextCursor is null. Export uses the same filter semantics and permissions. No lead migration or new permission is required.
+Use `op: "exact"` for source, stage or an available custom choice field (`cf_*`). Multi-select matches any stored choice literally, including legacy single values. Multi-select predicates follow the bounded, scoped scan and can be combined to require multiple choices. This additive option compares saved strings literally, including case, spacing and Unicode; existing `equals` is unchanged. Unsupported fields/types return 400 FILTER. Exact single-value predicates are sent to Firestore along with archived/assignment scope. Indexed exact queries use descending document-ID order. Signed cursors support both indexed and residual conditions. Continue sparse pages until nextCursor is null. Export uses the same filter semantics and permissions. No lead migration or new permission is required.
 
 
 ### Multi-select lead fields
 
-Admins can create a field with `type: "multiSelect"` using `PATCH /field-options`, or convert an active `select` field in place with the same ID. Lead create, edit, bulk changes and read responses accept up to 30 distinct configured choice strings in a `customFields` array. A legacy scalar remains a valid single choice. Required fields need at least one choice. Existing retired choices may be kept on the same lead. Multi-select supports Equals, Contains, Starts with, Empty and Not empty filters. The existing bounded residual scan evaluates any selected choice; this change adds no index or permission.
+Admins can create a field with `type: "multiSelect"` using `PATCH /field-options`, or convert an active `select` field in place with the same ID. Lead create, edit, bulk changes and read responses accept up to 30 distinct configured choice strings in a `customFields` array. A legacy scalar remains a valid single choice. Required fields need at least one choice. Existing retired choices may be kept on the same lead. Multi-select supports Exact match, Equals, Contains, Starts with, Empty and Not empty filters. The existing bounded residual scan evaluates any selected choice; this change adds no index or permission.
 
 ## Import field setup and personal dashboard grouping
 

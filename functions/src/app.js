@@ -94,6 +94,7 @@ import {
 } from './scoring.js';
 import { dashboardSnapshot, dashboardBrief } from './dashboard.js';
 import { queueLeadNotification, notificationVisible } from './notifications.js';
+import { CHOICE_RENAME_PATH, readChoiceRename, startChoiceRename } from './field-choice-rename.js';
 import {
   readFieldOptions,
   mergeFieldSettings,
@@ -673,6 +674,7 @@ export function createApp({
       throw new AppError(400, 'LIMIT', 'Limit must be 1–100');
     const filters = parseLeadFilters(req.query.filters || '[]');
     const customFilters = filters.filter((f) => f.field.startsWith('cf_'));
+    const exactMultiSelect = new Set();
     if (customFilters.length) {
       const config = await readFieldOptions(store);
       for (const filter of customFilters) {
@@ -683,13 +685,15 @@ export function createApp({
           !definition ||
           (['before', 'after'].includes(filter.op) &&
             definition.type !== 'date') ||
-          (filter.op === 'exact' && definition.type !== 'select')
+          (filter.op === 'exact' && !['select', 'multiSelect'].includes(definition.type))
         )
           throw new AppError(
             400,
             'FILTER',
             'Choose an available custom field and a compatible comparison',
           );
+        if (filter.op === 'exact' && definition.type === 'multiSelect')
+          exactMultiSelect.add(filter.field);
       }
     }
     if (req.query.stage) {
@@ -730,6 +734,7 @@ export function createApp({
         req.exportBinding || null,
         base,
         filters,
+        ...(exactMultiSelect.size ? [[...exactMultiSelect]] : []),
         globalSearch || null,
         searchConfig?.version || null,
       ]),
@@ -740,6 +745,8 @@ export function createApp({
     const exact = new Map();
     let contradiction = false;
     for (const f of filters.filter(f => f.op === 'exact')) {
+      // Mixed legacy strings and arrays lack a shared scoped equality index.
+      if (exactMultiSelect.has(f.field)) continue;
       const field = f.field === 'company' ? 'companyNormalized' : f.field.startsWith('cf_') ? 'customFields.' + f.field : f.field;
       const term = f.field === 'company' ? f.value.trim().toLowerCase() : f.value;
       if (exact.has(field) && exact.get(field) !== term) contradiction = true;
@@ -1162,7 +1169,12 @@ export function createApp({
       };
     });
   });
-  route('get', '/field-options', 'leads:read', () => readFieldOptions(store));
+  route('get', '/field-options', 'leads:read', async req => {
+    const config = await readFieldOptions(store);
+    if (req.member.role !== 'Admin') return config;
+    const choiceRename = readChoiceRename(await store.get(CHOICE_RENAME_PATH));
+    return choiceRename ? { ...config, choiceRename } : config;
+  });
   route('patch', '/field-options', 'members:write', (req) => {
     const input = parse(FieldOptionsPatch, req.body);
     return mutate(req, 'members:write', async (tx, m) => {
@@ -1174,14 +1186,19 @@ export function createApp({
         );
       const current = await readFieldOptions(tx);
       assertVersion(current, input.expectedVersion);
+      if ((await tx.get(CHOICE_RENAME_PATH))?.status === 'Pending')
+        throw new AppError(409, 'CHOICE_RENAME_PENDING', 'Wait for the current choice rename before editing field settings.');
       const updated = {
         version: current.version + 1,
         ...mergeFieldSettings(current, input),
         updatedAt: now(),
         updatedByUid: m.uid,
       };
+      const choiceRename = input.renameChoice
+        ? await startChoiceRename(tx, current, updated, input.renameChoice, uid(), now())
+        : null;
       tx.set(FIELD_SETTINGS_PATH, updated);
-      return updated;
+      return choiceRename ? { ...updated, choiceRename } : updated;
     });
   });
   route('get', '/lead-research-settings', 'leads:read', () => readResearchSettings(store));

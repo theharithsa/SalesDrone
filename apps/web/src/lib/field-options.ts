@@ -47,6 +47,7 @@ export type FieldOptions = {
   customFields: CustomField[];
   hiddenFields: string[];
   version: number;
+  choiceRename?: { status: 'Pending' | 'Completed'; updatedLeads: number };
   values: Record<FieldKey, string[]>;
 };
 export const defaultFieldOptions: FieldOptions = {

@@ -104,4 +104,4 @@ Field order and Lead page header are separate Admin controls on the versioned fi
 
 Align About cards to the section width. Limit the story text and illustration within the card.
 
-Admins can change active custom field types while keeping saved values and IDs. Validate replacements against the new type. Phone values accept seven to fifteen digits with an optional calling prefix.
+Product uses Multi-select and retains scalar values. Admin choice renames update active and archived leads in indexed batches. The completion event includes the lead count. Preserve field IDs.

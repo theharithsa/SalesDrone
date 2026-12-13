@@ -4,12 +4,14 @@ import request from 'supertest';
 import { randomUUID } from 'node:crypto';
 import { createApp } from '../src/app.js';
 import { memoryStore } from '../src/store.js';
+import { observableStore } from '../src/observable-store.js';
+import { advanceChoiceRename, CHOICE_RENAME_PATH } from '../src/field-choice-rename.js';
 import { path, googleIdentity } from '../src/policy.js';
 import { DEFAULT_FIELD_OPTIONS } from '../src/field-options.js';
 import { dispatchReminders } from '../src/reminders.js';
 const now = '2026-10-24T12:00:00.000Z';
-async function setup() {
-  const store = memoryStore(),
+async function setup(store = memoryStore()) {
+  const
     app = createApp({
       store,
       now: () => now,
@@ -720,4 +722,55 @@ test('changing a custom field type preserves existing values and validates new p
     expectedVersion: retained.version, customFields: { [id]: '+91 98765 43210' },
   }).expect(200)).body;
   assert.equal(updated.customFields[id], '+91 98765 43210');
+});
+
+test('product renames update all scalar and array selections and publish one safe completion event', async () => {
+  const store = observableStore(memoryStore());
+  const { call } = await setup(store);
+  const field = {
+    id: 'cf_product', label: 'Product', type: 'select',
+    options: ['Fictional old model', 'Keep me'], required: false, deleted: false,
+  };
+  // An older workspace stores a Product dropdown and legacy strings.
+  await store.run(async tx => {
+    tx.set(path('settings', 'fields'), { version: 2, customFields: [field] });
+    for (let n = 0; n < 46; n++) {
+      const id = 'product-' + String(n).padStart(2, '0');
+      tx.set(path('leads', id), { id, version: 1, archived: n === 0 || n === 45, stage: 'New',
+        assignedToUid: 'viewer', customFields: { cf_product: n < 42
+          ? field.options[0] : [field.options[0], 'Keep me', 'New model'] } });
+    }
+    tx.set(path('leads','other'), { id:'other', version:1, customFields: { cf_product: ['Keep me'] } });
+  });
+  const config = (await call('get', '/field-options', null, 'viewer').expect(200)).body;
+  assert.equal(config.customFields[0].type, 'multiSelect');
+  const rename = { expectedVersion: config.version, values: config.values,
+    renameChoice: { fieldId: field.id, from: field.options[0], to: 'New model' } };
+  await call('patch', '/field-options', rename, 'viewer').expect(403);
+  await call('patch', '/field-options', {
+    ...rename, renameChoice: { ...rename.renameChoice, to: 'KEEP ME' },
+  }).expect(400);
+  const saved = (await call('patch', '/field-options', rename).expect(200)).body;
+  assert.deepEqual(saved.choiceRename, { status: 'Pending', updatedLeads: 40 });
+  assert.deepEqual(saved.customFields[0].options, ['New model', 'Keep me']);
+  assert.equal((await call('get', '/field-options', null, 'viewer').expect(200)).body.choiceRename, undefined);
+  assert.equal((await call('patch', '/field-options', { ...rename, expectedVersion: saved.version }).expect(409)).body.error.code, 'CHOICE_RENAME_PENDING');
+  assert.equal((await store.get(path('leads','product-00'))).version, 2);
+  await call('post', '/leads', { ...lead, customFields: { cf_product: ['New model', 'Keep me'] } }).expect(200);
+  await call('post', '/leads', { ...lead, phone: '+12025550189', customFields: { cf_product: [field.options[0]] } }).expect(400);
+  await Promise.all([advanceChoiceRename(store, now), advanceChoiceRename(store, now)]);
+  assert.equal(await advanceChoiceRename(store, now), null);
+  const { updatedLeads, status, from } = await store.get(CHOICE_RENAME_PATH);
+  assert.deepEqual({ updatedLeads, status, from }, { updatedLeads:46, status:'Completed', from:undefined });
+  const archived = await store.get(path('leads','product-45'));
+  assert.equal(archived.archived, true);
+  assert.equal(archived.version, 2);
+  assert.deepEqual(archived.customFields.cf_product, ['New model', 'Keep me']);
+  assert.equal((await store.get(path('leads','other'))).version, 1);
+  const events = (await store.query(path('telemetryOutbox'), { limit: 500 }))
+    .flatMap(row => [row.event, ...(row.additionalEvents ?? [])])
+    .filter(event => event?.type === 'com.avinyatech.salesdrone.settings.choice_renamed');
+  assert.equal(events.length, 1);
+  assert.equal(events[0].data['leads.updated'], 46);
+  assert.doesNotMatch(JSON.stringify(events[0]), /Fictional old model|New model|Keep me|product-45|cf_product/);
 });

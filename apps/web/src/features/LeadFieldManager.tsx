@@ -39,13 +39,15 @@ export default function LeadFieldManager({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState('');
   const [query, setQuery] = useState('');
+  const [rename, setRename] = useState({ from: '', to: '' });
+  const renamePending = config.choiceRename?.status === 'Pending';
   const term = query.trim().toLowerCase();
   const savedField = config.customFields.find((field) => field.id === editing?.id);
   const activeFields = config.customFields.filter((field) => !field.deleted);
   const matchingCustom = activeFields.filter((field) => field.label.toLowerCase().includes(term));
   const matchingStandard = Object.entries(standardFieldLabels).filter(([key, originalLabel]) =>
     standardEditing?.key === key || [labelFor(config, key), originalLabel].some((label) => label.toLowerCase().includes(term)));
-  async function update(change: Partial<FieldOptions>) {
+  async function update(change: Partial<FieldOptions> & { renameChoice?: { fieldId: string; from: string; to: string } }) {
     setBusy(true);
     setError('');
     setMessage('');
@@ -58,7 +60,14 @@ export default function LeadFieldManager({
         ...change,
       });
       onChanged(next);
-      setMessage('Lead fields saved.');
+      if (change.renameChoice) {
+        const count = next.choiceRename?.updatedLeads ?? 0;
+        setMessage(next.choiceRename?.status === 'Pending'
+          ? 'Choice renamed. Remaining leads are updating in the background.'
+          : `Choice renamed. ${count} ${count === 1 ? 'lead' : 'leads'} updated.`);
+      } else {
+        setMessage('Lead fields saved.');
+      }
       return true;
     } catch (e) {
       setError((e as Error).message);
@@ -81,6 +90,7 @@ export default function LeadFieldManager({
           },
     );
     setOptions(field?.options.join('\n') || '');
+    setRename({ from: '', to: '' });
     setError('');
     setMessage('');
   }
@@ -116,6 +126,27 @@ export default function LeadFieldManager({
           <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>}
+      {renamePending ? (
+        <div className="settings-notice">
+          <p role="status">Updating saved leads. {config.choiceRename?.updatedLeads ?? 0} updated so far.</p>
+          <button type="button" className="button" disabled={busy} onClick={async () => {
+            setBusy(true);
+            setError('');
+            try {
+              const latest = await request('/field-options');
+              onChanged(latest);
+              if (latest.choiceRename?.status === 'Completed') {
+                const count = latest.choiceRename.updatedLeads;
+                setMessage(`Choice renamed. ${count} ${count === 1 ? 'lead' : 'leads'} updated.`);
+              }
+            } catch (cause) {
+              setError((cause as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }}>Check progress</button>
+        </div>
+      ) : null}
       <label className="material-field field-settings-search">
         <span className="field-label">Find a field</span>
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -258,6 +289,34 @@ export default function LeadFieldManager({
               />
             </label>
           ) : null}
+          {savedField?.options.length && ['select', 'multiSelect'].includes(editing.type) ? (
+            <details>
+              <summary>Rename a saved choice</summary>
+              <p className="field-hint">Renaming updates active and archived leads. Adding or removing lines in Choices changes the list of available options.</p>
+              <div className="form-grid">
+                <label className="material-field">
+                  <span className="field-label">Current choice</span>
+                  <select value={rename.from} disabled={busy || renamePending}
+                    onChange={event => setRename({ ...rename, from: event.target.value })}>
+                    <option value="">Choose an option</option>
+                    {savedField.options.map(choice => <option key={choice}>{choice}</option>)}
+                  </select>
+                </label>
+                <label className="material-field">
+                  <span className="field-label">New choice name</span>
+                  <input value={rename.to} disabled={busy || renamePending} maxLength={100}
+                    onChange={event => setRename({ ...rename, to: event.target.value })} />
+                </label>
+              </div>
+              <button type="button" className="button" disabled={busy || renamePending || !rename.from || !rename.to.trim() || rename.from === rename.to.trim()}
+                onClick={async () => {
+                  const to = rename.to.trim();
+                  if (!await update({ renameChoice: { fieldId: editing.id, from: rename.from, to } })) return;
+                  setOptions(value => value.split('\n').map(line => line.trim() === rename.from ? to : line).join('\n'));
+                  setRename({ from: '', to: '' });
+                }}>Rename across leads</button>
+            </details>
+          ) : null}
           <label className="checkbox-row">
             <input
               type="checkbox"
@@ -285,7 +344,7 @@ export default function LeadFieldManager({
             >
               Cancel
             </button>
-            <SaveButton busy={busy} label="Save field" />
+            <SaveButton busy={busy} disabled={renamePending} label="Save field" />
           </div>
         </form>
       ) : null}

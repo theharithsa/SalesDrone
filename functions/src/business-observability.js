@@ -15,6 +15,9 @@ export function semanticChanges(domain,before,after) {
   if(!after)return [];
   const common={'record.domain':domain,'entity.ref':ref(domain,after.id),'record.version':Number.isFinite(after.version)?after.version:undefined,'changed.fields':changedFields(before,after)};
   const event=(type,data={})=>({type,...common,...data});
+  if (domain === 'fieldChoiceRenames' && after.status === 'Completed' &&
+      (before?.id !== after.id || before?.status !== 'Completed'))
+    return [event('settings.choice_renamed', { 'leads.updated': after.updatedLeads })];
   if(domain==='auditEvents')return [event('audit.operation.committed',{'audit.id':ref('audit',after.id),'audit.action':after.action})];
   if (domain === 'emailBetaMessages' && before?.state !== after.state &&
       ['Queued', 'Accepted', 'Received', 'Delivered', 'Failed', 'Suppressed'].includes(after.state))

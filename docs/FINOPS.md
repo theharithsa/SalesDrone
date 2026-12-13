@@ -78,6 +78,16 @@ persistent read after the cursor is complete. First-time member activation
 can add two reads and up to three writes. Delivery volume can increase as
 more users receive mail. Existing daily caps and provider quotas still apply.
 
+### Product choice renames
+
+Each rename page uses up to two single-field indexed queries and returns at
+most 41 matching rows. It updates at most 40 leads, with existing lead
+freshness and index maintenance writes. The worker processes up to six
+pages per five-minute pass. The idle check adds one read per pass, about 288
+reads per day. No lead collection scan, per-lead polling, or new scheduled
+service is needed. Exact multi-select filters use the existing scoped residual
+scan of at most 1,000 records per page. Other indexed filters narrow that scan.
+
 ### Release announcement budget
 
 With announcements off, the existing email worker adds zero reads. When enabled,

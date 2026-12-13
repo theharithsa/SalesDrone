@@ -79,6 +79,13 @@ Ingestion is at least once; deduplicate by event.id before aggregating. Applicat
 data deletion does not automatically erase already exported telemetry. Define tenant
 retention and erasure processes independently. Query permissions differ from ingest.
 
+## Product choice renames
+
+Only an Admin with member-management permission can rename a saved field choice.
+Matching updates preserve assignment, archive state, and other custom values.
+The committed rename event contains the count of changed leads. Product names
+and lead identifiers remain outside its telemetry.
+
 ## Notification email
 
 Production member email requires active membership, a verified Google address,

@@ -1,3 +1,4 @@
+import { advanceChoiceRename } from './field-choice-rename.js';
 import { observeQueue } from './worker-observability.js';
 import { errorType } from './observability-contract.js';
 import { researchStore } from './lead-research-store.js';
@@ -276,6 +277,7 @@ export function createRuntime(environment = 'production') {
             removed: reset.removed,
             blocked: reset.blocked,
           };
+        if (new Date(event.scheduleTime).getUTCMinutes() % 5 === 0) await runChoiceRename();
         await observeQueue(store,observability,'reminders');
         const stats = await dispatchReminders({
           store,
@@ -439,9 +441,23 @@ export function createRuntime(environment = 'production') {
       }),
   );
 
+  async function runChoiceRename() {
+    try {
+      for (let page = 0; page < 6; page++) {
+        const result = await advanceChoiceRename(store, new Date().toISOString());
+        if (result?.status !== 'Pending') break;
+      }
+    } catch (error) {
+      observability?.log('worker.stage', {
+        worker: 'field-choice-rename', 'operation.stage': 'failed', 'error.type': errorType(error),
+      }, 'WARN');
+    }
+  }
+
   async function runEmailWorker() {
     return worker('email', async () => {
       const at = new Date().toISOString();
+      if (preprod) await runChoiceRename();
       const stats = await dispatchEmails({ store, telemetry: observability, config: emailRuntime, betaEmail, at });
       try {
         await dispatchBetaEmail({ store, config: betaEmail, at, reserve: reserveEmailBudget, telemetry: observability });
