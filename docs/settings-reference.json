@@ -211,7 +211,7 @@
           "default": "No custom fields",
           "description": "Add up to 30 custom fields: text, long text, number, date, phone number, dropdown, multi-select or checkbox fields with stable cf_ identifiers. Choose a unique label and optionally make the value required. Existing IDs stay fixed. Admins can edit the type of an active custom field. The saved values remain attached to the same field ID and new edits follow the chosen type.",
           "effect": "Required rules apply to new manual entries or explicit custom-value edits. Import can map an existing compatible custom field. Only Admins can create new workspace fields during mapping.",
-          "example": "Edit Product, change Field type to Multi-select, review its choices and save the field."
+          "example": "Product dropdowns use Multi-select. Existing selections carry over."
         },
         {
           "id": "customChoices",
@@ -220,6 +220,14 @@
           "description": "A custom dropdown or multi-select needs at least one distinct nonempty choice. Choice labels are bounded and case-normalized duplicates are rejected.",
           "effect": "Removing a choice preserves unchanged historical values but prevents new use of that retired value.",
           "example": ""
+        },
+        {
+          "id": "customChoiceRename",
+          "label": "Rename a saved choice",
+          "default": "No rename pending",
+          "description": "Admins select the exact saved value, enter a unique new name, and choose Rename across leads. This uses the versioned field-options PATCH.",
+          "effect": "Updates matching choices on active and archived leads. Other selections remain. Large updates continue in the background. Check progress to confirm completion before saving further field settings.",
+          "example": "Rename Sample board to Sample board plus. Leads that selected Sample board adopt the new name."
         },
         {
           "id": "retireField",

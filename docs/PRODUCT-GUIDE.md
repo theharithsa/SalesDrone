@@ -1,6 +1,6 @@
 # SalesDrone product handbook
 
-Version 2.16.1
+Version 2.17.0
 
 [Complete settings reference](SETTINGS.md) · [API guide](API.md) · [Technical architecture](TECHNICAL.md)
 
@@ -140,7 +140,7 @@ Infinite scrolling loads the next page automatically as you approach the bottom 
 
 On mobile, New is the primary header action. Export Excel and permitted Import actions are under the three-dot More lead actions button. Search and Filters sit beside the title, so the lead list starts immediately below the header. Small screens shorten action labels, and large mobile counts use compact notation.
 
-Choose Exact match for Enquiry source, Sales stage or an available custom dropdown to match the saved value exactly, including case, spacing and Unicode. Equals continues to ignore case and surrounding spaces. All conditions narrow the accessible list together; filters never expand assignment access.
+Choose Exact match for Enquiry source, Sales stage or an available custom choice field to match a saved choice exactly, including case, spacing and Unicode. Equals continues to ignore case and surrounding spaces. All conditions narrow the accessible list together; filters never expand assignment access.
 
 Configured dates in the lead header appear as day, short month and two-digit year, for example 27 Nov 26.
 
@@ -568,7 +568,7 @@ Personal controls for members; workspace controls for administrators
 
 Profile and appearance cover identity display, theme and timezone. Follow-up preferences control automatic reminder behavior, default time, next-week interpretation and weekend movement. Notifications manages browser device registration and tests.
 
-Field definitions includes editable built-in labels, delete/restore icons for standard-field visibility, adding custom fields with stable IDs and types, and editing/retiring existing definitions. New manual enquiries require a phone number and enquiry date. Customer name is optional. To let users select several products, open Settings > Leads Management > Field definitions, edit Product, choose Multi-select and save. Existing choices carry over. New custom fields can also start as Multi-select. Use Phone number for a secondary contact field to make valid values tappable. Admins can change an active custom field type and retain its saved values. Up to 30 choices can be selected per lead. Filter by an individual choice in Leads or Lead Assistant. Dashboard grouping uses single-valued fields. Retirement preserves stored values.
+Field definitions includes editable built-in labels, delete/restore icons for standard-field visibility, adding custom fields with stable IDs and types, and editing/retiring existing definitions. New manual enquiries require a phone number and enquiry date. Customer name is optional. Product allows several choices when you create or edit a lead. Existing choices carry over. To rename a product, open Settings > Leads Management > Field definitions, edit Product, and open Rename a saved choice. Pick the current name, enter the new one, and choose Rename across leads. Both active and archived leads are updated. For large changes, Check progress shows how many leads have been updated. New custom fields can also start as Multi-select. Use Phone number for a secondary contact field to make valid values tappable. Admins can change an active custom field type and retain its saved values. Up to 30 choices can be selected per lead. Filter by an individual choice in Leads or Lead Assistant. Dashboard grouping uses single-valued fields. Retirement preserves stored values.
 
 Reports & lead access controls exports and assigned-only visibility for non-admins. People & access manages members, invitations, role/capability and assignment scope. Developer settings manages scoped Personal Access Tokens. About describes the product and version.
 
@@ -578,7 +578,7 @@ The top-right theme switch shows sun and moon icons with a solid indicator on th
 
 On phones, the Sales stage control is beside the assignment summary under the lead name. Use Edit lead to change the assignee.
 
-![Settings: complete control reference — synthetic demo only](../site/assets/screenshots/field-manager-multi-select-demo.jpg)
+![Settings: complete control reference — synthetic demo only](../site/assets/screenshots/product-choice-rename-demo.jpg)
 
 ### Questions
 

@@ -71,9 +71,20 @@ export const CustomField = z
         path: ['options'],
       });
   });
+const choiceName = z.string().trim().min(1).max(100);
+export const ChoiceRename = z.object({
+  fieldId: z.string().regex(/^cf_[a-z0-9_]{1,60}$/),
+  from: choiceName,
+  to: choiceName,
+}).strict();
+const productChoices = fields => fields.map(field =>
+  !field.deleted && field.type === 'select' && ['product', 'products'].includes(field.label.trim().normalize('NFKC').toLowerCase())
+    ? { ...field, type: 'multiSelect' }
+    : field);
 export const FieldOptionsPatch = z
   .object({
     expectedVersion: z.number().int().positive(),
+    renameChoice: ChoiceRename.optional(),
     labels: z
       .object(
         Object.fromEntries(
@@ -161,7 +172,7 @@ export async function readFieldOptions(store) {
   return {
     version: doc?.version || 1,
     values: { ...DEFAULT_FIELD_OPTIONS, ...doc?.values },
-    customFields: doc?.customFields || [],
+    customFields: productChoices(doc?.customFields || []),
     hiddenFields: doc?.hiddenFields || [],
     labels: { ...DEFAULT_FIELD_LABELS, ...doc?.labels },
     fieldOrder: doc?.fieldOrder || [],
@@ -179,7 +190,7 @@ export function assertFieldOption(config, key, value, previous) {
 }
 
 export function mergeFieldSettings(current, input) {
-  const fields = input.customFields || current.customFields;
+  const fields = productChoices(input.customFields || current.customFields);
   for (const old of current.customFields) {
     const next = fields.find((f) => f.id === old.id);
     if (!next || (old.deleted && (!next.deleted || next.type !== old.type)))

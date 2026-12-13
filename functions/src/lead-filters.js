@@ -65,7 +65,7 @@ export function parseLeadFilters(raw) {
   const filters = parse(LeadFilters, data);
   for (const f of filters) {
     if (f.op === 'exact' && !['stage','source','company'].includes(f.field) && !f.field.startsWith('cf_'))
-      throw new AppError(400, 'FILTER', 'Exact match supports company, source, stage and custom dropdown fields');
+      throw new AppError(400, 'FILTER', 'Exact match supports company, source, stage and custom choice fields');
     if (!['empty', 'notEmpty'].includes(f.op) && !(f.op === 'exact' ? f.value.length : f.value.trim()))
       throw new AppError(400, 'FILTER', 'Enter a filter value');
     if (
@@ -94,6 +94,7 @@ export function matchesLead(lead, filters) {
     if (Array.isArray(raw)) {
       if (f.op === 'empty') return !raw.length;
       if (f.op === 'notEmpty') return !!raw.length;
+      if (f.op === 'exact') return raw.includes(f.value);
       return raw.some((choice) => {
         const value = String(choice).normalize('NFKC').trim().toLowerCase();
         const term = f.value.normalize('NFKC').trim().toLowerCase();

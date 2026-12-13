@@ -365,6 +365,12 @@ schemas.FieldOptions = {
     fieldOrder: schemas.FieldOptionsPatch.properties.fieldOrder,
     headerFields: schemas.FieldOptionsPatch.properties.headerFields,
     customFields: schemas.FieldOptionsPatch.properties.customFields,
+    choiceRename: {
+      type: 'object',
+      description: 'Admin-only progress for the last explicit choice rename, when available.',
+      required: ['status', 'updatedLeads'],
+      properties: { status: { enum: ['Pending', 'Completed'] }, updatedLeads: { type: 'integer', minimum: 0 } },
+    },
     hiddenFields: {
       ...schemas.FieldOptionsPatch.properties.hiddenFields,
       description:
@@ -1263,7 +1269,7 @@ for (const e of endpoints) {
         'application/json': { schema: ref('LeadFilters'), example: [] },
       },
       description:
-        'AND-combined column filters. Use JSON in the filters query parameter. Case-insensitive contains/equals/startsWith, empty/notEmpty and before/after for dates. The additive exact operator supports source, stage and configured custom dropdowns only: raw case, spaces and Unicode must match saved values. Every exact predicate uses indexed equality with document-ID ordering; other conditions retain bounded residual scanning. Existing equals behavior is unchanged. Signed continuation cursors bind all filters and identity. Empty pages may still have nextCursor; continue until null. Use field=all to include historical notes, including imported note rows.',
+        'AND-combined column filters. Use JSON in the filters query parameter. Case-insensitive contains/equals/startsWith, empty/notEmpty and before/after for dates. The additive exact operator supports company, source, stage and configured custom choices. Company compares normalized names. Source, stage and choice values compare case, spaces and Unicode literally. Multi-select matches an array element or a legacy string in the bounded scoped scan. Indexed exact predicates use document-ID ordering. Existing equals behavior is unchanged. Signed continuation cursors bind all filters and identity. Empty pages may still have nextCursor; continue until null. Use field=all to include historical notes, including imported note rows.',
     });
   if (e.method === 'get' && (e.url === '/tasks'||e.url === '/leads/:id/tasks'))
     for (const name of e.url === '/tasks' ? ['state','leadId'] : ['state'])
@@ -1305,6 +1311,7 @@ for (const e of endpoints) {
         },
       },
     };
+  if (e.url === '/field-options') operation.description += ' The active Product dropdown uses multi-select. Legacy single values remain readable. Admins can submit renameChoice with expectedVersion to replace an existing choice on all matching active and archived leads. Pending renames complete in bounded batches. Another field settings write while a rename is pending returns 409 CHOICE_RENAME_PENDING.';
   if (e.url.endsWith('/restore')) operation.description += ' Restore an accessible archived lead using expectedVersion. Retains suppression, assignment and shared contact ownership. Conflicting newly acquired contacts return DUPLICATE. Atomically records an actor-attributed restore activity and lifecycle event. Cancelled outreach is never rescheduled.';
   if (e.url.endsWith('/archive')) operation.description += ' The first archive transition atomically records an actor-attributed Lead archived activity. Repeating with the current archived version returns OK without another activity. Only Pending outreach tasks are cancelled; administrative tasks retain their state.';
   if (e.url.endsWith('/archive') || e.url.endsWith('/restore'))
@@ -1489,7 +1496,7 @@ const spec = {
   openapi: '3.1.0',
   info: {
     title: 'SalesDrone by AvinyaTech API',
-    version: '1.41.0',
+    version: '1.42.0',
     description:
       'Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data.',
   },
