@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "size": 256,
+  "defaultAlgorithm": "java-string-hashcode-floor-mod-25",
+  "avatars": [
+    {
+      "id": "sd-01",
+      "label": "Blue jacket",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-01.png?alt=media&token=ddfd16bd-d2f3-49d2-9fc7-b04d7d4cb4f5",
+      "sha256": "21d1be1e1dc4e387e5a47c83c41c8efb8973f7f1030ea003687d20901b8b53c2"
+    },
+    {
+      "id": "sd-02",
+      "label": "Teal shirt",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-02.png?alt=media&token=89974e6e-d4e8-49e6-9333-6e119f3572c3",
+      "sha256": "d3d131322b87eb37ec7eec7c1551266aa782efb6aeb579964f1a8be45a7e22e9"
+    },
+    {
+      "id": "sd-03",
+      "label": "Rose sweater",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-03.png?alt=media&token=c4d837f0-81e4-4383-9b96-fa146f4184b2",
+      "sha256": "f28533fa805e54506678c1700b06765e3e2ef42d1121a9b6c69809c2d68d3fa9"
+    },
+    {
+      "id": "sd-04",
+      "label": "Gold tie",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-04.png?alt=media&token=881aebee-5753-4890-a08b-694b5ad95912",
+      "sha256": "e23c29d5d0f84444358e4ec89e1e4a028a82f4a0049258efc72feeea60a1a490"
+    },
+    {
+      "id": "sd-05",
+      "label": "Violet jacket",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-05.png?alt=media&token=ef5b473c-17df-4398-9333-a981a7cd7e2c",
+      "sha256": "70b23f16a7a7f8f718b3db60507d1ff5882d8361ddd36e5393948c82e8a63896"
+    },
+    {
+      "id": "sd-06",
+      "label": "Navy scarf",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-06.png?alt=media&token=84e78c53-17b2-4dd6-92fd-62994706d2ff",
+      "sha256": "f659cce531d4d7ce8ae04b9324e532170797dcd9f9f5db0090017300318e6ad3"
+    },
+    {
+      "id": "sd-07",
+      "label": "Pine pullover",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-07.png?alt=media&token=484e0fe8-dad5-454f-bbe7-6ed01c0b547b",
+      "sha256": "eb132bcf05ead53ea95695ba85254e116186ad8836c8f54b45b0aee2e889179a"
+    },
+    {
+      "id": "sd-08",
+      "label": "Coral sweater",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-08.png?alt=media&token=1174c9e8-ae04-4cce-9005-d3f1e56e399e",
+      "sha256": "aca50ce94f67ed5b5158dc2082c85ff527283c005192f5c92c1c8ffa2289f86f"
+    },
+    {
+      "id": "sd-09",
+      "label": "Blue shirt",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-09.png?alt=media&token=accac700-1e91-43b6-89f1-27f54addb973",
+      "sha256": "4b652c523a644b8ce2f370c2db9ccb51524962211fa78417f17fad3d42f249c7"
+    },
+    {
+      "id": "sd-10",
+      "label": "Sage jacket",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-10.png?alt=media&token=44b8c2ad-f306-406d-bf60-64979398462a",
+      "sha256": "f93a8841a62ccdb996da1d1bf925af905f348c489e449ead73559980d70c973e"
+    },
+    {
+      "id": "sd-11",
+      "label": "Plum V-neck",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-11.png?alt=media&token=0ecb84c0-9b76-4546-b766-03e70f8dd6b3",
+      "sha256": "3d77cc2c2c6cb5c15bee18e141ba7edfccb9b5f69e1104a80b02ef0187969d20"
+    },
+    {
+      "id": "sd-12",
+      "label": "Teal stripe",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-12.png?alt=media&token=4077aacd-4207-4094-8bef-5cb70d9b04db",
+      "sha256": "74f622572cac7b9f62d8538d45b6f85694dbb49a602abb6addffbd8f363b6eac"
+    },
+    {
+      "id": "sd-13",
+      "label": "Rust tie",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-13.png?alt=media&token=0bf8aa8f-ebb9-4e04-921a-170867e6894f",
+      "sha256": "8571cb19fe6267721c5637f01452ce0624271e4402b06e143dd575f6539c7ec2"
+    },
+    {
+      "id": "sd-14",
+      "label": "Blue turtleneck",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-14.png?alt=media&token=97dd2262-ae55-41ee-a611-872efcc24238",
+      "sha256": "254ba066d1bca97cc42908de4113c75b323d2c27354d711f23a2c3efb14f7afd"
+    },
+    {
+      "id": "sd-15",
+      "label": "Teal jacket",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-15.png?alt=media&token=08f4f5f1-5393-486a-93f3-09ca1e2fa0b9",
+      "sha256": "7d9db4baa957b02d3eaf260356aa441cda9cded9d4946153ba58e548e121e0e3"
+    },
+    {
+      "id": "sd-16",
+      "label": "Ivory sash",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-16.png?alt=media&token=495d210a-ca92-43ae-92b2-2acaeda08746",
+      "sha256": "d6a3276cd3167640d74552212ad3e9a4d939bc150393b12db9439f0d12e7339b"
+    },
+    {
+      "id": "sd-17",
+      "label": "Blue cap",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-17.png?alt=media&token=c4e66d98-413e-4af6-ac9b-25607234eadc",
+      "sha256": "74e4c5b07f2557346df12f83f059a8453eb169ac61d6a3dd2b83cab311e87e2e"
+    },
+    {
+      "id": "sd-18",
+      "label": "Violet V-neck",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-18.png?alt=media&token=122d47dc-a576-4de7-8042-6a71de0f71bc",
+      "sha256": "154443000e7997f8fde97a55411b57e6371de8f957206a90f7f3157da0aea91b"
+    },
+    {
+      "id": "sd-19",
+      "label": "Sky sweater",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-19.png?alt=media&token=f49094db-0ecc-4830-b9f8-17b37b1993ba",
+      "sha256": "2d6eaa0cf567d4487f9ad7168b4eb0f151922fdd1c18a35781feab76320ddaf7"
+    },
+    {
+      "id": "sd-20",
+      "label": "Navy stripe",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-20.png?alt=media&token=598027cb-d0fb-4c9e-bee9-385e5bcc1ac8",
+      "sha256": "b32914ceef20f40abdee480658882930de58882df4f8877e4ddc5633aaa278a5"
+    },
+    {
+      "id": "sd-21",
+      "label": "Plum jacket",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-21.png?alt=media&token=4838c937-dce8-466e-b4fc-216de9692b96",
+      "sha256": "f3c7caf4680e24a685ec2d37c6e31982dd7553883516061067d1b46eed10968c"
+    },
+    {
+      "id": "sd-22",
+      "label": "Sage shirt",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-22.png?alt=media&token=e2b36776-0d19-468d-917f-5d550ed23ce4",
+      "sha256": "b94eb0c7766547796f01d31aca5c0060da9ead4e374d5bd3797c940ebf1d824c"
+    },
+    {
+      "id": "sd-23",
+      "label": "Teal blazer",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-23.png?alt=media&token=2f868d04-a13d-47e1-bd20-92efe3a5b067",
+      "sha256": "a844c511af8e87dcdfa31c6f676ae10eaee0375f98341d14c8693a53b8c301c9"
+    },
+    {
+      "id": "sd-24",
+      "label": "Sky tie",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-24.png?alt=media&token=db5a9fb2-987f-4b0f-908e-abe6d25ce48f",
+      "sha256": "701fd1ff5577e34ec8cae3343fc55465cd47853d16b9c630eea65615dcf7d2d2"
+    },
+    {
+      "id": "sd-25",
+      "label": "Lilac sash",
+      "url": "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2Fsd-25.png?alt=media&token=09b950d3-03aa-4066-a6bf-75105f59a0c1",
+      "sha256": "4b1126550bc85777fe3a52adb165f5bc903035c8a62280d2fef097699948653f"
+    }
+  ]
+}

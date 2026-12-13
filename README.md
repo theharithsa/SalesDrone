@@ -41,6 +41,8 @@ We currently use SalesDrone internally and shape it around everyday work. More m
 
 Import the first Excel worksheet or CSV, map the fields, and select several discussion columns to become separate timeline comments; historical discussion dates remain unknown rather than being invented. New enquiries then arrive through the form. Search and combine column filters, edit a lead, record a call, and review comments, calls, lead tasks and reminders together in the default All timeline.
 
+Choose a shared lead icon with the pencil next to the lead name. Reset it with **Use default**. [Desktop picker](site/assets/screenshots/lead-avatar-picker-desktop.jpg) · [Mobile picker](site/assets/screenshots/lead-avatar-picker-mobile.jpg)
+
 A lead’s journey highlights its current stage and lists recorded stage changes. The dashboard groups current lead counts by your chosen field. Its headings and descriptions follow that field’s configured label; selecting a group opens matching leads. Recorded stage changes remain in the lead journey.
 
 ![Fictional lead journey with its current stage highlighted.](site/assets/screenshots/journey-demo.jpg?sha=b0ac59a1ad45)

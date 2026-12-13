@@ -6,7 +6,13 @@ API contract versions track compatibility independently.
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
 
+
 ## [Unreleased]
+
+## [2.18.0] - 2026-12-13
+
+### Added
+- Choose a shared icon from the lead header. The workspace uses the same icon across supported clients, with a deterministic default when reset.
 
 ## [2.17.0] - 2026-12-13
 

@@ -25,9 +25,7 @@ Read [SHARED.md](../SHARED.md), [design system](../../docs/DESIGN-SYSTEM.md) and
 
 ## Primary API ownership
 
-No module-specific HTTP endpoints. UI reads/writes the owning modules’ existing
-versioned API through lib/api.ts. A redesign does not require a cosmetic endpoint,
-new permission or invented business event.
+UI uses the owning modules’ versioned API through lib/api.ts. LeadAvatar uses authorized detail and confirmed saves. Staff photos remain separate.
 
 ## Data and invariants
 

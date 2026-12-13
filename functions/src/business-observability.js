@@ -1,3 +1,4 @@
+import { leadAvatarId } from './lead-avatars.js';
 import { hash } from './policy.js';
 import { STAGES, OUTCOMES, TASK_KINDS } from './contracts.js';
 const fields = new Set(['name','phone','email','company','city','zone','source','stage','assignedToUid','archived','doNotContact','enquiryDate','enquiryStatus','initialDiscussion','customFields','state','dueAt','kind','deletedAt','title','active','capabilities','scope','role','status','version']);
@@ -27,6 +28,8 @@ export function semanticChanges(domain,before,after) {
     return [event('email.delivery.' + after.state.toLowerCase(), { 'delivery.state': after.state.toLowerCase() })];
   if(domain==='leads'&&before){
     const result=[];
+    if (leadAvatarId(before) !== leadAvatarId(after))
+      result.push({type:'leads.avatar_changed','record.domain':'leads','avatar.action':after.avatarId ? 'selected' : 'reset'});
     if(before.stage!==after.stage)result.push(event('leads.stage_changed',{'lead.id':ref('leads',after.id),'stage.from':optionRef('stage',before.stage),'stage.to':optionRef('stage',after.stage),'lead.source':optionRef('source',after.source)}));
     for(const [key,type] of [['assignedToUid','assignment_changed'],['archived',after.archived?'archived':'restored'],['doNotContact',after.doNotContact?'suppressed':'unsuppressed']])
       if(before[key]!==after[key]&&(key==='assignedToUid'||after[key]===true||before[key]===true))result.push(event('leads.'+type,{'lead.id':ref('leads',after.id)}));

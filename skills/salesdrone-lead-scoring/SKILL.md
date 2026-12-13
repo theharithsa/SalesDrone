@@ -85,3 +85,5 @@ Keep unknown/conflicting factor points hidden and unscored component totals as d
 The shared leadIntelligence scheduled function now also advances bounded lead research/index work. Separate research failures from scoring; no research exception may prevent the scoring pass. Research has a finite per-invocation time budget and no additional independently deployed function.
 
 Gemini diagnostics retain finite provider/schema causes and reported token usage; never evidence text. Worker summaries include research failures without stopping scoring. Scoring is a scan, so no fictional Pending backlog is published. See [journey contract](../../docs/OBSERVABILITY-JOURNEYS.md).
+
+Avatar-only writes retain the scoring evidence revision. Substantive lead edits still stale earlier scores.

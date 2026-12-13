@@ -1,3 +1,4 @@
+import { leadAvatarIds } from './lead-avatars.js';
 import { z } from 'zod';
 export const STAGES = [
   'New',
@@ -110,6 +111,7 @@ export const LeadPatch = z
   )
   .extend({
     expectedVersion: z.number().int().positive(),
+    avatarId: z.enum(leadAvatarIds).nullable().optional(),
     doNotContact: z.boolean().optional(),
     suppressionReason: text(500).optional(),
   })

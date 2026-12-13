@@ -113,3 +113,14 @@ resource requests are added.
 The existing worker reads at most six delivery jobs and two deletion jobs per
 run. Each deletion batch removes up to 40 messages. Beta permits up to 10 send
 attempts and accepts up to 60 inbound messages per UTC day. Sends count toward the existing shared 30-attempt email budget.
+
+### Shared lead artwork
+
+Avatars add no Firestore joins, indexes or scheduled reads to lead lists. A save
+reuses the existing scoped lead read, transaction, audit and revision writes,
+with one replay receipt and a bounded committed event. Avatar edits reuse lead
+source invalidation and preserve score evidence. Browser focus checks use the
+existing opt-in revision response, at one additional point read per focus or
+sign-in check. Public immutable artwork uses the browser cache and at most 25
+distinct in-flight loads per catalog version. The bundled previews total 27,378
+bytes before encoding and require no network requests.

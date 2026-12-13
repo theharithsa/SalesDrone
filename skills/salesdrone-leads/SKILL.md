@@ -89,7 +89,7 @@ Adjacent owners:
 
 ## Conditional reference
 
-For detailed UI, recovery and integration recipes, read [operations](references/operations.md) when the affected behavior requires it. Follow current source and the shared contract when older examples differ.
+See [operations](references/operations.md) for UI and recovery. Current source governs.
 
 ## Known gaps
 
@@ -103,8 +103,8 @@ LeadHeaderContext groups label-free values with masked monospace dial links. Kee
 
 Use the [navigation and search reference](references/operations.md) for lead filters, scoped cursors and the default All timeline.
 
-Use the record name as the full lead page heading.
-
 Companies groups accessible active leads by trimmed, case-insensitive company key. Preserve existing company indexes, prefix search, member-bound pagination and the normal create-lead permission. Test repeated names, scope isolation and exact-company list navigation. Visible empty lead fields render N/A without storing that string. Retain real zero and false values.
 
 Render multi-select arrays as a readable list and evaluate column filters against individual choices. Existing access checks and bounded reads apply. Editing an optional multi-select can clear it.
+
+Shared avatar edits preserve score evidence and recheck access on replay. See the [contract](../../docs/LEAD-AVATARS.md).

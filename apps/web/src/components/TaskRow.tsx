@@ -1,3 +1,4 @@
+import { LeadAvatar } from './LeadAvatar';
 import {useEffect, useRef, useState, type KeyboardEvent} from 'react';
 import {Check, X, Clock, MoreHorizontal, CalendarClock} from 'lucide-react';
 import {LeadName} from './UI';
@@ -19,7 +20,7 @@ export default function TaskRow({
   canComplete = true,
 }: {
   task: Task;
-  lead?: Pick<Lead, "id" | "name" | "company">;
+  lead?: Pick<Lead, "id" | "name" | "company" | "avatarId">;
   timezone: string;
   onOpen: () => void;
   onComplete: () => void;
@@ -91,7 +92,7 @@ export default function TaskRow({
       <div className="task-people">
         <div className={"task-lead" + (!task.leadId ? " task-lead-personal" : "")}>
           <span className="task-lead-label">Lead</span>
-          {lead ? <><a href={'/leads/' + encodeURIComponent(lead.id)}><LeadName name={lead.name}/></a>{lead.company ? <small>{lead.company}</small> : null}</> : <span className="muted">{task.leadId ? 'Lead unavailable' : '—'}</span>}
+          {lead ? <><a className="lead-avatar-inline" href={'/leads/' + encodeURIComponent(lead.id)}><LeadAvatar leadId={lead.id} avatarId={lead.avatarId} /><LeadName name={lead.name}/></a>{lead.company ? <small>{lead.company}</small> : null}</> : <span className="muted">{task.leadId ? 'Lead unavailable' : '—'}</span>}
         </div>
         <div className="task-responsible"><span className="task-lead-label">Responsible</span><span>{task.responsible?.name || 'You'}</span></div>
       </div>

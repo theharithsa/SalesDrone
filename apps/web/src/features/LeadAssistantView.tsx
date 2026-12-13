@@ -1,3 +1,4 @@
+import { LeadAvatar } from '../components/LeadAvatar';
 import { useRef, useState } from "react";
 import {
   ArrowUp,
@@ -15,6 +16,7 @@ import {
 import { Modal } from "../components/UI";
 import "../material/assistant.css";
 export type AssistantLeadRow = {
+  avatarId?: string | null;
   href?: string;
   id: string;
   name: string;
@@ -152,7 +154,7 @@ export default function LeadAssistantView({
                                 : undefined
                             }
                           >
-                            {lead.name}
+                            <LeadAvatar leadId={lead.href ? null : lead.id} avatarId={lead.avatarId} /> {lead.name}
                           </a>
                           <p>{lead.company}</p>
                         </div>

@@ -1,3 +1,5 @@
+import { LeadAvatarEditor } from './components/LeadAvatar';
+import { commitLeadAvatar, type AvatarChange } from './lib/lead-avatar-mutation';
 import { Mail } from 'lucide-react';
 import type { EmailTarget, EmailThread } from './features/EmailBetaPage';
 import { normalizeAccent } from './lib/accent';
@@ -370,18 +372,21 @@ export default function App({ onReady }: { onReady: () => void }) {
     const t = setTimeout(() => setToast(''), 4500);
     return () => clearTimeout(t);
   }, [toast]);
+  const workspaceRevision = useRef<string | undefined>(undefined);
+  const refreshWorkspace = useRef<() => Promise<void>>(async () => {});
   const resolveSession = useCallback(async () => {
     const g = ++generation.current;
     readCache.current.clear();
     setSessionBusy(true);
     setError('');
     try {
-      const result = await api<Session>('/me');
+      const result = await api<Session>('/me?includeCacheRevision=1');
       if (g !== generation.current) return;
       readCache.current.clear();
       if (sessionRef.current?.identity.uid !== result.identity.uid)
         setColumnFilters([]);
       setInboxOpen(false);
+      workspaceRevision.current = result.workspaceRevision;
       setSession(result);
       setGuest(false);
       setData(blank);
@@ -421,12 +426,12 @@ export default function App({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     if (!session || demo) return;
     let running = false;
-    const recheck = async () => {
+    const recheck = async (readRevision = false) => {
       if (running || document.visibilityState !== 'visible') return;
       running = true;
       const identityEpoch = generation.current;
       try {
-        const next = await api<Session>('/me');
+        const next = await api<Session>(readRevision ? '/me?includeCacheRevision=1' : '/me');
         if (generation.current !== identityEpoch) return;
         const current = sessionRef.current;
         if (!current || current.identity.uid !== next.identity.uid) return;
@@ -442,7 +447,11 @@ export default function App({ onReady }: { onReady: () => void }) {
           setData(blank);
           setSelected(null);
           setTimeline([]);
+          workspaceRevision.current = next.workspaceRevision;
           setSession(next);
+        } else if (next.workspaceRevision && next.workspaceRevision !== workspaceRevision.current) {
+          workspaceRevision.current = next.workspaceRevision;
+          await refreshWorkspace.current();
         }
       } catch (e) {
         if (generation.current === identityEpoch && e instanceof ApiError && (e.status === 401 || e.status === 403)) {
@@ -459,9 +468,9 @@ export default function App({ onReady }: { onReady: () => void }) {
     };
     const onFocus = () => {
       readCache.current.clear();
-      void recheck();
+      void recheck(true);
     };
-    const timer = setInterval(recheck, 60000);
+    const timer = setInterval(() => void recheck(), 60000);
     window.addEventListener('focus', onFocus);
     return () => {
       clearInterval(timer);
@@ -760,6 +769,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           ...body,
           id: 'demo-' + crypto.randomUUID(),
           version: 1,
+          avatarId: null,
           createdAt: new Date().toISOString(),
           assignedToUid: 'demo',
           doNotContact: false,
@@ -794,8 +804,13 @@ export default function App({ onReady }: { onReady: () => void }) {
             : d.activities,
         };
       } else if (collection === 'leads' && method === 'PATCH' && (!parts[2] || parts[2] === 'assignment')) {
+        const existing = d.leads.find(l => l.id === id);
+        if (!existing || existing.version !== body.expectedVersion)
+          throw new ApiError(409, 'STALE_VERSION', 'This record changed. Refresh before saving.');
+        if (Object.hasOwn(body, 'avatarId') && existing.archived)
+          throw new ApiError(409, 'ARCHIVED', 'Restore this lead before editing its avatar.');
         result = {
-          ...d.leads.find((l) => l.id === id),
+          ...existing,
           ...body,
           version: body.expectedVersion + 1,
         };
@@ -1178,6 +1193,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     request,
   });
   const showCombinedTimeline = !!routeLeadId && leadTab === 'all';
+  refreshWorkspace.current = refresh;
   const visibleActivities = filterLeadActivities(timeline, routeLeadId ? leadTab : 'all');
   useEffect(() => {
     setLeadEmail(null);
@@ -1449,6 +1465,38 @@ export default function App({ onReady }: { onReady: () => void }) {
       if (currentGeneration === generation.current) notify('Lead updated.');
     } catch (e) {
       if (currentGeneration === generation.current) setError((e as Error).message);
+    } finally {
+      setMutationBusy(false);
+    }
+  }
+  async function saveLeadAvatar(lead: Lead, change: AvatarChange) {
+    const current = generation.current;
+    if (mutationBusy) throw Error('Wait for the current lead change to finish.');
+    setMutationBusy(true);
+    try {
+      const result = await commitLeadAvatar(request, lead.id, change);
+      if (current !== generation.current) throw Error('Your workspace access changed.');
+      readCache.current.clear();
+      const next = result.lead;
+      setSelected(old => old?.id === next.id && old.version <= next.version ? next : old);
+      setData(old => ({
+        ...old,
+        leads: old.leads.map(item => item.id === next.id && item.version <= next.version ? next : item),
+        tasks: old.tasks.map(task => task.leadId !== next.id ? task : {
+          ...task, avatarId: next.avatarId, ...(task.lead ? { lead: { ...task.lead, avatarId: next.avatarId } } : {}),
+        }),
+      }));
+      setDashboardRefreshKey(key => key + 1);
+      if (result.status === 'confirmed') notify('Lead avatar updated.');
+      return result.status;
+    } catch (error) {
+      if (current === generation.current && error instanceof ApiError &&
+          [401, 403, 404].includes(error.status) && selectedIdRef.current === lead.id) {
+        readCache.current.clear();
+        setSelected(null);
+        void loadRef.current();
+      }
+      throw error;
     } finally {
       setMutationBusy(false);
     }
@@ -2336,7 +2384,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                         {canEmailBeta && can('leads:edit') && selected.email && !selected.doNotContact &&
                             !selected.needsReview && !selected.archived && (
                           <button className="button" onClick={() => {
-                            setEmailTarget({ lead: { id: selected.id, name: selected.name || selected.company || 'Unnamed lead' } });
+                            setEmailTarget({ lead: { id: selected.id, name: selected.name || selected.company || 'Unnamed lead', avatarId: selected.avatarId } });
                             go('email');
                           }}><Mail size={16} /> Send email</button>
                         )}
@@ -2355,7 +2403,9 @@ export default function App({ onReady }: { onReady: () => void }) {
                     }
                     identity={
                       <div className="detail-profile">
-                        <Avatar name={selected.name} />
+                        <LeadAvatarEditor key={selected.id} lead={selected}
+                          editable={!!can('leads:edit') && !selected.archived}
+                          onSave={change => saveLeadAvatar(selected, change)} />
                         <h1>
                           <LeadName name={selected.name} detail />
                         </h1>

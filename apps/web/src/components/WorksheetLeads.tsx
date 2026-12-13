@@ -1,3 +1,4 @@
+import { LeadAvatar } from './LeadAvatar';
 import BookLeadIndex from './BookLeadIndex';
 import { Badge } from './UI';
 import LeadStagePicker from './LeadStagePicker';
@@ -210,7 +211,10 @@ export default function WorksheetLeads({
                             onSelect(lead);
                           }}
                         >
-                          <span>{displayFieldValue(lead.name)}</span>
+                          <span className="lead-avatar-inline">
+                            <LeadAvatar leadId={lead.id} avatarId={lead.avatarId} />
+                            <span>{displayFieldValue(lead.name)}</span>
+                          </span>
                           {!config.hiddenFields.includes('company') &&
                           lead.company ? (
                             <small className="worksheet-company">
@@ -262,7 +266,10 @@ export default function WorksheetLeads({
               aria-label={'Open ' + (lead.name || 'lead')}
               onClick={() => onSelect(lead)}
             >
-              <strong>{displayFieldValue(lead.name)}</strong>
+              <strong className="lead-avatar-inline">
+                <LeadAvatar leadId={lead.id} avatarId={lead.avatarId} />
+                <span>{displayFieldValue(lead.name)}</span>
+              </strong>
               {showScores && <ScoreBadge score={scores[lead.id]} />}
               <span className="worksheet-card-company">
                 {displayFieldValue(lead.company)}

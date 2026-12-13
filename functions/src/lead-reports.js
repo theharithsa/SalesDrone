@@ -1,3 +1,4 @@
+import { leadAvatarId } from './lead-avatars.js';
 import { z } from 'zod';
 import columns from './report-columns.json' with { type: 'json' };
 import { LeadFilters } from './lead-filters.js';
@@ -41,6 +42,7 @@ export function exportRows(leads, selected, config) {
   return leads.map((lead) => ({
     id: lead.id,
     version: lead.version,
+    avatarId: leadAvatarId(lead),
     values: selected.map(({ key }) => {
       const value = key.startsWith('cf_')
         ? lead.customFields?.[key]
