@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2.18.0",
-  "summary": "Add workspace-shared lead avatars on the compatibility-tested web and backend candidate. Remaining Calendar, profile and handbook work stays in planning.",
+  "summary": "Share lead icons across authorized web and mobile views and publish the reviewed Product rename image in the handbook.",
   "modules": [
     "salesdrone-leads",
     "salesdrone-interface",
@@ -86,23 +86,15 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Verify selectable and automatic icons on the same synthetic lead in the browser and supported native clients after a revision refresh. Check the actual asset CSP, no-referrer loads, responsive and offline behavior, public guide assets, and RUM URL sanitization before production.",
+  "manualVerification": "Use a synthetic lead to set, refresh and reset the shared icon. Verify scoped access, offline defaults, Storage request privacy and the public handbook image. Check native clients against the published API when available. See docs/LEAD-AVATARS.md for the cross-client checks and limits.",
   "milestone": {
     "number": 78,
-    "title": "v2.18.0 — CalendarService and profile activity",
+    "title": "v2.18.0 — Shared lead avatars",
     "issues": [
-      58,
-      270,
-      271,
-      272,
-      273,
-      274,
-      275,
-      279,
       333,
       335
     ],
-    "readiness": "planning"
+    "readiness": "ready"
   },
   "screenshots": [
     "lead-avatar-picker-desktop.jpg",

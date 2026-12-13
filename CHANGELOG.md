@@ -13,6 +13,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 ### Added
 - Choose a shared icon from the lead header. The workspace uses the same icon across supported clients, with a deterministic default when reset.
+- Publish the reviewed Product rename image in the handbook and check that every linked screenshot ships with the guide.
 
 ## [2.17.0] - 2026-12-13
 

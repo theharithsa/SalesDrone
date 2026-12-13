@@ -49,8 +49,9 @@ own profile settings.
    from another client, and compare the computed default. Record native-client
    blockers before production promotion.
 
-This branch is a v2.18.0 pre-prod candidate in planning. Deploy and promote it
-through the release workflow with separate approval.
+The v2.18.0 release pairs the avatar API and web picker with Android 1.6.0.
+The Android review workspace packages the same lead service from ed9ba0a.
+The live workspace always uses the authenticated service.
 
 ## Candidate evidence
 
@@ -64,9 +65,11 @@ through the release workflow with separate approval.
 - Tested the picker at 390, 400, 599, 600, 768, 1024, 1280, 1440, and 1920 CSS
   pixels, including a 560 px short window. Verified save, reset, keyboard
   selection, Escape, and returned focus in the signed-out synthetic demo.
-- Android and iOS UI checks are pending. This machine has no Android simulator
-  tools or Xcode simulator. The shared hash vectors and two authorized API
-  clients verify protocol behavior independently of native UI.
+- The Android emulator exercised the bundled service with synthetic data. It confirmed
+  version checks, a duplicate request, persistence through reopening and a reset.
+  Its catalog matches the web catalog byte for byte. The isolated reviewer stores its
+  own records. A shared signed-in Android and iOS device test against the same
+  synthetic service is still outstanding.
 
 [Desktop capture](../site/assets/screenshots/lead-avatar-picker-desktop.jpg) ·
 [Mobile capture](../site/assets/screenshots/lead-avatar-picker-mobile.jpg)
