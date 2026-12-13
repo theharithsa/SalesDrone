@@ -29,7 +29,8 @@ function stamp(html) {
     )
     .replace(/assets\/screenshots\/([a-z0-9-]+\.jpg)/g, (_match, name) => {
       const item = manifest.find((r) => r.file === name);
-      if (!item) throw Error('Unreviewed screenshot reference');
+      if (!item || !screenshots.includes(name))
+        throw Error('Screenshot reference is missing a reviewed publication asset: ' + name);
       return 'assets/screenshots/' + name + '?sha=' + item.sha256.slice(0, 12);
     });
 }
@@ -74,6 +75,7 @@ const screenshots = [
   'field-manager-mobile-demo.jpg',
   'field-manager-demo.jpg',
   'field-manager-multi-select-demo.jpg',
+  'product-choice-rename-demo.jpg',
   'lead-product-multi-select-mobile-demo.jpg',
   'lead-product-multi-select-demo.jpg',
   'startup-mobile-demo.jpg',
