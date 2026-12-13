@@ -392,7 +392,20 @@
           }
         ],
         "x-personal-access-token-scope": null,
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "includeCacheRevision",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Request a workspace revision for an active Google member with leads:read."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful response",
@@ -49887,6 +49900,11 @@
           },
           "workspaceSettings": {
             "$ref": "#/components/schemas/WorkspaceSettings"
+          },
+          "workspaceRevision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Opaque equality hint for this active CRM reader. Revalidate after a change. Never use as authorization."
           }
         },
         "required": [

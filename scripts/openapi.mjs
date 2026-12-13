@@ -553,6 +553,10 @@ schemas.Profile = object({
   },
 });
 schemas.Profile.properties.workspaceSettings = ref('WorkspaceSettings');
+schemas.Profile.properties.workspaceRevision = {
+  type: 'string', pattern: '^[a-f0-9]{64}$',
+  description: 'Opaque equality hint for this active CRM reader. Revalidate after a change. Never use as authorization.',
+};
 schemas.Profile.properties.identity.properties.photoURL = {
   type: 'string',
   description:
@@ -1092,6 +1096,12 @@ for (const e of endpoints) {
       ),
     },
   };
+  if (e.method === 'get' && e.url === '/me')
+    operation.parameters.push({
+      in: 'query', name: 'includeCacheRevision', required: false,
+      schema: { type: 'string', enum: ['1'] },
+      description: 'Request a workspace revision for an active Google member with leads:read.',
+    });
   if (e.url === '/imports')
     for (const name of ['status', 'uploader', 'from', 'to'])
       operation.parameters.push({

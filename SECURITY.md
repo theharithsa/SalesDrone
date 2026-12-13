@@ -11,6 +11,8 @@ access tokens, account screenshots or exploit credentials in public issues.
 
 ## Trust boundaries
 
+The optional workspace revision on `GET /api/v1/me` is scoped to the current Google member, effective lead access and policy version. Assigned readers exclude workspace-wide lead and shared task counters. Private tasks change the recipient's marker only. The API returns a digest and omits the underlying counters, document keys and account markers. No client Firestore access is required. Every record read still checks access.
+
 An explicit assignee on lead creation requires current Admin membership and
 assignment permission. The API rechecks authorization inside the transaction,
 including on request replay. Ineligible recipients create no record or alert.

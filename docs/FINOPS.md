@@ -19,6 +19,14 @@ Firestore Standard lists 50,000 document reads and 20,000 writes per day in the 
 
 The score example is a modeled operation count, including missing-document lookups. It is neither invoice data nor proof that this path caused the reported spike.
 
+## Android workspace cache
+
+The optional revision reuses the epochs read by the identity transaction and adds one point read of the requesting member's marker. A standard profile request, demo or non-reader adds none. In addition to existing session checks, a visible main screen makes up to 60 checks per hour including the usual Google verification, membership, policy and preference reads. That adds at most 60 marker reads per foreground hour for the timer alone. There is no background timer, collection scan, extra index, subscription or scheduled job.
+
+Each CRM transaction writes at most one small marker per distinct affected assignee or task recipient. A reassignment from A to B normally writes two markers. The existing task and business epoch documents include shared task and configuration versions. Field configuration can add one epoch write. No profile read advances a revision. These are modeled costs. Review actual per-route requests and Firestore usage after deployment.
+
+In the Android emulator ten consecutive unfiltered first-page calls used one HTTP request. Changes, expiry and explicit refresh fetch the latest data. The API v1 release checks cover scope changes, private task isolation, rollback, idempotent retries, emulator writes and the unchanged profile contract for existing clients. Verify two devices on the same account and check the production request rate after rollout.
+
 ## Browser cache contract
 
 The in-app tab memory stores up to 24 recent entries. First-page lead/task lists can be reused for 15 seconds, summary/dashboard for 30 seconds, and field options for 45 seconds. Identical in-flight reads share a request. The cache is scoped by the authenticated user, active session epoch, membership and access policy versions and scope. Successful writes, manual refresh, focus, account change and access errors clear cache entries. An old in-flight request cannot refill a cleared cache. External changes can take up to the relevant TTL to appear on repeat navigation. Full reload fetches from the server.

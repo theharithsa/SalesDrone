@@ -13,6 +13,12 @@ Workspace lead-data reset is a separate Admin-only, previewed operation. Try it 
 real operations against the signed-in credential's workspace. Use synthetic test
 records for write experiments, and archive them afterward.
 
+## Checking for workspace changes
+
+Google clients can opt in with `GET /api/v1/me?includeCacheRevision=1`. Omit the parameter for the original response. Other values return HTTP 400. An active member with `leads:read` receives an opaque `workspaceRevision` string. The Google and App Check requirements for this endpoint are unchanged. Demo and non-reader profiles omit the field.
+
+Compare revisions only for the same verified session. A difference invalidates cached CRM reads. Fetch the affected screens with normal authorization. Never use this value as an access grant, concurrency version, cursor, or count. Keep a bounded refresh interval for time-based results, older deployments and changes outside the application transaction layer.
+
 ## Company directory and workbook updates
 
 GET /api/v1/companies requires leads:read and applies current lead scope. It returns distinct company keys and display names from active leads. Use the optional case-insensitive name prefix and opaque cursor to page. To list the leads for a company, pass a company exact filter to GET /api/v1/leads.

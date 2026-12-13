@@ -12,6 +12,7 @@ import { ScanInput, ResearchVersion, scanEpoch, createHygieneScan, readHygieneSc
 import { ConversationInput, QuestionInput, readConversation, createConversation, createQuestion, readAssistantRequest } from './lead-assistant.js';
 import { INDEX_STATE_PATH, queueIndexBackfill } from './lead-research-index.js';
 import { researchStore } from './lead-research-store.js';
+import { revisionInputs, workspaceRevision } from './workspace-revision.js';
 import { dashboardFields } from './dashboard-grouping.js';
 import { documentKey } from './store.js';
 import { createCursorCodec } from './cursors.js';
@@ -542,7 +543,13 @@ export function createApp({
   }
   router.get('/me', async (req, res, next) => {
     try {
-      const rawMember = await resolveIdentity(store, req.identity, bootstrapAdminEmails, initializeMemberEmail);
+      const include = req.query.includeCacheRevision;
+      if (include !== undefined && include !== '1')
+        throw new AppError(400, 'CACHE_REVISION', 'Set includeCacheRevision to 1 or omit it.');
+      const { member: rawMember, changes } = await resolveIdentity(
+        store, req.identity, bootstrapAdminEmails, initializeMemberEmail,
+        include === '1' ? revisionInputs : (member) => ({ member }),
+      );
       const m = await effectiveMember(store, rawMember);
       const invitation = !m
         ? await store.get(path('invitations', hash(req.identity.email)))
@@ -552,6 +559,7 @@ export function createApp({
         identity: req.identity,
         mode: m ? 'live' : 'demo',
         member: m,
+        workspaceRevision: workspaceRevision(m, changes, prefs, encodeCursor),
         emailBeta: await betaAccess(store, betaEmail, m),
         workspaceSettings: m ? await readWorkspaceSettings(store) : undefined,
         preferences: {

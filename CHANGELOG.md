@@ -9,6 +9,8 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 ## [Unreleased]
 
+- Android clients can request a member-specific revision on the existing profile request to refresh workspace data after changes from another device.
+
 ## [2.16.0] - 2026-12-06
 
 ### Added
