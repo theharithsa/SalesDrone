@@ -1,10 +1,16 @@
 # SalesDrone technical guide
 
-This guide describes the **v2.14.0** source and **OpenAPI 1.36.0**. Check the
+This guide describes the **v2.16.1** source and **OpenAPI 1.41.0**. Check the
 [published app version](https://salesdrone.in/version.json) and
 [pre-production build](https://sales-drone-avinya-preprod.web.app/version.json)
 separately. SalesDrone by AvinyaTech is part of Avinya Enterprises. The code
 uses the MIT license. See the third-party notices for bundled assets and libraries.
+
+## Android workspace revisions
+
+The opt-in profile response reuses the transaction that resolves the Google member. The store already reads change counters for lead research. It now distinguishes linked tasks from private reminders and field or scoring changes from other writes. A per-member document under `workspaceRevisions/{hashedUid}` holds a random nonce. A transaction touches each affected member once, including the original and new assignee on reassignment. The API binds these inputs to effective membership, timezone and dashboard grouping before returning an opaque revision. A rollback discards the marker with the business change.
+
+The Android client compares revisions while visible. Direct administrative edits outside these transactions have no marker. A manual refresh or the bounded fallback retrieves those changes. See the [read and write budget](FINOPS.md#android-workspace-cache) and [API contract](API.md#checking-for-workspace-changes).
 
 ## Stack and repository
 

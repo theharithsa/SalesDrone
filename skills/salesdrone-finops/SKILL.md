@@ -22,6 +22,10 @@ Dashboard AI and push-test TTL add one eventual billed delete per expired docume
 
 Compare ingress billable instance time per request and SKU totals before and after request-based billing. Confirm both service and revision minimums are zero. Tenant searchability of ingress signals is a separate gate from cost measurement.
 
+## Android foreground checks
+
+Use the [Android workspace budget](../../docs/FINOPS.md#android-workspace-cache). Count the full profile request plus one opted-in marker read, and a write for each distinct affected assignee or recipient. Compare real dashboard and list requests with the foreground check rate.
+
 ## Transactional email budget
 
 The pilot caps daily delivery attempts, digest computations, Gemini calls,
