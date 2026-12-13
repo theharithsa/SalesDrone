@@ -1,6 +1,6 @@
 # SalesDrone API integration guide
 
-Application release **v2.16.0**, OpenAPI contract **1.40.0**. All application operations
+Application release **v2.16.1**, OpenAPI contract **1.41.0**. All application operations
 use `/api/v1`; version numbers for the app and contract are independent.
 
 - [Interactive Swagger portal](https://sales-drone-avinya.firebaseapp.com/api/docs)
@@ -12,6 +12,12 @@ The portal documents all **119 supported operations**, including GET (read), POS
 Workspace lead-data reset is a separate Admin-only, previewed operation. Try it out performs
 real operations against the signed-in credential's workspace. Use synthetic test
 records for write experiments, and archive them afterward.
+
+## Checking for workspace changes
+
+Google clients can opt in with `GET /api/v1/me?includeCacheRevision=1`. Omit the parameter for the original response. Other values return HTTP 400. An active member with `leads:read` receives an opaque `workspaceRevision` string. The Google and App Check requirements for this endpoint are unchanged. Demo and non-reader profiles omit the field.
+
+Compare revisions only for the same verified session. A difference invalidates cached CRM reads. Fetch the affected screens with normal authorization. Never use this value as an access grant, concurrency version, cursor, or count. Keep a bounded refresh interval for time-based results, older deployments and changes outside the application transaction layer.
 
 ## Company directory and workbook updates
 

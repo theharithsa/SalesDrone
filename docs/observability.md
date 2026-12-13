@@ -398,6 +398,10 @@ receipt. Tenant-search evidence is a separate pre-production acceptance item.
 
 The inline stage control reuses the lead mutation’s transition event and HTTP signals. Header order and field-type edits reuse field-options audit keys and HTTP signals. Phone values stay out of telemetry.
 
+### Workspace revision checks
+
+Use existing authenticated GET /me request metrics, traces and error logs. Count real dashboard and list requests separately from profile checks. The revision is a private equality hint and has no business event. Keep markers, cache keys and response bodies out of telemetry. Verify request frequency and Firestore usage after deployment.
+
 ### Email Beta
 
 Measure email worker outcomes and follow the signed webhook operation and

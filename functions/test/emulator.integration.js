@@ -199,8 +199,14 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
     zone: 'Education',
     enquiryDate: '2026-10-24',
   };
+  const revision = async () => (await req('get', '/me?includeCacheRevision=1').expect(200)).body.workspaceRevision;
+  const beforeCreate = await revision();
+  assert.match(beforeCreate, /^[a-f0-9]{64}$/);
   const lead = (await req('post', '/leads', input, key).expect(200)).body;
+  const createdRevision = await revision();
+  assert.notEqual(createdRevision, beforeCreate);
   const retry = (await req('post', '/leads', input, key).expect(200)).body;
+  assert.equal(await revision(), createdRevision);
   const filtered = (
     await req(
       'get',
@@ -237,6 +243,7 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
     },
     randomUUID(),
   ).expect(200);
+  assert.notEqual(await revision(), createdRevision);
   await req('get', '/summary').expect(200);
   const journey = (
     await req('get', '/leads/' + lead.id + '/journey').expect(200)
