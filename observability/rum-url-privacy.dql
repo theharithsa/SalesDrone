@@ -1,0 +1,28 @@
+frontend.name == "SalesDrone"
+AND (
+  (
+    matchesValue(url.path, "/api/v1/leads/*")
+    AND NOT matchesValue(url.path, {"/api/v1/leads/", "/api/v1/leads/:id", "/api/v1/leads/batch", "/api/v1/leads/batch/", "/api/v1/leads/batch/preview", "/api/v1/leads/batch/preview/", "/api/v1/leads/export", "/api/v1/leads/export/"})
+  )
+  OR (
+    isNull(url.path)
+    AND matchesValue(url.full, {"https://salesdrone.in/api/v1/leads/*", "https://www.salesdrone.in/api/v1/leads/*", "https://sales-drone-avinya.web.app/api/v1/leads/*", "https://sales-drone-avinya.firebaseapp.com/api/v1/leads/*"})
+    AND NOT matchesValue(url.full, {"*/api/v1/leads/", "*/api/v1/leads/:id", "*/api/v1/leads/batch", "*/api/v1/leads/batch/", "*/api/v1/leads/batch/preview", "*/api/v1/leads/batch/preview/", "*/api/v1/leads/export", "*/api/v1/leads/export/"})
+  )
+  OR (matchesValue(page.url.path, "/leads/*") AND NOT matchesValue(page.url.path, {"/leads/", "/leads/:id"}))
+  OR (matchesValue(view.url.path, "/leads/*") AND NOT matchesValue(view.url.path, {"/leads/", "/leads/:id"}))
+  OR (
+    isNull(page.url.path)
+    AND matchesValue(page.url.full, {"https://salesdrone.in/leads/*", "https://www.salesdrone.in/leads/*", "https://sales-drone-avinya.web.app/leads/*", "https://sales-drone-avinya.firebaseapp.com/leads/*"})
+    AND NOT matchesValue(page.url.full, {"*/leads/", "*/leads/:id"})
+  )
+  OR (
+    isNull(view.url.path)
+    AND matchesValue(view.url.full, {"https://salesdrone.in/leads/*", "https://www.salesdrone.in/leads/*", "https://sales-drone-avinya.web.app/leads/*", "https://sales-drone-avinya.firebaseapp.com/leads/*"})
+    AND NOT matchesValue(view.url.full, {"*/leads/", "*/leads/:id"})
+  )
+  OR (
+    matchesValue(url.full, {"https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public%2Flead-avatars%2Fv1%2F*", "https://firebasestorage.googleapis.com/v0/b/sales-drone-avinya.firebasestorage.app/o/public/lead-avatars/v1/*"})
+    AND ((isNotNull(url.query) AND url.query != "") OR matchesValue(url.full, "*?*") OR matchesValue(url.full, "*#*"))
+  )
+)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2.18.0",
-  "summary": "Share lead icons across authorized web and mobile views and publish the reviewed Product rename image in the handbook.",
+  "summary": "Add workspace-shared lead avatars and publish the reviewed Product rename handbook screenshot. Mask lead identifiers and avatar resource queries in web monitoring.",
   "modules": [
     "salesdrone-leads",
     "salesdrone-interface",
@@ -41,9 +41,10 @@
     },
     "traces": {
       "status": "existing",
-      "reason": "Use the existing normalized route and datastore operation traces for avatar saves.",
+      "reason": "Use existing normalized API traces. Browser RUM masks lead routes and public avatar resource URL queries before sending. OpenPipeline drops unmasked web events as a fallback.",
       "tests": [
-        "functions/test/observability.test.js"
+        "functions/test/observability.test.js",
+        "tests/rum-url-privacy.test.ts"
       ]
     },
     "logs": {
@@ -86,10 +87,10 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Use a synthetic lead to set, refresh and reset the shared icon. Verify scoped access, offline defaults, Storage request privacy and the public handbook image. Check native clients against the published API when available. See docs/LEAD-AVATARS.md for the cross-client checks and limits.",
+  "manualVerification": "Verify the shared icon using a synthetic lead and record unavailable native-client checks. Verify the production OpenPipeline matcher with synthetic records, check live monitoring for raw URLs without returning them, and verify the published Product rename screenshot hash.",
   "milestone": {
     "number": 78,
-    "title": "v2.18.0 — Shared lead avatars",
+    "title": "v2.18.0 \u2014 Shared lead avatars",
     "issues": [
       333,
       335

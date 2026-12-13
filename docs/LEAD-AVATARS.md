@@ -36,10 +36,11 @@ own profile settings.
 1. Verify the catalog and previews, then deploy Functions to pre-prod alongside
    the existing authorization and review checks. Confirm null on an old record,
    set and reset with the current version, and verify the shared revision.
-2. Before enabling the web candidate for live traffic, verify Dynatrace resource
-   cleanup for the Storage URL and dynamic lead paths. Application instrumentation
-   uses route templates and an aggregate avatar event. Native RUM URL capture is a
-   tenant setting. [Resource URL cleanup reference](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-rum-web-resource-cleanup-rules)
+2. Verify browser-side URL masking before production. The Dynatrace event modifier
+   normalizes lead URLs to a route template and strips avatar URL query strings and
+   fragments before sending. The SalesDrone user-event pipeline drops matching
+   records with raw URLs as a fallback for older browsers or early SDK events.
+   Backend telemetry uses route templates and an aggregate avatar event.
 3. Publish Web Hosting with the narrow Storage host addition to `img-src`.
    Deploy Functions before Hosting in each environment so old clients continue
    working and new clients can detect capability from detail. Bucket rules and
@@ -49,8 +50,7 @@ own profile settings.
    from another client, and compare the computed default. Record native-client
    blockers before production promotion.
 
-The v2.18.0 release pairs the avatar API and web picker with Android 1.6.0.
-The Android review workspace packages the same lead service from ed9ba0a.
+The Android 1.6.0 review workspace packages the same lead service from ed9ba0a.
 The live workspace always uses the authenticated service.
 
 ## Candidate evidence

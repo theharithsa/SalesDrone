@@ -34,7 +34,7 @@ and the route handler in [app.js](../../functions/src/app.js) when changing an A
 telemetryOutbox committed CloudEvents; safe service/version/request context; private token only in Secret Manager/Actions secrets.
 
 - Browser RUM is client-observed. Canonical business events come only from committed server transactions; retain at-least-once event IDs for deduplication.
-- Allowlist low-cardinality fields; exclude contact/notes/task titles/URLs/bodies/tokens/prompts. Keep Session Replay disabled and normalize action names.
+- Browser RUM masks lead paths and avatar queries. Keep the [fallback matcher](../../observability/rum-url-privacy.dql) and rum-url-privacy.test.ts aligned. Disable Session Replay. Exclude contact data, notes, titles, raw URLs, bodies, tokens and prompts.
 - Maintain real W3C trace context, request ID correlation, HTTP/protobuf OTLP and independently decoded transport tests. A client action is not proof of a successful backend write.
 - Exporter failure must not roll back customer operations. Preserve bounded retries, leases, stable event IDs and rejected/pending work for repair.
 - HTTP 202/201 proves ingest acceptance only, not tenant searchability, retention or native RUM-to-trace navigation. Verify each claim at its actual boundary.
