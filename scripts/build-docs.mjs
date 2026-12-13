@@ -69,6 +69,8 @@ const screenshots = [
   'lead-filters-demo.jpg',
   'lead-filters-mobile-demo.jpg',
   'lead-header-mobile-demo.jpg',
+  'lead-avatar-picker-desktop.jpg',
+  'lead-avatar-picker-mobile.jpg',
   'outreach-mobile-demo.jpg',
   'outreach-demo.jpg',
   'field-manager-mobile-demo.jpg',

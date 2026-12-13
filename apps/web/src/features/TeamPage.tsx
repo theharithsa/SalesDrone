@@ -1,3 +1,4 @@
+import { LeadAvatar } from '../components/LeadAvatar';
 import { WorkspaceDateField } from '../components/WorkspaceDateField';
 import WorkspacePageHeader from '../components/WorkspacePageHeader';
 import { useEffect, useRef, useState } from "react";
@@ -45,7 +46,7 @@ type Activity = {
   outcome: string | null;
   createdAt: string;
   revision: number;
-  lead: { id: string; name: string };
+  lead: { id: string; name: string; avatarId?: string | null };
 };
 export default function TeamPage({
   request,
@@ -522,7 +523,8 @@ export default function TeamPage({
                     {activity.map((a) => (
                       <li key={a.id}>
                         <div>
-                          <a href={"/leads/" + encodeURIComponent(a.lead.id)}>
+                          <a className="lead-avatar-inline" href={"/leads/" + encodeURIComponent(a.lead.id)}>
+                            <LeadAvatar leadId={a.lead.id} avatarId={a.lead.avatarId} />
                             {a.lead.name}
                           </a>
                           <span>

@@ -42,6 +42,7 @@ export function demoData() {
     ([name, company, location, source, stage], i) =>
       ({
         id: 'demo-' + i,
+        avatarId: null,
         name,
         company,
         location,

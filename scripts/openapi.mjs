@@ -1,3 +1,4 @@
+import { leadAvatarIds } from '../functions/src/lead-avatars.js';
 import { ResearchSettingsPatch } from '../functions/src/lead-research-settings.js';
 import { ScanInput, ResearchVersion } from '../functions/src/lead-hygiene.js';
 import { ConversationInput, QuestionInput } from '../functions/src/lead-assistant.js';
@@ -234,6 +235,11 @@ schemas.LeadScore = {
     band: { type: 'string' },
   },
 };
+const avatarId = {
+  type: ['string', 'null'],
+  enum: [...leadAvatarIds, null],
+  description: 'Workspace-shared SalesDrone v1 icon. Null selects the deterministic default.',
+};
 schemas.Dashboard = {
   type: 'object',
   required: [
@@ -260,8 +266,8 @@ schemas.Dashboard = {
     coverage: { type: 'object' },
     trend: { type: 'array', items: { type: 'object' } },
     stages: { type: 'array', items: { type: 'object' } },
-    tasks: { type: 'array', items: { type: 'object' } },
-    priority: { type: 'array', items: { type: 'object' } },
+    tasks: { type: 'array', items: { type: 'object', properties: { leadId: { type: ['string', 'null'] }, avatarId } } },
+    priority: { type: 'array', items: { type: 'object', properties: { leadId: { type: 'string' }, avatarId } } },
   },
 };
 schemas.DashboardBrief = {
@@ -319,6 +325,7 @@ schemas.LeadExportPage = {
         properties: {
           id: { type: 'string' },
           version: { type: 'integer', minimum: 1, description: 'Lead version when this row was exported.' },
+          avatarId,
           values: { type: 'array', items: { type: ['string', 'number'] } },
         },
       },
@@ -328,7 +335,7 @@ schemas.LeadExportPage = {
       type: 'array', maxItems: 2000,
       description: 'Present only when includeComments is true. Notes belong to the authorized lead rows on this page.',
       items: {type: 'object', required: ['leadId', 'leadName', 'createdAt', 'text'], properties: {
-        leadId: {type: 'string'}, leadName: {type: 'string'}, createdAt: {type: 'string', format: 'date-time'}, text: {type: 'string'},
+        leadId: {type: 'string'}, avatarId, leadName: {type: 'string'}, createdAt: {type: 'string', format: 'date-time'}, text: {type: 'string'},
       }},
     },
     scanLimited: { type: 'boolean' },
@@ -421,6 +428,7 @@ const pageOf = (name) =>
 schemas.Lead = object(
   {
     ...schemas.LeadInput.properties,
+    avatarId,
     id: string,
     version: integer,
     assignedToUid: { type: ['string', 'null'] },
@@ -441,10 +449,11 @@ schemas.Lead = object(
         'Recorded for new archives; absent on older records. Never inferred from updatedAt.',
     },
   },
-  ['id', 'name', 'stage', 'version', 'assignedToUid', 'createdAt', 'updatedAt'],
+  ['id', 'name', 'stage', 'version', 'assignedToUid', 'createdAt', 'updatedAt', 'avatarId'],
 );
 delete schemas.Lead.properties.allowDuplicate;
 schemas.Task = object({
+  avatarId,
   responsible: {type:'object',properties:{id:string,name:string},required:['id','name']},
   sharedLeadContext: string,
   canManage: {type:'boolean'},
@@ -452,7 +461,7 @@ schemas.Task = object({
   changeHistory: {type:'array',maxItems:100,items:{type:'object',properties:{
     action:{type:'string',enum:['Rescheduled','Completed','Reopened']},comment:{type:'string',maxLength:500},actorUid:string,createdAt:instant,
   },required:['action','comment','actorUid','createdAt']}}, updatedAt: instant,
-  lead: {type: ['object', 'null'], description: 'Task list only: current authorized linked lead summary, independent of the loaded lead page. Null for personal reminders.', required: ['id', 'name', 'company'], additionalProperties: false, properties: {id: string, name: string, company: string}},
+  lead: {type: ['object', 'null'], description: 'Task list only: current authorized linked lead summary, independent of the loaded lead page. Null for personal reminders.', required: ['id', 'name', 'company'], additionalProperties: false, properties: {id: string, name: string, company: string, avatarId}},
   ...schemas.TaskInput.properties,
   id: string,
   leadId: { type: ['string', 'null'] },
@@ -494,6 +503,7 @@ schemas.Activity = object(
   {
     id: string,
     leadId: string,
+    avatarId,
     type: { type: 'string', enum: ['call', 'note', 'change'] },
     outcome: string,
     disposition: string,
@@ -785,9 +795,9 @@ const researchTheme={type:'object',required:['label','evidence'],properties:{lab
 schemas.ResearchScan={type:'object',required:['id','status','version'],properties:{id:{type:'string'},status:{type:'string',enum:['Pending','Running','Completed','Stale','Deleting']},version:{type:'integer'},scanned:{type:['integer','null']},findings:{type:['integer','null']},createdAt:{type:'string'},updatedAt:{type:'string'},summaryStatus:{type:['string','null'],enum:['Pending','Completed','Failed',null]},summary:{type:['object','null'],properties:{themes:{type:'array',items:researchTheme},sampledFindings:{type:'integer'},totalFindings:{type:'integer'}}}}};
 schemas.TeamMember={type:'object',required:['id','name','role','active','assigned','comments','calls','leadsWorked','stageChanges','pending','overdue','completed'],properties:{id:{type:'string'},name:{type:'string'},role:{type:'string'},active:{type:'boolean'},...Object.fromEntries(['assigned','comments','calls','connected','leadsWorked','stageChanges','pending','overdue','completed'].map(k=>[k,{type:'integer',minimum:0}])),lastActivityAt:{type:['string','null'],format:'date-time'},stages:{type:'array',items:{type:'object',properties:{label:{type:'string'},value:{type:'integer'}}}}}};
 schemas.TeamSnapshot={type:'object',required:['generatedAt','since','until','days','timezone','members','trend','unassigned','unlistedAssigned','limits'],properties:{generatedAt:{type:'string',format:'date-time'},since:{type:'string',format:'date-time'},until:{type:'string',format:'date-time'},days:{type:'integer',minimum:1,maximum:91},timezone:{type:'string',const:'UTC'},members:{type:'array',maxItems:200,items:{$ref:'#/components/schemas/TeamMember'}},unassigned:{type:'integer'},unlistedAssigned:{type:'integer'},trend:{type:'array',maxItems:91,items:{type:'object',properties:{date:{type:'string',format:'date'},comments:{type:'integer'},calls:{type:'integer'}}}},limits:{type:'object',additionalProperties:{type:'integer'}}}};
-schemas.TeamActivity={type:'object',required:['id','type','notes','createdAt','lead','revision'],properties:{id:{type:'string'},type:{type:'string',enum:['note','call']},notes:{type:'string',maxLength:4000},outcome:{type:['string','null']},createdAt:{type:'string',format:'date-time'},revision:{type:'integer'},lead:{type:'object',properties:{id:{type:'string'},name:{type:'string'}}}}};
+schemas.TeamActivity={type:'object',required:['id','type','notes','createdAt','lead','revision'],properties:{id:{type:'string'},type:{type:'string',enum:['note','call']},notes:{type:'string',maxLength:4000},outcome:{type:['string','null']},createdAt:{type:'string',format:'date-time'},revision:{type:'integer'},lead:{type:'object',properties:{id:{type:'string'},name:{type:'string'},avatarId}}}};
 schemas.LeadAssignee={type:'object',required:['id','name','active','leadAssignable'],properties:{id:{type:'string'},name:{type:'string'},active:{type:'boolean'},leadAssignable:{type:'boolean'}}};
-schemas.ResearchLead={type:'object',required:['id'],properties:{id:{type:'string'},version:{type:'integer'},name:{type:'string'},company:{type:'string'}}};
+schemas.ResearchLead={type:'object',required:['id'],properties:{id:{type:'string'},avatarId,version:{type:'integer'},name:{type:'string'},company:{type:'string'}}};
 schemas.ResearchFinding={type:'object',required:['id','kind','count'],properties:{id:{type:'string'},kind:{type:'string',enum:['Review','SharedContact','IndexReview']},count:{type:'integer'},field:{type:'string'},value:{type:'string'},issues:{type:'array',items:{type:'string'}},leadIds:{type:'array',items:{type:'string'}},leads:{type:'array',items:{$ref:'#/components/schemas/ResearchLead'}}}};
 schemas.AssistantConversation={type:'object',required:['id','version','status'],properties:{id:{type:'string'},version:{type:'integer'},status:{type:'string',enum:['Active','Stale','Deleting']},createdAt:{type:'string'},updatedAt:{type:'string'}}};
 schemas.AssistantAnswer={type:'object',required:['state','text'],properties:{state:{type:'string',enum:['Grounded','Partial','Clarify','Insufficient','OutOfScope','Unavailable']},text:{type:'string'},count:{type:'integer'},hasResults:{type:'boolean'},resultType:{type:'string',enum:['leads','records']},groupOverflow:{type:'integer'},groups:{type:'object',additionalProperties:{type:'integer'}},fields:{type:'array',items:{type:'object',properties:{id:{type:'string'},label:{type:'string'},type:{type:'string'},options:{type:'array',items:{type:'string'}}}}},coverage:{type:'object',properties:{scanned:{type:'integer'},asOf:{type:'string'},timezone:{type:'string'},cohort:{type:'string'},window:{type:'object',properties:{startDate:{type:'string'},endDate:{type:'string'},timezone:{type:'string'}}}}},themes:{type:'array',items:researchTheme},sources:{type:'array',items:{type:'object',properties:{id:{type:'string'},leadId:{type:'string'},name:{type:'string'},text:{type:'string'}}}}}};
@@ -914,7 +924,7 @@ schemas.EmailDelivery = object({
   attempts: { type: 'integer', minimum: 0, maximum: 4 },
   reason: { type: ['string', 'null'] },
 }, ['id', 'event', 'createdAt', 'state', 'attempts', 'reason']);
-schemas.EmailBetaLead = object({ id: string, name: string });
+schemas.EmailBetaLead = object({ id: string, name: string, avatarId });
 schemas.EmailBetaThread = object({
   id: string, subject: string, correspondent: string, updatedAt: string, latestMessageId: string,
   lastDirection: { type: 'string', enum: ['inbound','outbound'] },
@@ -1169,6 +1179,11 @@ for (const e of endpoints) {
   }
   if(e.method==='post'&&e.url==='/leads')
     operation.description+=' Customer name is optional. Manual browser entries need a phone number and enquiry date. Approved legacy-review and scoped PAT inputs retain their contact compatibility. Omit assignedToUid to assign the lead to the creator. Only Admins with assignments:write can supply an active member with lead access. PATs also require the assignments:write scope when this field is supplied.';
+  if (e.method === 'patch' && e.url === '/leads/:id') {
+    operation.description += ' Set avatarId to sd-01 through sd-25, send null for automatic selection, or omit it to preserve the choice. Avatar edits require current lead edit access and an active lead. Send a UUID Idempotency-Key for safe replay. After an uncertain response, read fresh lead detail before retrying.';
+    operation.parameters.push({ in: 'header', name: 'Idempotency-Key', required: false,
+      schema: { type: 'string', format: 'uuid' }, description: 'Optional for avatar edits. Reuse the key with the same body after reconciliation. Existing clients may omit it.' });
+  }
   if(e.method==='patch'&&['/tasks/:id','/leads/:id/tasks/:taskId'].includes(e.url))
     operation.description+=' In the browser workspace, task completion, changed due times and reopening require a nonblank comment (up to 500 characters). Reopen completed tasks with state Pending and a future dueAt. Recheck current lead access, recipient eligibility and outreach suppression. Supported personal-access-token task updates retain their previous validation.';
   if (e.url === '/tasks' && e.method === 'get') {
@@ -1496,7 +1511,7 @@ const spec = {
   openapi: '3.1.0',
   info: {
     title: 'SalesDrone by AvinyaTech API',
-    version: '1.42.0',
+    version: '1.43.0',
     description:
       'Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data.',
   },

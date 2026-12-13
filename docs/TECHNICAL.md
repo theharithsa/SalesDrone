@@ -328,3 +328,8 @@ preferences. It records no stage change. The form reuses the existing assignee
 directory. A delegated create adds up to one member read and, when email is
 available, one policy read and two existing queue writes. There is no new poller
 or delivery schedule.
+
+Shared lead avatar storage and rollout use a pinned public catalog with a
+nullable lead field. The UI reads the same authorized projections as before,
+and the refreshed workspace revision carries the change across clients. See
+[Shared lead avatars](LEAD-AVATARS.md).

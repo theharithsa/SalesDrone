@@ -414,3 +414,11 @@ reply headers, provider payloads and provider IDs are excluded from telemetry.
 One `settings.choice_renamed` business event reports the lead count after
 the final indexed batch commits. The pre-production ingestion probe is marked
 synthetic. Use the emitted event ID for tenant verification.
+
+### Shared lead avatar changes
+
+A committed `com.avinyatech.salesdrone.leads.avatar_changed` records only the
+selection or reset action plus common correlation fields. Replay and unchanged
+choices add no avatar change event. The application never adds the chosen ID,
+lead ID or Storage link to this event. Public image loads bypass the authenticated
+RUM request wrapper. Before promotion, verify tenant-level [resource cleanup](LEAD-AVATARS.md#production-rollout-order).

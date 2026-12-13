@@ -1,3 +1,4 @@
+import { LeadAvatarEditor } from '../components/LeadAvatar';
 import LeadHeaderContext from '../components/LeadHeaderContext';
 import TaskListPreview from './TaskListPreview';
 import EmailReviewFixture from './EmailReviewFixture';
@@ -13,7 +14,7 @@ import SettingsPage from '../features/SettingsPage';
 import ImportPage from '../features/ImportPage';
 import DashboardPage from '../features/DashboardPage';
 import ImportReviewFixture from './ImportReviewFixture';
-import { Avatar, Badge, Brand, LeadName, Loading, Modal } from '../components/UI';
+import { Badge, Brand, LeadName, Loading, Modal } from '../components/UI';
 import LeadBlade from '../components/LeadBlade';
 import LeadPage from '../components/LeadPage';
 import Assignment from '../components/Assignment';
@@ -171,6 +172,7 @@ function AdminReview() {
   const [headerLead, setHeaderLead] = useState({
     ...formSamples.leads[0],
     id: 'synthetic-header',
+    avatarId: null as string | null,
     name: 'Asha Raman',
     company: 'Northstar Buildworks',
     assignedToUid: null as string | null,
@@ -340,7 +342,10 @@ function AdminReview() {
     const overlay = new URLSearchParams(window.location.search).has('overlay');
     const identity = (
       <div className="detail-profile">
-        <Avatar name={headerLead.name}/>
+        <LeadAvatarEditor lead={headerLead} editable onSave={async choice => {
+          setHeaderLead(old => ({ ...old, avatarId: choice.avatarId, version: old.version + 1 }));
+          return 'confirmed';
+        }} />
         <h2><LeadName name={headerLead.name} detail/></h2>
         <LeadHeaderContext
           company={headerLead.company}

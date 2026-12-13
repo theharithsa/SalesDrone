@@ -71,6 +71,7 @@ import './material/base.css';
 import './material/controls.css';
 import './material/shell.css';
 import './material/workspaces.css';
+import './material/lead-avatars.css';
 import './material/dashboard.css';
 import './material/settings.css';
 import './material/login.css';
