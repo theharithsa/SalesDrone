@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SalesDrone by AvinyaTech API",
-    "version": "1.42.0",
+    "version": "1.43.0",
     "description": "Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data."
   },
   "servers": [
@@ -24557,7 +24557,7 @@
       "patch": {
         "operationId": "patch_leads__id",
         "summary": "PATCH /leads/:id",
-        "description": "Requires: leads:edit. Personal access token scope: leads:edit. Server verifies current membership and assigned/all lead scope. Private responses use Cache-Control: no-store.",
+        "description": "Requires: leads:edit. Personal access token scope: leads:edit. Server verifies current membership and assigned/all lead scope. Private responses use Cache-Control: no-store. Set avatarId to sd-01 through sd-25, send null for automatic selection, or omit it to preserve the choice. Avatar edits require current lead edit access and an active lead. Send a UUID Idempotency-Key for safe replay. After an uncertain response, read fresh lead detail before retrying.",
         "tags": [
           "leads"
         ],
@@ -24579,6 +24579,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Optional for avatar edits. Reuse the key with the same body after reconciliation. Existing clients may omit it."
           }
         ],
         "responses": {
@@ -45682,6 +45692,43 @@
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
           },
+          "avatarId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sd-01",
+                  "sd-02",
+                  "sd-03",
+                  "sd-04",
+                  "sd-05",
+                  "sd-06",
+                  "sd-07",
+                  "sd-08",
+                  "sd-09",
+                  "sd-10",
+                  "sd-11",
+                  "sd-12",
+                  "sd-13",
+                  "sd-14",
+                  "sd-15",
+                  "sd-16",
+                  "sd-17",
+                  "sd-18",
+                  "sd-19",
+                  "sd-20",
+                  "sd-21",
+                  "sd-22",
+                  "sd-23",
+                  "sd-24",
+                  "sd-25"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "doNotContact": {
             "type": "boolean"
           },
@@ -47923,13 +47970,96 @@
           "tasks": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "properties": {
+                "leadId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "avatarId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "sd-01",
+                    "sd-02",
+                    "sd-03",
+                    "sd-04",
+                    "sd-05",
+                    "sd-06",
+                    "sd-07",
+                    "sd-08",
+                    "sd-09",
+                    "sd-10",
+                    "sd-11",
+                    "sd-12",
+                    "sd-13",
+                    "sd-14",
+                    "sd-15",
+                    "sd-16",
+                    "sd-17",
+                    "sd-18",
+                    "sd-19",
+                    "sd-20",
+                    "sd-21",
+                    "sd-22",
+                    "sd-23",
+                    "sd-24",
+                    "sd-25",
+                    null
+                  ],
+                  "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
+                }
+              }
             }
           },
           "priority": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "properties": {
+                "leadId": {
+                  "type": "string"
+                },
+                "avatarId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "sd-01",
+                    "sd-02",
+                    "sd-03",
+                    "sd-04",
+                    "sd-05",
+                    "sd-06",
+                    "sd-07",
+                    "sd-08",
+                    "sd-09",
+                    "sd-10",
+                    "sd-11",
+                    "sd-12",
+                    "sd-13",
+                    "sd-14",
+                    "sd-15",
+                    "sd-16",
+                    "sd-17",
+                    "sd-18",
+                    "sd-19",
+                    "sd-20",
+                    "sd-21",
+                    "sd-22",
+                    "sd-23",
+                    "sd-24",
+                    "sd-25",
+                    null
+                  ],
+                  "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
+                }
+              }
             }
           }
         }
@@ -48279,6 +48409,41 @@
                   "minimum": 1,
                   "description": "Lead version when this row was exported."
                 },
+                "avatarId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "sd-01",
+                    "sd-02",
+                    "sd-03",
+                    "sd-04",
+                    "sd-05",
+                    "sd-06",
+                    "sd-07",
+                    "sd-08",
+                    "sd-09",
+                    "sd-10",
+                    "sd-11",
+                    "sd-12",
+                    "sd-13",
+                    "sd-14",
+                    "sd-15",
+                    "sd-16",
+                    "sd-17",
+                    "sd-18",
+                    "sd-19",
+                    "sd-20",
+                    "sd-21",
+                    "sd-22",
+                    "sd-23",
+                    "sd-24",
+                    "sd-25",
+                    null
+                  ],
+                  "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
+                },
                 "values": {
                   "type": "array",
                   "items": {
@@ -48312,6 +48477,41 @@
               "properties": {
                 "leadId": {
                   "type": "string"
+                },
+                "avatarId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "sd-01",
+                    "sd-02",
+                    "sd-03",
+                    "sd-04",
+                    "sd-05",
+                    "sd-06",
+                    "sd-07",
+                    "sd-08",
+                    "sd-09",
+                    "sd-10",
+                    "sd-11",
+                    "sd-12",
+                    "sd-13",
+                    "sd-14",
+                    "sd-15",
+                    "sd-16",
+                    "sd-17",
+                    "sd-18",
+                    "sd-19",
+                    "sd-20",
+                    "sd-21",
+                    "sd-22",
+                    "sd-23",
+                    "sd-24",
+                    "sd-25",
+                    null
+                  ],
+                  "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
                 },
                 "leadName": {
                   "type": "string"
@@ -49354,6 +49554,41 @@
             "default": false,
             "type": "boolean"
           },
+          "avatarId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "sd-01",
+              "sd-02",
+              "sd-03",
+              "sd-04",
+              "sd-05",
+              "sd-06",
+              "sd-07",
+              "sd-08",
+              "sd-09",
+              "sd-10",
+              "sd-11",
+              "sd-12",
+              "sd-13",
+              "sd-14",
+              "sd-15",
+              "sd-16",
+              "sd-17",
+              "sd-18",
+              "sd-19",
+              "sd-20",
+              "sd-21",
+              "sd-22",
+              "sd-23",
+              "sd-24",
+              "sd-25",
+              null
+            ],
+            "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
+          },
           "id": {
             "type": "string"
           },
@@ -49425,12 +49660,48 @@
           "version",
           "assignedToUid",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "avatarId"
         ]
       },
       "Task": {
         "type": "object",
         "properties": {
+          "avatarId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "sd-01",
+              "sd-02",
+              "sd-03",
+              "sd-04",
+              "sd-05",
+              "sd-06",
+              "sd-07",
+              "sd-08",
+              "sd-09",
+              "sd-10",
+              "sd-11",
+              "sd-12",
+              "sd-13",
+              "sd-14",
+              "sd-15",
+              "sd-16",
+              "sd-17",
+              "sd-18",
+              "sd-19",
+              "sd-20",
+              "sd-21",
+              "sd-22",
+              "sd-23",
+              "sd-24",
+              "sd-25",
+              null
+            ],
+            "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
+          },
           "responsible": {
             "type": "object",
             "properties": {
@@ -49514,6 +49785,41 @@
               },
               "company": {
                 "type": "string"
+              },
+              "avatarId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "sd-01",
+                  "sd-02",
+                  "sd-03",
+                  "sd-04",
+                  "sd-05",
+                  "sd-06",
+                  "sd-07",
+                  "sd-08",
+                  "sd-09",
+                  "sd-10",
+                  "sd-11",
+                  "sd-12",
+                  "sd-13",
+                  "sd-14",
+                  "sd-15",
+                  "sd-16",
+                  "sd-17",
+                  "sd-18",
+                  "sd-19",
+                  "sd-20",
+                  "sd-21",
+                  "sd-22",
+                  "sd-23",
+                  "sd-24",
+                  "sd-25",
+                  null
+                ],
+                "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
               }
             }
           },
@@ -49580,6 +49886,7 @@
           }
         },
         "required": [
+          "avatarId",
           "responsible",
           "sharedLeadContext",
           "canManage",
@@ -49662,6 +49969,41 @@
           },
           "leadId": {
             "type": "string"
+          },
+          "avatarId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "sd-01",
+              "sd-02",
+              "sd-03",
+              "sd-04",
+              "sd-05",
+              "sd-06",
+              "sd-07",
+              "sd-08",
+              "sd-09",
+              "sd-10",
+              "sd-11",
+              "sd-12",
+              "sd-13",
+              "sd-14",
+              "sd-15",
+              "sd-16",
+              "sd-17",
+              "sd-18",
+              "sd-19",
+              "sd-20",
+              "sd-21",
+              "sd-22",
+              "sd-23",
+              "sd-24",
+              "sd-25",
+              null
+            ],
+            "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
           },
           "type": {
             "type": "string",
@@ -51108,6 +51450,41 @@
               },
               "name": {
                 "type": "string"
+              },
+              "avatarId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "sd-01",
+                  "sd-02",
+                  "sd-03",
+                  "sd-04",
+                  "sd-05",
+                  "sd-06",
+                  "sd-07",
+                  "sd-08",
+                  "sd-09",
+                  "sd-10",
+                  "sd-11",
+                  "sd-12",
+                  "sd-13",
+                  "sd-14",
+                  "sd-15",
+                  "sd-16",
+                  "sd-17",
+                  "sd-18",
+                  "sd-19",
+                  "sd-20",
+                  "sd-21",
+                  "sd-22",
+                  "sd-23",
+                  "sd-24",
+                  "sd-25",
+                  null
+                ],
+                "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
               }
             }
           }
@@ -51144,6 +51521,41 @@
         "properties": {
           "id": {
             "type": "string"
+          },
+          "avatarId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "sd-01",
+              "sd-02",
+              "sd-03",
+              "sd-04",
+              "sd-05",
+              "sd-06",
+              "sd-07",
+              "sd-08",
+              "sd-09",
+              "sd-10",
+              "sd-11",
+              "sd-12",
+              "sd-13",
+              "sd-14",
+              "sd-15",
+              "sd-16",
+              "sd-17",
+              "sd-18",
+              "sd-19",
+              "sd-20",
+              "sd-21",
+              "sd-22",
+              "sd-23",
+              "sd-24",
+              "sd-25",
+              null
+            ],
+            "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
           },
           "version": {
             "type": "integer"
@@ -51526,11 +51938,47 @@
           },
           "name": {
             "type": "string"
+          },
+          "avatarId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "sd-01",
+              "sd-02",
+              "sd-03",
+              "sd-04",
+              "sd-05",
+              "sd-06",
+              "sd-07",
+              "sd-08",
+              "sd-09",
+              "sd-10",
+              "sd-11",
+              "sd-12",
+              "sd-13",
+              "sd-14",
+              "sd-15",
+              "sd-16",
+              "sd-17",
+              "sd-18",
+              "sd-19",
+              "sd-20",
+              "sd-21",
+              "sd-22",
+              "sd-23",
+              "sd-24",
+              "sd-25",
+              null
+            ],
+            "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "avatarId"
         ]
       },
       "EmailBetaThread": {

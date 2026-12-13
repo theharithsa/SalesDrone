@@ -1,3 +1,4 @@
+import { leadAvatarId, leadEvidenceVersion, publicLead } from './lead-avatars.js';
 import { betaAccess, betaChange, betaDetail, betaList, betaMatch, betaReceipt, betaSend,
   readBetaSettings, saveBetaSettings, BetaSettings, BetaCompose, BetaReply, BetaLink, BetaRead, BetaDelete } from './email-beta.js';
 import { DAY_MS, MINUTE_MS } from './durations.js';
@@ -368,7 +369,7 @@ export function createApp({
         next(e);
       }
     });
-  async function mutate(req, capability, fn, { idempotent = false, authorize } = {}) {
+  async function mutate(req, capability, fn, { idempotent = false, authorize, authorizeReplay } = {}) {
     const key = req.headers['idempotency-key'];
     if (idempotent && (!key || !/^[a-f0-9-]{36}$/i.test(key)))
       throw new AppError(400, 'IDEMPOTENCY', 'Supply a UUID Idempotency-Key');
@@ -405,8 +406,10 @@ export function createApp({
           for (const item of req.body.items)
             await leadAccess(tx, member, item.id);
         const resource = req.params.id;
-        if (req.path.startsWith('/leads/') && resource)
-          await leadAccess(tx, member, resource);
+        if (req.path.startsWith('/leads/') && resource) {
+          const lead = await leadAccess(tx, member, resource);
+          authorizeReplay?.(lead);
+        }
         if (req.path === '/leads' && prior.result?.id)
           await leadAccess(tx, member, prior.result.id);
         if (req.path === '/tasks' && prior.result?.leadId)
@@ -513,7 +516,7 @@ export function createApp({
     });
     const items = records.slice(0, n);
     return {
-      items,
+      items: collection === 'leads' ? items.map(publicLead) : items,
       nextCursor:
         records.length > n
           ? (bindingContext?sealCursor:encodeCursor)(
@@ -534,10 +537,13 @@ export function createApp({
   const eventMail = (tx, event, identity, context) => emailReady()
     ? enqueueEmail(tx, { event, identity, at: now(), trace: emailTrace(), ...context })
     : null;
-  async function readTask(db, m, id) {
+  async function readTask(db, m, id, includeAvatar = false) {
     const t = await db.get(path('tasks', id));
     if (!t || t.deleted) throw new AppError(404, 'NOT_FOUND', 'Task not found');
-    if (t.leadId) await leadAccess(db, m, t.leadId);
+    if (t.leadId) {
+      const lead = await leadAccess(db, m, t.leadId);
+      if (includeAvatar) return { ...t, avatarId: leadAvatarId(lead) };
+    }
     else if (t.creatorUid !== m.uid)
       throw new AppError(404, 'NOT_FOUND', 'Task not found');
     return t;
@@ -795,13 +801,13 @@ export function createApp({
         throw new AppError(409, 'SCOPE_CHANGED', 'Workspace access changed; restart your search');
       const records = await store.getAll(items.map((lead) => path('leads', lead.id)));
       return {
-        items: records.filter((lead) => lead && !lead.archived && canReadLead(current, lead)),
+        items: records.filter((lead) => lead && !lead.archived && canReadLead(current, lead)).map(publicLead),
         nextCursor: hasMore ? encodeCursor(after, binding) : null,
         scanLimited: scanned >= scanLimit && hasMore,
       };
     }
     return {
-      items,
+      items: items.map(publicLead),
       nextCursor: hasMore ? encodeCursor(after, binding) : null,
       scanLimited: scanned >= scanLimit && hasMore,
     };
@@ -1090,7 +1096,7 @@ export function createApp({
     });
     const comments = includeComments ? (await Promise.all(result.items.map(async (lead) =>
       (await leadComments(store, lead.id)).map((row) => ({
-        leadId: lead.id, leadName: lead.name || '', createdAt: row.createdAt, text: row.notes,
+        leadId: lead.id, avatarId: leadAvatarId(lead), leadName: lead.name || '', createdAt: row.createdAt, text: row.notes,
       })),
     ))).flat() : undefined;
     const current = await requireMember(store, req.identity, 'leads:read');
@@ -1491,7 +1497,7 @@ export function createApp({
         if (assignedToUid && assignedToUid !== m.uid && emailReady())
           await queueLeadEmails(tx, [{ old: null, lead: prepared.record }], now(), emailTrace());
         await appendDiscussions(tx, prepared.record, m, now());
-        return prepared.record;
+        return publicLead(prepared.record);
       },
       {
         idempotent: true,
@@ -1647,18 +1653,33 @@ export function createApp({
     );
   });
   route('get', '/leads/:id', 'leads:read', (req) =>
-    leadAccess(store, req.member, req.params.id),
+    leadAccess(store, req.member, req.params.id).then(publicLead),
   );
   route('patch', '/leads/:id', 'leads:edit', (req) => {
     const input = parse(LeadPatch, req.body);
+    const { expectedVersion, avatarId, doNotContact, suppressionReason, ...changes } = input;
+    const editsAvatar = Object.hasOwn(input, 'avatarId');
+    const key = req.headers['idempotency-key'];
+    if (editsAvatar && key !== undefined && !z.uuid().safeParse(key).success)
+      throw new AppError(400, 'IDEMPOTENCY', 'Supply a UUID Idempotency-Key');
+    function assertAvatarEditable(lead) {
+      if (editsAvatar && lead.archived)
+        throw new AppError(409, 'ARCHIVED', 'Restore this lead before editing its avatar');
+    }
     return mutate(req, 'leads:edit', async (tx, m) => {
       const old = await leadAccess(tx, m, req.params.id);
-      assertVersion(old, input.expectedVersion);
+      assertAvatarEditable(old);
+      assertVersion(old, expectedVersion);
+      if (editsAvatar && doNotContact === undefined && suppressionReason === undefined && !Object.keys(changes).length) {
+        if (leadAvatarId(old) === avatarId) return publicLead(old);
+        const version = old.version + 1;
+        const updated = { ...old, avatarId, version, avatarEdit: { version, evidenceVersion: leadEvidenceVersion(old) } };
+        tx.set(path('leads', old.id), updated);
+        return publicLead(updated);
+      }
       const base = {};
       for (const k of Object.keys(LeadInput.shape))
         if (k in old) base[k] = old[k];
-      const { expectedVersion, doNotContact, suppressionReason, ...changes } =
-        input;
       if (changes.needsReview !== undefined && m.role !== 'Admin')
         throw new AppError(
           403,
@@ -1714,6 +1735,7 @@ export function createApp({
       const updated = {
         ...old,
         ...fields,
+        ...(editsAvatar ? { avatarId } : {}),
         doNotContact: doNotContact ?? old.doNotContact,
         suppressionReason: suppressionReason ?? old.suppressionReason,
         updatedAt: now(),
@@ -1752,8 +1774,8 @@ export function createApp({
         actorUid: m.uid,
         createdAt: now(),
       });
-      return updated;
-    });
+      return publicLead(updated);
+    }, { idempotent: editsAvatar && key !== undefined, authorizeReplay: assertAvatarEditable });
   });
   route('post', '/leads/:id/archive', 'leads:edit', (req) =>
     mutate(req, 'leads:edit', async (tx, m) => {
@@ -1800,14 +1822,14 @@ export function createApp({
     mutate(req,'leads:edit',async(tx,m)=>{
       const input=parse(ArchiveInput,req.body),lead=await leadAccess(tx,m,req.params.id);
       assertVersion(lead,input.expectedVersion);
-      if(!lead.archived)return lead;
+      if(!lead.archived)return publicLead(lead);
       const keys=contactKeys(lead),indexes=await tx.getAll(keys.map(key=>path('dedupeKeys',key)));
       for(let i=0;i<keys.length;i++)if(!indexes[i]?.leadIds?.includes(lead.id)&&indexes[i]?.leadIds?.some(id=>id!==lead.id))throw new AppError(409,'DUPLICATE','A contact index conflict needs Admin review before restoration');
       const updated={...lead,archived:false,archivedAt:null,restoredAt:now(),updatedAt:now(),version:lead.version+1};
       for(let i=0;i<keys.length;i++)tx.set(path('dedupeKeys',keys[i]),{id:keys[i],leadIds:[...new Set([...(indexes[i]?.leadIds||[]),lead.id])]});
       tx.set(path('leads',lead.id),updated);
       const id=uid();tx.set(path('activities',id),{id,leadId:lead.id,type:'change',notes:'Lead restored; cancelled outreach was not rescheduled',actorUid:m.uid,createdAt:now()});
-      return updated;
+      return publicLead(updated);
     }),
   );
   route('patch', '/leads/:id/assignment', 'assignments:write', (req) =>
@@ -1816,7 +1838,7 @@ export function createApp({
       const l = await leadAccess(tx, m, req.params.id);
       assertVersion(l, input.expectedVersion);
       const target = input.assignedToUid;
-      if (target === l.assignedToUid) return l;
+      if (target === l.assignedToUid) return publicLead(l);
       if (l.archived)
         throw new AppError(
           400,
@@ -1850,7 +1872,7 @@ export function createApp({
           state: 'Cancelled',
           version: t.version + 1,
         });
-      return updated;
+      return publicLead(updated);
     }),
   );
   route('get', '/leads/:id/journey', 'leads:read', async (req) => {
@@ -1867,8 +1889,9 @@ export function createApp({
     };
   });
   route('get', '/leads/:id/activities', 'leads:read', async (req) => {
-    await leadAccess(store, req.member, req.params.id);
-    return list(req, 'activities', [['leadId', '==', req.params.id]]);
+    const lead = await leadAccess(store, req.member, req.params.id);
+    const page = await list(req, 'activities', [['leadId', '==', req.params.id]]);
+    return { ...page, items: page.items.map(activity => ({ ...activity, avatarId: leadAvatarId(lead) })) };
   });
   route('post', '/leads/:id/activities', 'activities:write', (req) => {
     const input = parse(ActivityInput, req.body);
@@ -1967,7 +1990,7 @@ export function createApp({
               state: 'Cancelled',
               version: t.version + 1,
             });
-        return { activity: savedActivity, lead: updated };
+        return { activity: { ...savedActivity, avatarId: leadAvatarId(updated) }, lead: publicLead(updated) };
       },
       { idempotent: true },
     );
@@ -2208,7 +2231,7 @@ export function createApp({
       const names=new Map(owners.map((id,i)=>[id,typeof members[i]?.name==='string'&&!members[i].name.includes('@')?members[i].name:'Member unavailable']));
       return {...result,items:rows.map(t=>{
         const l=leads.get(t.leadId),own=t.recipientUid===req.member.uid&&req.member.capabilities.includes('tasks:write');
-        return {...t,lead:l?{id:l.id,name:l.name,company:l.company||''}:null,responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},canManage:t.leadId?req.member.capabilities.includes('leads:edit'):own,canEditOwn:own,...(t.leadId?{sharedLeadContext:t.leadId}:{})};
+        return {...t,lead:l?{id:l.id,name:l.name,company:l.company||'',avatarId:leadAvatarId(l)}:null,responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},canManage:t.leadId?req.member.capabilities.includes('leads:edit'):own,canEditOwn:own,...(t.leadId?{sharedLeadContext:t.leadId}:{})};
       })};
     }
     const filters = [['recipientUid', '==', req.member.uid]];
@@ -2229,13 +2252,13 @@ export function createApp({
         );
         return { ...result, items: items.map(t => {
           const lead = leads.get(t.leadId);
-          return {...t, lead: lead ? {id: t.leadId, name: lead.name, company: lead.company || ''} : null};
+          return {...t, lead: lead ? {id: t.leadId, name: lead.name, company: lead.company || '', avatarId: leadAvatarId(lead)} : null};
         }) };
       },
     );
   });
   route('get', '/tasks/:id', 'leads:read', async (req) => {
-    const task = await readTask(store, req.member, req.params.id);
+    const task = await readTask(store, req.member, req.params.id, true);
     return task.leadId && !req.identity.personalAccess
       ? { ...task, sharedLeadContext: task.leadId, canManage: req.member.capabilities.includes('leads:edit') }
       : task;
@@ -2364,7 +2387,7 @@ export function createApp({
     });
   });
   route('get','/leads/:id/tasks','leads:read',async req=>{
-    await leadAccess(store,req.member,req.params.id);
+    const lead = await leadAccess(store,req.member,req.params.id);
     const filters=[['leadId','==',req.params.id]];
     if(req.query.state)filters.push(['state','==',String(req.query.state)]);
     const page=await list(req,'tasks',filters,undefined,'dueAt','asc');
@@ -2372,7 +2395,7 @@ export function createApp({
     const ids=[...new Set(rows.map(t=>t.recipientUid))];
     const members=await store.getAll(ids.map(id=>path('members',id)));
     const names=new Map(ids.map((id,i)=>[id,typeof members[i]?.name==='string'&&!members[i].name.includes('@')?members[i].name:'Member unavailable']));
-    return {...page,items:rows.map(t=>({...t,responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},sharedLeadContext:req.params.id,canManage:req.member.capabilities.includes('leads:edit')}))};
+    return {...page,items:rows.map(t=>({...t,avatarId:leadAvatarId(lead),responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},sharedLeadContext:req.params.id,canManage:req.member.capabilities.includes('leads:edit')}))};
   });
   route('patch','/leads/:id/tasks/:taskId','leads:edit',req=>{
     const input=parse(SharedTaskPatch,req.body);
@@ -2474,9 +2497,9 @@ export function createApp({
     if(!await store.get(path('members',req.params.uid)))throw new AppError(404,'NOT_FOUND','Member not found');
     const result=await list(req,'activities',[['actorUid','==',req.params.uid],['createdAt','>=',since],...(explicit?[['createdAt','<=',until]]:[])],undefined,'createdAt','desc','team:'+days);
     const ids=[...new Set(result.items.map(a=>a.leadId).filter(Boolean))];
-    const records=await store.getAll(ids.map(id=>path('leads',id)),['id','name','assignedToUid']);
+    const records=await store.getAll(ids.map(id=>path('leads',id)),['id','name','assignedToUid','avatarId']);
     const leads=new Map(ids.map((id,i)=>[id,records[i]]));
-    const items=result.items.filter(a=>authoredActivity(a)&&a.createdAt<=now()&&leads.get(a.leadId)&&canReadLead(req.member,leads.get(a.leadId))).map(a=>({id:a.id,type:a.type,notes:String(a.notes||'').slice(0,4000),outcome:a.outcome||null,createdAt:a.createdAt,revision:a.revision||1,lead:{id:a.leadId,name:leads.get(a.leadId).name}}));
+    const items=result.items.filter(a=>authoredActivity(a)&&a.createdAt<=now()&&leads.get(a.leadId)&&canReadLead(req.member,leads.get(a.leadId))).map(a=>({id:a.id,type:a.type,notes:String(a.notes||'').slice(0,4000),outcome:a.outcome||null,createdAt:a.createdAt,revision:a.revision||1,lead:{id:a.leadId,name:leads.get(a.leadId).name,avatarId:leadAvatarId(leads.get(a.leadId))}}));
     await assertTeamAccess(store,req.identity,req.member);
     return {...result,items};
   });

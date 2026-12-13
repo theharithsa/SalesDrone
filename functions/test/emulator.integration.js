@@ -1,3 +1,5 @@
+import { readScoring, ruleHash, scoreView } from '../src/scoring.js';
+import { AppError } from '../src/contracts.js';
 import {
   advanceLeadReset,
   guardLeadData,
@@ -579,7 +581,7 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
   const listedTask=(await req('get','/tasks?state=Pending').expect(200)).body.items.find(t=>t.id===edit.id);
   assert.equal(listedTask.lead.id,generatedTask.leadId);
   assert.equal(listedTask.lead.name,(await store.get('workspaces/avinyatech/leads/'+generatedTask.leadId)).name);
-  assert.deepEqual(Object.keys(listedTask.lead).sort(),['company','id','name']);
+  assert.deepEqual(Object.keys(listedTask.lead).sort(),['avatarId','company','id','name']);
   await req('delete', '/tasks/' + edit.id, {
     expectedVersion: edit.version,
   }).expect(200);
@@ -1913,4 +1915,107 @@ test('Email Beta thread scope, pagination queries and erasure use actual Auth an
   await dispatchBetaEmail({ store, config, at, reserve: reserveEmailBudget });
   assert.equal(await store.get(path('emailBetaMessages', messageId)), null);
   assert.equal((await store.get(path('emailBetaThreads', threadId))).deleted, true);
+});
+
+test('shared lead avatars enforce versions, access and replay in real Auth and Firestore', async () => {
+  const [editorToken, secondToken, outsiderToken, viewerToken] = await Promise.all(
+    ['avatar-editor', 'avatar-second', 'avatar-outsider', 'avatar-viewer'].map(name => signIn(name + '@example.test')),
+  );
+  const members = await Promise.all([editorToken, secondToken, outsiderToken, viewerToken].map(token => auth.verifyIdToken(token)));
+  const base = firestoreStore(db);
+  const store = observableStore(base);
+  const editable = ['leads:read', 'leads:edit'];
+  const id = 'anika';
+  const leadPath = path('leads', id);
+  const at = '2026-11-04T10:00:00.000Z';
+  await base.run(async tx => {
+    members.forEach(({ uid }, i) => tx.set(path('members', uid), {
+      id: uid, uid, name: 'Synthetic member', role: i === 1 ? 'Admin' : 'SDR', scope: i === 1 ? 'all' : 'assigned',
+      active: true, version: 1, capabilities: i === 3 ? ['leads:read'] : editable,
+    }));
+    tx.set(leadPath, {
+      id, name: 'Synthetic avatar lead', nameNormalized: 'synthetic avatar lead', stage: 'New',
+      company: 'Synthetic workshop', companyNormalized: 'synthetic workshop', archived: false,
+      assignedToUid: members[0].uid, version: 7, phone: '', email: '',
+      needsReview: true, updatedAt: at, createdAt: at, doNotContact: false, suppressionReason: '',
+    });
+  });
+  const verifyAppCheck = value => {
+    if (value !== 'synthetic-app-check') throw new AppError(401, 'APP_CHECK', 'App Check required');
+  };
+  const app = createApp({
+    store, now: () => at, verifyToken: token => auth.verifyIdToken(token, true), verifyAppCheck,
+  });
+  const client = token => (method, url) => request(app)[method]('/api/v1' + url)
+    .set('Authorization', 'Bearer ' + token).set('X-Firebase-AppCheck', 'synthetic-app-check');
+  const editor = client(editorToken), second = client(secondToken), outsider = client(outsiderToken), viewer = client(viewerToken);
+  const readRevision = async actor => (await actor('get', '/me?includeCacheRevision=1').expect(200)).body.workspaceRevision;
+  const url = '/leads/' + id;
+  const first = await editor('get', url).expect(200);
+  assert.equal(first.body.avatarId, null);
+  assert.equal(Object.hasOwn(await base.get(leadPath), 'avatarId'), false);
+  await outsider('get', url).expect(404);
+  await viewer('patch', url).send({ avatarId: 'sd-04', expectedVersion: 7 }).expect(403);
+  await outsider('patch', url).send({ avatarId: 'sd-04', expectedVersion: 7 }).expect(404);
+  await editor('patch', url).set('X-Firebase-AppCheck', 'incorrect').send({ avatarId: 'sd-04', expectedVersion: 7 }).expect(401);
+  for (const avatarId of ['', 'sd-00', 'SD-01', ' sd-01', 'sd-26', 4, {}, 'https://example.test/img.png'])
+    await editor('patch', url).send({ avatarId, expectedVersion: 7 }).expect(400);
+
+  const config = { ...await readScoring(base), enabled: true };
+  const score = { sourceVersion: 7, ruleHash: ruleHash(config), status: 'Ready', signals: [] };
+  assert.equal(scoreView(config, await base.get(leadPath), score).status, 'Ready');
+  const beforeRevision = await readRevision(editor);
+  const otherBefore = await readRevision(second);
+  const outsideBefore = await readRevision(outsider);
+  const key = randomUUID();
+  const save = (body, uuid = key, actor = editor) => actor('patch', url).set('Idempotency-Key', uuid).send(body);
+  const input = { avatarId: 'sd-04', expectedVersion: 7 };
+  const changed = await save(input).expect(200);
+  assert.equal(changed.body.avatarId, 'sd-04');
+  assert.equal(changed.body.version, 8);
+  assert.equal(changed.body.updatedAt, at);
+  assert.equal(Object.hasOwn(changed.body, 'avatarEdit'), false);
+  assert.equal(scoreView(config, await base.get(leadPath), score).status, 'Ready');
+  const afterRevision = await readRevision(editor);
+  assert.notEqual(afterRevision, beforeRevision);
+  assert.notEqual(await readRevision(second), otherBefore);
+  assert.equal(await readRevision(outsider), outsideBefore);
+  assert.equal((await second('get', url).expect(200)).body.avatarId, 'sd-04');
+  assert.equal((await second('get', '/leads?field=company&search=Synthetic').expect(200)).body.items.find(row => row.id === id)?.avatarId, 'sd-04');
+
+  assert.deepEqual((await save(input).expect(200)).body, changed.body);
+  await save({ avatarId: 'sd-05', expectedVersion: 7 }).expect(409);
+  await save(input, randomUUID()).expect(409);
+  const noChange = await save({ avatarId: 'sd-04', expectedVersion: 8 }, randomUUID()).expect(200);
+  assert.equal(noChange.body.version, 8);
+  assert.equal(await readRevision(editor), afterRevision);
+  for (const collection of ['activities', 'leadTransitions', 'tasks', 'emailJobs'])
+    assert.equal(await base.count(path(collection), [['leadId', '==', id]]), 0);
+  const events = await base.query(path('telemetryOutbox'), {
+    filters: [['event.type', '==', 'com.avinyatech.salesdrone.leads.avatar_changed']], limit: 5,
+  });
+  assert.equal(events.length, 1);
+  assert.equal(events[0].event.data['avatar.action'], 'selected');
+  for (const value of [id, 'sd-04', 'entity.ref', 'lead.id'])
+    assert.ok(!JSON.stringify(events[0].event).includes(value));
+
+  // Preserve the selected ID through legacy edits and the existing batch path.
+  const oldClient = await editor('patch', url).send({ company: 'Updated workshop', expectedVersion: 8 }).expect(200);
+  assert.equal(oldClient.body.avatarId, 'sd-04');
+  assert.equal(oldClient.body.version, 9);
+  assert.equal(scoreView(config, await base.get(leadPath), score).status, 'Stale');
+  await editor('post', '/leads/batch').set('Idempotency-Key', randomUUID())
+    .send({ items: [{ id, expectedVersion: 9 }], changes: { tags: ['synthetic'] } }).expect(200);
+  const afterBulk = (await editor('get', url).expect(200)).body;
+  assert.equal(afterBulk.avatarId, 'sd-04');
+  assert.equal(afterBulk.version, 10);
+  const reset = await save({ avatarId: null, expectedVersion: 10 }, randomUUID(), second).expect(200);
+  assert.equal(reset.body.avatarId, null);
+  assert.equal(reset.body.version, 11);
+  assert.equal((await editor('get', url).expect(200)).body.avatarId, null);
+  await editor('post', url + '/archive').send({ expectedVersion: 11 }).expect(200);
+  await save(input).expect(409);
+  await save({ avatarId: 'sd-12', expectedVersion: 12 }, randomUUID()).expect(409);
+  const archives = (await editor('get', '/archived-leads').expect(200)).body.items;
+  assert.equal(archives.find(row => row.id === id)?.avatarId, null);
 });

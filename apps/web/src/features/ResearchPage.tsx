@@ -1,3 +1,4 @@
+import { LeadAvatar } from '../components/LeadAvatar';
 import WorkspacePageHeader from '../components/WorkspacePageHeader';
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
@@ -435,7 +436,8 @@ export default function ResearchPage({
                         <ul>
                           {f.leads?.map((l: Row) => (
                             <li key={l.id}>
-                              <a href={"/leads/" + encodeURIComponent(l.id)}>
+                              <a className="lead-avatar-inline" href={"/leads/" + encodeURIComponent(l.id)}>
+                                <LeadAvatar leadId={l.id} avatarId={l.avatarId} />
                                 {l.name || "Unnamed enquiry"}
                               </a>
                               {l.company ? " · " + l.company : ""}

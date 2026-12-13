@@ -1,3 +1,4 @@
+import { LeadAvatar } from './LeadAvatar';
 import { useLayoutEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { Lead } from '../lib/types';
@@ -67,7 +68,10 @@ export default function BookLeadIndex({
               <button type="button" className="book-index-link" data-book-lead={lead.id}
                 onClick={() => onSelect(lead)}>
                 <span className="book-index-identity">
-                  <strong>{title}</strong>
+                  <strong className="lead-avatar-inline">
+                    <LeadAvatar leadId={lead.id} avatarId={lead.avatarId} />
+                    <span>{title}</span>
+                  </strong>
                   {context && <span>{context}</span>}
                   {!hiddenFields.includes('phone') && <span className="phone-number">{lead.phone || lead.originalPhone || 'N/A'}</span>}
                 </span>

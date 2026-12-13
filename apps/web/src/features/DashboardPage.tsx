@@ -1,3 +1,4 @@
+import { LeadAvatar } from '../components/LeadAvatar';
 import { errorMessage } from '../lib/error-message';
 import BookPageControls from '../components/BookPageControls';
 import { useBookSheet } from '../lib/use-book-sheet';
@@ -841,7 +842,7 @@ export default function DashboardPage({
                           : 'due-marker'
                       }
                     >
-                      <Clock size={16} />
+                      {t.leadId ? <LeadAvatar leadId={t.leadId} avatarId={t.avatarId} /> : <Clock size={16} />}
                     </span>
                     <span>
                       <strong>{t.title}</strong>
@@ -877,7 +878,7 @@ export default function DashboardPage({
                   >
                     <span className="priority-score">{p.score}</span>
                     <span>
-                      <strong>{p.name}</strong>
+                      <strong className="lead-avatar-inline"><LeadAvatar leadId={p.leadId} avatarId={p.avatarId} />{p.name}</strong>
                       <small>
                         {p.band}
                         {p.hasRisk ? ' · Reported risk' : ''}

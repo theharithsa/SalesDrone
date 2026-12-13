@@ -868,5 +868,25 @@
     "capturePixels": "1440 x 1000",
     "version": "2.17.0",
     "review": "Reviewed the lead field editor with a fictional Product choice and the rename form open. Synthetic settings data and stubbed save only."
+  },
+  {
+    "file": "lead-avatar-picker-desktop.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "1430e0576e8b455668360cc0ff59cb7f15dcc58ae13d13869225104ed00d20bf",
+    "capturedAt": "2026-12-13",
+    "viewport": "1440 x 1000 CSS pixels; isolated Chromium",
+    "capturePixels": "1440 x 1000",
+    "version": "2.18.0",
+    "review": "Light theme desktop picker with the fictional workspace and pinned icons."
+  },
+  {
+    "file": "lead-avatar-picker-mobile.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "fa435a67285099635d88b5d627d76c3e1bc70b340c85d3d0614d8a7e7efc539c",
+    "capturedAt": "2026-12-13",
+    "viewport": "390 x 760 CSS pixels; isolated Chromium",
+    "capturePixels": "390 x 760",
+    "version": "2.18.0",
+    "review": "Dark theme phone picker with the fictional workspace and pinned icons."
   }
 ]

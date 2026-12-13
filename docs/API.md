@@ -483,3 +483,12 @@ Thread detail can include sanitized `html` alongside `body`. List items may
 include a 160-character `preview`; full message bodies are only in detail
 responses. Every request applies current lead access and the existing Beta
 policy. The renderer is pinned to the queued message for retries.
+
+## Shared lead avatars
+
+Lead detail and authorized lead-list projections include nullable `avatarId`.
+Use `PATCH /api/v1/leads/{id}` with the current `expectedVersion` and an ID from
+`sd-01` through `sd-25`. Null selects the automatic icon. Omission preserves the
+selection. Send a UUID `Idempotency-Key` for replay and reconcile uncertain
+responses with a fresh authorized detail read. An archived lead must be restored
+before editing its avatar. See the [shared contract and rollout](LEAD-AVATARS.md).

@@ -166,3 +166,7 @@ recipient is controlled by runtime configuration. Delivery history excludes
 addresses and provider identifiers. Production starts paused.
 
 Email Beta uses a dedicated environment sender and signed webhook. Live email bodies are stored server-side, returned only under current lead access, and excluded from telemetry and demo fixtures. Incoming and composed HTML passes an allowlist. The isolated reader disallows scripts, embedded resources and forms, with a plain-text alternative. Admin confirmation initiates app-side erasure.
+
+Shared lead avatar writes use the existing authenticated lead edit boundary.
+Only fixed catalog IDs or null are accepted. Browser artwork requests use pinned
+public URLs, omit the referrer and carry no CRM headers. See the [rollout checks](docs/LEAD-AVATARS.md#production-rollout-order).

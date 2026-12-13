@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "version": "2.18.0",
+  "summary": "Add workspace-shared lead avatars and publish the reviewed Product rename handbook screenshot. Mask lead identifiers and avatar resource queries in web monitoring.",
+  "modules": [
+    "salesdrone-leads",
+    "salesdrone-interface",
+    "salesdrone-lead-scoring",
+    "salesdrone-finops",
+    "salesdrone-observability"
+  ],
+  "documentation": [
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "docs/API.md",
+    "docs/LEAD-AVATARS.md",
+    "docs/TECHNICAL.md",
+    "docs/FINOPS.md",
+    "docs/observability.md",
+    "docs/PRODUCT-GUIDE.md"
+  ],
+  "settingsSections": [],
+  "api": {
+    "status": "changed",
+    "reason": "Add the nullable shared avatar field to authorized lead projections and an optional strict PATCH field with idempotent replay.",
+    "contractVersion": "1.43.0",
+    "permissions": "Current active member, verified Google and App Check or existing scoped PAT, leads:edit, assignment access, and unarchived lead for avatar changes.",
+    "tests": [
+      "functions/test/emulator.integration.js",
+      "functions/test/custom-fields-and-tasks.test.js"
+    ]
+  },
+  "observability": {
+    "metrics": {
+      "status": "existing",
+      "reason": "Use the existing API transaction and datastore counters with no avatar IDs or URLs.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "traces": {
+      "status": "existing",
+      "reason": "Use existing normalized API traces. Browser RUM masks lead routes and public avatar resource URL queries before sending. OpenPipeline drops unmasked web events as a fallback.",
+      "tests": [
+        "functions/test/observability.test.js",
+        "tests/rum-url-privacy.test.ts"
+      ]
+    },
+    "logs": {
+      "status": "existing",
+      "reason": "Use allowlisted route and outcome labels. Public assets bypass the CRM request instrumentation.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "businessEvents": {
+      "status": "changed",
+      "reason": "Emit one committed avatar change event per actual set or reset using the action only.",
+      "tests": [
+        "functions/test/emulator.integration.js"
+      ]
+    },
+    "deploymentEvents": {
+      "status": "existing",
+      "reason": "Retain exact candidate and published-revision receipt checks during authorized promotion.",
+      "tests": [
+        "tests/release-readiness.test.ts"
+      ]
+    }
+  },
+  "preDeployment": [
+    "unit-tests",
+    "types",
+    "emulator",
+    "api-contract",
+    "settings-docs",
+    "skill-tree",
+    "security-scan",
+    "production-build"
+  ],
+  "postDeployment": [
+    "live-version",
+    "live-contract",
+    "unauthenticated-denial",
+    "function-revisions",
+    "public-settings-guide",
+    "dynatrace-receipts"
+  ],
+  "manualVerification": "Verify the shared icon using a synthetic lead and record unavailable native-client checks. Verify the production OpenPipeline matcher with synthetic records, check live monitoring for raw URLs without returning them, and verify the published Product rename screenshot hash.",
+  "milestone": {
+    "number": 78,
+    "title": "v2.18.0 \u2014 Shared lead avatars",
+    "issues": [
+      333,
+      335
+    ],
+    "readiness": "ready"
+  },
+  "screenshots": [
+    "lead-avatar-picker-desktop.jpg",
+    "lead-avatar-picker-mobile.jpg"
+  ]
+}

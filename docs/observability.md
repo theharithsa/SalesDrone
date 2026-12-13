@@ -414,3 +414,21 @@ reply headers, provider payloads and provider IDs are excluded from telemetry.
 One `settings.choice_renamed` business event reports the lead count after
 the final indexed batch commits. The pre-production ingestion probe is marked
 synthetic. Use the emitted event ID for tenant verification.
+
+### Shared lead avatar changes
+
+A committed `com.avinyatech.salesdrone.leads.avatar_changed` records only the
+selection or reset action plus common correlation fields. Replay and unchanged
+choices add no avatar change event. The application never adds the chosen ID,
+lead ID or Storage link to this event. Public image loads bypass the authenticated
+RUM request wrapper. The browser's Dynatrace event modifier masks lead pages and
+requests and strips queries and fragments from public avatar resource URLs before
+transmission. The actual Storage request keeps its catalog URL.
+
+The SalesDrone OpenPipeline user-event pipeline additionally drops records that
+still have a raw lead path or avatar query, including from older web builds.
+Dynatrace protects its captured URL fields from pipeline rewriting. The
+[matcher](../observability/rum-url-privacy.dql) applies only to the SalesDrone web
+frontend. It retains sanitized events and static lead routes. Verify the matcher
+with synthetic records and count-only Grail checks. Historical records follow
+existing retention rules.

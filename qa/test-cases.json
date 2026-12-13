@@ -417,6 +417,11 @@
       ],
       "manualCases": [
         {
+          "id": "LEADS-AVATAR-01",
+          "expected": "The same lead icon appears across authorized views. The picker handles keyboard focus, reset, offline previews, stale versions and lost replies.",
+          "fixture": "Synthetic guest UI; Auth and Firestore emulators; approved native clients for cross-device verification"
+        },
+        {
           "id": "LEADS-FULL-PAGE",
           "expected": "Open any lead at phone and desktop widths. Comments is active, stage and assignee are labels, and the Details card is movable through the grip and arrow controls.",
           "fixture": "synthetic records and current scoped access"
