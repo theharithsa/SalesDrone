@@ -107,4 +107,4 @@ Companies groups accessible active leads by trimmed, case-insensitive company ke
 
 Render multi-select arrays as a readable list and evaluate column filters against individual choices. Existing access checks and bounded reads apply. Editing an optional multi-select can clear it.
 
-Shared avatar edits preserve score evidence and recheck access on replay. See the [contract](../../docs/LEAD-AVATARS.md).
+Avatar edits preserve score evidence and recheck access on replay. Verify retry, reopen and reset on Android per the [contract](../../docs/LEAD-AVATARS.md).
