@@ -10,6 +10,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 ## [Unreleased]
 
 - Android clients can request a member-specific revision on the existing profile request to refresh workspace data after changes from another device.
+- Updated the archive reader used by ExcelJS to address [GHSA-2756-j7rr-9464](https://github.com/advisories/GHSA-2756-j7rr-9464).
 
 ## [2.16.0] - 2026-12-06
 
