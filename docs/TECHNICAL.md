@@ -1,6 +1,6 @@
 # SalesDrone technical guide
 
-This guide describes the **v2.14.0** source and **OpenAPI 1.36.0**. Check the
+This guide describes the **v2.16.1** source and **OpenAPI 1.41.0**. Check the
 [published app version](https://salesdrone.in/version.json) and
 [pre-production build](https://sales-drone-avinya-preprod.web.app/version.json)
 separately. SalesDrone by AvinyaTech is part of Avinya Enterprises. The code

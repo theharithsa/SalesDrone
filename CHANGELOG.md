@@ -5,10 +5,11 @@ API contract versions track compatibility independently.
 
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
-
-
 ## [Unreleased]
 
+## [2.16.1] - 2026-12-13
+
+### Changed
 - Android clients can request a member-specific revision on the existing profile request to refresh workspace data after changes from another device.
 - Updated the archive reader used by ExcelJS to address [GHSA-2756-j7rr-9464](https://github.com/advisories/GHSA-2756-j7rr-9464).
 
