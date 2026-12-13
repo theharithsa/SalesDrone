@@ -5,7 +5,17 @@ API contract versions track compatibility independently.
 
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
+
 ## [Unreleased]
+
+## [2.17.0] - 2026-12-13
+
+### Changed
+- Select multiple products when creating or editing a lead. Existing selections carry over.
+- Admins can rename a product choice from Field definitions. Matching selections on active and archived leads adopt the new name.
+
+### Observability
+- A completed choice rename records one Dynatrace business event with the number of updated leads.
 
 ## [2.16.1] - 2026-12-13
 

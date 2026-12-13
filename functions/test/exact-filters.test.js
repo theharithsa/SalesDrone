@@ -7,10 +7,10 @@ import {path} from '../src/policy.js';
 import {PRESETS} from '../src/contracts.js';
 import {readFieldOptions,FIELD_SETTINGS_PATH} from '../src/field-options.js';
 const row=(id,source='Other')=>({id,name:'Synthetic',stage:'New',source,customFields:{cf_product:'Retail'},assignedToUid:'sdr',archived:false,version:1});
-async function fixture(seed={}){
+async function fixture(seed={}, productLabel='Category'){
  const store=memoryStore(seed),queries=[],base=store.query;store.query=async(p,o)=>{const result=await base(p,o);if(p===path('leads'))queries.push({options:o,count:result.length});return result};
  await store.set(path('members','sdr'),{uid:'sdr',id:'sdr',email:'sdr@example.test',role:'SDR',scope:'assigned',active:true,version:1,capabilities:PRESETS.SDR});
- const config=await readFieldOptions(store);await store.set(FIELD_SETTINGS_PATH,{...config,customFields:[{id:'cf_product',label:'Product',type:'select',options:['Retail','Trade'],required:false,deleted:false},{id:'cf_notes',label:'Details',type:'text',options:[],required:false,deleted:false}]});
+ const config=await readFieldOptions(store);await store.set(FIELD_SETTINGS_PATH,{...config,customFields:[{id:'cf_product',label:productLabel,type:'select',options:['Retail','Trade'],required:false,deleted:false},{id:'cf_notes',label:'Details',type:'text',options:[],required:false,deleted:false}]});
  const app=createApp({store,cursorSecret:'synthetic-stable-key',verifyToken:async uid=>({uid,email:uid==='admin'?'spraghav@gmail.com':'sdr@example.test',email_verified:true,firebase:{sign_in_provider:'google.com'}})});
  await request(app).get('/api/v1/me').set('Authorization','Bearer admin').expect(200);
  const call=(filters,extra={},who='admin')=>request(app).get('/api/v1/leads').set('Authorization','Bearer '+who).query({filters:JSON.stringify(filters),...extra});return {store,queries,call};
@@ -37,4 +37,26 @@ test('Exact cursors use actual document keys, keep AND residuals and reject chan
  await f.call([{field:'source',op:'equals',value:'Website'}],{cursor:first.nextCursor}).expect(400);await f.call(filters,{cursor:first.nextCursor},'sdr').expect(400);
  const records=await f.store.query(path('leads'),{order:'__name__',direction:'desc',limit:1});assert.equal(documentKey(records[0]),'c');assert.deepEqual(Object.keys(records[0]),Object.keys(row('different-c')).concat('company'));
  assert.ok(!JSON.stringify(first).includes('document-key'));
+});
+
+test('Exact Product filters match legacy strings and array values within assigned scope', async () => {
+  const f = await fixture({
+    [path('leads', 'a')]: row('a', 'Website'),
+    [path('leads', 'b')]: { ...row('b', 'Website'), customFields: { cf_product: ['Retail', 'Trade'] } },
+    [path('leads', 'c')]: { ...row('c', 'Website'), assignedToUid: 'other' },
+    [path('leads', 'd')]: { ...row('d', 'Website'), customFields: { cf_product: ['retail'] } },
+    [path('leads', 'e')]: row('e'),
+  }, 'Product');
+  const filters = [
+    { field: 'source', op: 'exact', value: 'Website' },
+    { field: 'cf_product', op: 'exact', value: 'Retail' },
+  ];
+  const first = (await f.call(filters, { limit: 1 }, 'sdr').expect(200)).body;
+  assert.deepEqual(first.items.map(lead => lead.id), ['b']);
+  const second = (await f.call(filters, { limit: 1, cursor: first.nextCursor }, 'sdr').expect(200)).body;
+  assert.deepEqual(second.items.map(lead => lead.id), ['a']);
+  const combined = [...filters, { field: 'cf_product', op: 'exact', value: 'Trade' }];
+  assert.deepEqual((await f.call(combined, {}, 'sdr').expect(200)).body.items.map(lead => lead.id), ['b']);
+  assert.ok(f.queries[0].options.filters.some(([field, , value]) => field === 'assignedToUid' && value === 'sdr'));
+  assert.ok(f.queries[0].options.filters.some(([field, , value]) => field === 'source' && value === 'Website'));
 });

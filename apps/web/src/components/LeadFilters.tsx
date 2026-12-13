@@ -55,7 +55,7 @@ export function ColumnFilterFields({
           >
             <option value="contains">Contains</option>
             <option value="equals">Equals</option>
-            {(['source','stage','company'].includes(f.field) || config.customFields.some(field=>field.id===f.field && !field.deleted && field.type==='select')) ? <option value="exact">Exact match</option> : null}
+            {(['source','stage','company'].includes(f.field) || config.customFields.some(field=>field.id===f.field && !field.deleted && ['select', 'multiSelect'].includes(field.type))) ? <option value="exact">Exact match</option> : null}
             <option value="startsWith">Starts with</option>
             <option value="empty">Is empty</option>
             <option value="notEmpty">Is not empty</option>

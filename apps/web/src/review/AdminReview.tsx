@@ -189,7 +189,7 @@ function AdminReview() {
       () => {
         const fields=structuredClone(defaultFieldOptions);
         const query=new URLSearchParams(location.search);
-        if(['lead-form-selects','settings'].includes(query.get('preview') || ''))fields.customFields.push({id:'cf_preview_product',label:'Product',type:'select',options:['Sample board','Sample panel'],required:false,deleted:false});
+        if(['lead-form-selects','settings'].includes(query.get('preview') || ''))fields.customFields.push({id:'cf_preview_product',label:'Product',type:'multiSelect',options:['Sample board','Sample panel'],required:false,deleted:false});
         if (query.get('preview') === 'lead-form-multi-select') {
           fields.customFields.push({
             id: 'cf_preview_product', label: 'Product', type: 'multiSelect',
@@ -285,13 +285,17 @@ function AdminReview() {
           'Device registration is disabled in the local design preview.',
         );
       if (key === '/field-options') {
-        if (method !== 'GET')
-          setConfig((old) => ({ ...old, ...body, version: old.version + 1 }));
-        return {
-          ...config,
-          ...body,
-          version: config.version + Number(method !== 'GET'),
-        };
+        if (method === 'GET') return config;
+        const { renameChoice, expectedVersion: _, ...changes } = body;
+        const next = { ...config, ...changes, version: config.version + 1 };
+        if (renameChoice) {
+          next.customFields = config.customFields.map(field =>
+            field.id === renameChoice.fieldId ? { ...field,
+              options: field.options.map(option => option === renameChoice.from ? renameChoice.to : option) } : field);
+          next.choiceRename = { status: 'Completed', updatedLeads: 2 };
+        }
+        setConfig(next);
+        return next;
       }
       if (method !== 'GET') {
         if (values[key])

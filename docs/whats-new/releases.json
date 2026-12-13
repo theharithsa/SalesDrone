@@ -1,4 +1,11 @@
 {
+  "2.17.0": {
+    "summary": "Record several products on one lead and keep saved selections current when a product is renamed.",
+    "emailHighlights": [
+      "Select more than one product when adding or editing a lead. Your existing selections carry over.",
+      "Admins can rename a product choice in Field definitions and update active and archived leads that used it."
+    ]
+  },
   "2.15.0": {
     "summary": "Explore the redesigned workspace, update deals faster and choose which SalesDrone updates arrive by email.",
     "emailHighlights": [

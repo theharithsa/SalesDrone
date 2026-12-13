@@ -408,3 +408,9 @@ Measure email worker outcomes and follow the signed webhook operation and
 provider send spans. Settings audit emits only changed key names. Correlate Beta
 queue, delivery and erasure with operation names. Bodies, recipients, subjects,
 reply headers, provider payloads and provider IDs are excluded from telemetry.
+
+## Choice rename completion
+
+One `settings.choice_renamed` business event reports the lead count after
+the final indexed batch commits. The pre-production ingestion probe is marked
+synthetic. Use the emitted event ID for tenant verification.

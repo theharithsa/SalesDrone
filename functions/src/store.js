@@ -115,6 +115,8 @@ export function memoryStore(seed = {}) {
           filters.every(([f, op, x]) =>
             op === 'in'
               ? Array.isArray(x) && x.includes(fieldValue(v,f))
+              : op === 'array-contains'
+              ? Array.isArray(fieldValue(v,f)) && fieldValue(v,f).includes(x)
               : op === '=='
               ? fieldValue(v,f) === x
               : op === '>='

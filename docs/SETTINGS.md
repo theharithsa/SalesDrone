@@ -1,6 +1,6 @@
 # Customize SalesDrone
 
-Settings guide for **v2.16.1**. Desktop groups expand to reveal their sections; mobile uses a grouped Settings section selector. Admin-only sections are hidden for other members. Changes to workspace data are authorized by the API, not by navigation.
+Settings guide for **v2.17.0**. Desktop groups expand to reveal their sections; mobile uses a grouped Settings section selector. Admin-only sections are hidden for other members. Changes to workspace data are authorized by the API, not by navigation.
 
 ## Personal → Profile
 
@@ -240,7 +240,7 @@ Add up to 30 custom fields: text, long text, number, date, phone number, dropdow
 
 Required rules apply to new manual entries or explicit custom-value edits. Import can map an existing compatible custom field. Only Admins can create new workspace fields during mapping.
 
-**Example:** Edit Product, change Field type to Multi-select, review its choices and save the field.
+**Example:** Product dropdowns use Multi-select. Existing selections carry over.
 
 ### Custom dropdown and multi-select choices
 
@@ -249,6 +249,16 @@ Required rules apply to new manual entries or explicit custom-value edits. Impor
 A custom dropdown or multi-select needs at least one distinct nonempty choice. Choice labels are bounded and case-normalized duplicates are rejected.
 
 Removing a choice preserves unchanged historical values but prevents new use of that retired value.
+
+### Rename a saved choice
+
+**Default:** No rename pending.
+
+Admins select the exact saved value, enter a unique new name, and choose Rename across leads. This uses the versioned field-options PATCH.
+
+Updates matching choices on active and archived leads. Other selections remain. Large updates continue in the background. Check progress to confirm completion before saving further field settings.
+
+**Example:** Rename Sample board to Sample board plus. Leads that selected Sample board adopt the new name.
 
 ### Retire/remove a custom field
 

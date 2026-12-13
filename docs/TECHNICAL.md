@@ -289,6 +289,16 @@ Gemini choice constrained to server-generated insights. See
 
 The lead header uses the saved `headerFields` sequence. Quick stage changes go through the existing versioned lead update. An Admin field-type edit updates the configuration document without scanning or rewriting leads. Unchanged custom values stay intact and replacements validate against the active field definition.
 
+### Product choice renames
+
+A versioned Admin edit updates the choice definition and up to forty
+matching leads in one transaction. It uses separate indexed lookups for legacy
+strings and arrays. A durable pending record lets the existing worker continue
+in bounded transactions. The source choice is retired immediately, so new
+leads cannot add obsolete selections. Active and archived matches receive a new
+lead version, and the same research invalidation and workspace freshness
+mechanisms run for each batch. Pending jobs resume on the next worker pass.
+
 ### Default notification email
 
 Workspace delivery uses the existing worker. It enrolls up to six members per
