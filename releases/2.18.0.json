@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2.18.0",
-  "summary": "Add workspace-shared lead avatars on the compatibility-tested web and backend candidate. Remaining Calendar, profile and handbook work stays in planning.",
+  "summary": "Add workspace-shared lead avatars and publish the reviewed Product rename handbook screenshot. Mask lead identifiers and avatar resource queries in web monitoring.",
   "modules": [
     "salesdrone-leads",
     "salesdrone-interface",
@@ -41,9 +41,10 @@
     },
     "traces": {
       "status": "existing",
-      "reason": "Use the existing normalized route and datastore operation traces for avatar saves.",
+      "reason": "Use existing normalized API traces. Browser RUM masks lead routes and public avatar resource URL queries before sending. OpenPipeline drops unmasked web events as a fallback.",
       "tests": [
-        "functions/test/observability.test.js"
+        "functions/test/observability.test.js",
+        "tests/rum-url-privacy.test.ts"
       ]
     },
     "logs": {
@@ -86,23 +87,15 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Verify selectable and automatic icons on the same synthetic lead in the browser and supported native clients after a revision refresh. Check the actual asset CSP, no-referrer loads, responsive and offline behavior, public guide assets, and RUM URL sanitization before production.",
+  "manualVerification": "Verify the shared icon using a synthetic lead and record unavailable native-client checks. Verify the production OpenPipeline matcher with synthetic records, check live monitoring for raw URLs without returning them, and verify the published Product rename screenshot hash.",
   "milestone": {
     "number": 78,
-    "title": "v2.18.0 — CalendarService and profile activity",
+    "title": "v2.18.0 \u2014 Shared lead avatars",
     "issues": [
-      58,
-      270,
-      271,
-      272,
-      273,
-      274,
-      275,
-      279,
       333,
       335
     ],
-    "readiness": "planning"
+    "readiness": "ready"
   },
   "screenshots": [
     "lead-avatar-picker-desktop.jpg",

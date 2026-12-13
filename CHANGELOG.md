@@ -14,6 +14,9 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 ### Added
 - Choose a shared icon from the lead header. The workspace uses the same icon across supported clients, with a deterministic default when reset.
 
+### Privacy
+- Mask lead IDs and avatar URL queries in browser telemetry.
+
 ## [2.17.0] - 2026-12-13
 
 ### Changed

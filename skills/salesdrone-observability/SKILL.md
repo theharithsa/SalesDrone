@@ -39,6 +39,13 @@ telemetryOutbox committed CloudEvents; safe service/version/request context; pri
 - Exporter failure must not roll back customer operations. Preserve bounded retries, leases, stable event IDs and rejected/pending work for repair.
 - HTTP 202/201 proves ingest acceptance only, not tenant searchability, retention or native RUM-to-trace navigation. Verify each claim at its actual boundary.
 
+The web bootstrap registers a Dynatrace event modifier that normalizes lead
+paths and strips avatar URL parameters. The SalesDrone-only user-event
+[drop matcher](../../observability/rum-url-privacy.dql) filters records with raw
+paths or queries that escape client-side masking. Regress rum-url-privacy.test.ts
+and verify the saved rule with synthetic fixture records and count-only Grail
+queries.
+
 Owner-approved member email RUM tags remain separate from hashed backend UIDs and anonymous demo identity. Preserve account-switch/sign-out and late-agent handling; regress rum-identity.test.ts. Details remain in the operational references.
 
 Pre-prod deploys retain OTLP, BizEvent and SDLC receipts. Verify the opt-in browser and on-demand synthetic outbox checks in Grail. The outbox check runs the backend code from the verified ingress image and consumes only its committed fixture. Reporting failures cannot undo a deployment.
