@@ -774,3 +774,71 @@ test('product renames update all scalar and array selections and publish one saf
   assert.equal(events[0].data['leads.updated'], 46);
   assert.doesNotMatch(JSON.stringify(events[0]), /Fictional old model|New model|Keep me|product-45|cf_product/);
 });
+
+test('calendar date ranges keep DST boundaries, stable sparse pages and current task access', async () => {
+  const s = await setup();
+  await s.store.run(async tx => {
+    const member = await tx.get(path('members', 'viewer'));
+    tx.set(path('members', 'viewer'), { ...member, scope: 'assigned' });
+    tx.set(path('leads', 'calendar-visible'), { id: 'calendar-visible', name: 'Synthetic lead', assignedToUid: 'viewer' });
+    tx.set(path('leads', 'calendar-denied'), { id: 'calendar-denied', name: 'Synthetic out of scope', assignedToUid: 'other' });
+    const records = [
+      ['before', null, 'viewer', '2026-03-08T04:59:59.999Z'],
+      ['a-start', 'calendar-visible', 'other', '2026-03-08T05:00:00Z'],
+      ['b-same-time', null, 'viewer', '2026-03-08T05:00:00Z'],
+      ['c-private', null, 'other', '2026-03-08T10:00:00Z'],
+      ['d-no-scope', 'calendar-denied', 'other', '2026-03-08T11:00:00Z'],
+      ['e-last', null, 'viewer', '2026-03-09T03:59:59.999Z'],
+      ['f-legacy-offset', null, 'viewer', '2026-03-09T17:59:59.999+14:00'],
+      ['g-until', null, 'viewer', '2026-03-09T04:00:00Z'],
+      ['h-legacy-until', null, 'viewer', '2026-03-08T18:00:00-10:00'],
+      ['i-deleted', null, 'viewer', '2026-03-08T19:00:00Z'],
+    ];
+    for (const [id, leadId, recipientUid, dueAt] of records) {
+      tx.set(path('tasks', id), { ...task, id, leadId, recipientUid, creatorUid: recipientUid,
+        dueAt, state: 'Pending', deleted: id === 'i-deleted' });
+    }
+  });
+  const url = '/tasks?view=accessible&state=Pending&limit=2&dueFrom=2026-03-08&dueUntil=2026-03-09&dueTimezone=America%2FNew_York';
+  const read = (target, uid = 'viewer') => s.call('get', target, null, uid);
+  const first = (await read(url).expect(200)).body;
+  assert.deepEqual(first.items.map(row => row.id), ['a-start']);
+  assert.equal(first.items[0].canManage, false);
+  const cursor = '&cursor=' + encodeURIComponent(first.nextCursor);
+  for (const target of [
+    url.replace('03-09', '03-10'), url.replace('America%2FNew_York', 'UTC'),
+    url.replace('Pending', 'Completed'), '/tasks?view=accessible',
+  ]) await read(target + cursor).expect(400);
+  await read(url + cursor, 'admin').expect(400);
+
+  let page = first;
+  const seen = [];
+  while (true) {
+    seen.push(...page.items.map(row => row.id));
+    if (!page.nextCursor) break;
+    assert.ok(seen.length <= 4);
+    page = (await read(url + '&cursor=' + encodeURIComponent(page.nextCursor)).expect(200)).body;
+  }
+  assert.deepEqual(seen, ['a-start', 'b-same-time', 'e-last', 'f-legacy-offset']);
+  const admin = (await read(url.replace('limit=2', 'limit=100'), 'admin').expect(200)).body;
+  assert.ok(admin.items.some(row => row.id === 'd-no-scope' && row.canManage));
+  assert.ok(admin.items.every(row => row.id !== 'b-same-time' && row.id !== 'c-private'));
+
+  await s.store.run(async tx => {
+    const lead = await tx.get(path('leads', 'calendar-visible'));
+    tx.set(path('leads', lead.id), { ...lead, assignedToUid: 'other' });
+  });
+  const after = (await read(url.replace('limit=2', 'limit=100')).expect(200)).body;
+  assert.ok(after.items.every(row => row.id !== 'a-start'));
+
+  for (const target of [
+    url.replace('view=accessible&', ''),
+    url.replace('&dueUntil=2026-03-09', ''),
+    url.replace('2026-03-08', '2026-02-29'),
+    url.replace('2026-03-09', '2026-04-20'),
+    url.replace('America%2FNew_York', 'Wrong%2FZone'),
+    url.replace('America%2FNew_York', '%2B01%3A00'),
+    url + '&from=2026-03-08&until=2026-03-15&tz=UTC',
+  ]) await read(target).expect(400);
+  await read(url.replace('2026-03-09', '2026-04-19')).expect(200);
+});

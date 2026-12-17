@@ -151,6 +151,7 @@ import { appendDiscussions, appendImportedComments } from './discussions.js';
 import { prepareLead, isLeadAssignee, requireLeadAssignee, normalizeLead, contactKeys } from './leads.js';
 import { IMPORT_CHUNK_SIZE, previewRows } from './imports.js';
 import { makeTask, queueTask } from './tasks.js';
+import { taskCalendarRange, calendarDueFilters, calendarIncludesDue } from './task-calendar-range.js';
 import { enqueueAnalysis, AUTO_DEFAULTS, localParts } from './automatic-reminders.js';
 import {
   EmailSettingsPatch, EmailPreferencesPatch, EmailInvitationResend, EmailPreview, EmailTest,
@@ -350,7 +351,7 @@ export function createApp({
               : url === '/imports'
                 ? ['limit', 'cursor', 'status', 'uploader', 'from', 'to']
                 : (url === '/tasks' || url === '/leads/:id/tasks')
-                  ? ['limit', 'cursor', 'state', 'leadId', ...(url==='/tasks'?['view','from','until','tz']:[])]
+                  ? ['limit', 'cursor', 'state', 'leadId', ...(url==='/tasks'?['view','from','until','tz','dueFrom','dueUntil','dueTimezone']:[])]
                   : ['limit', 'cursor'];
         for (const [key, value] of Object.entries(req.query))
           if (!allowed.includes(key) || typeof value !== 'string')
@@ -2199,6 +2200,9 @@ export function createApp({
     if(req.query.view && req.query.view!=='accessible')throw new AppError(400,'TASK_VIEW','Choose the accessible task view or omit view for your reminders.');
     const { from, until, tz } = req.query;
     const weekly = from !== undefined || until !== undefined || tz !== undefined;
+    const calendar = taskCalendarRange(req.query);
+    if (weekly && calendar)
+      throw new AppError(400, 'FILTER', 'Choose a due-date range or a completion window.');
     if (weekly) {
       const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
         Number.isFinite(Date.parse(value + 'T00:00:00Z')) && datePlus(value, 0) === value;
@@ -2215,12 +2219,15 @@ export function createApp({
       if (weekly) filters.push(['recipientUid', '==', req.member.uid],
         ['completedAt', '>=', datePlus(from, -1) + 'T00:00:00.000Z'],
         ['completedAt', '<', datePlus(until, 1) + 'T00:00:00.000Z']);
-      const result=await list(req,'tasks',filters,undefined,weekly?'completedAt':'dueAt',weekly?'desc':'asc',
-        'accessible:'+req.member.scope+(weekly?':'+from+':'+until+':'+tz:''));
-      const leadIds=[...new Set(result.items.filter(t=>!t.deleted&&t.leadId).map(t=>t.leadId))];
+      if (calendar) filters.push(...calendarDueFilters(calendar));
+      const binding = 'accessible:' + req.member.scope + (weekly ? ':' + from + ':' + until + ':' + tz : '') +
+        (calendar ? ':calendar:' + calendar.from + ':' + calendar.until + ':' + calendar.timezone : '');
+      const result=await list(req,'tasks',filters,undefined,weekly?'completedAt':'dueAt',weekly?'desc':'asc',binding);
+      const dueRows = result.items.filter(task => !task.deleted && (!calendar || calendarIncludesDue(calendar, task.dueAt)));
+      const leadIds=[...new Set(dueRows.filter(task => task.leadId).map(task => task.leadId))];
       const records=await store.getAll(leadIds.map(id=>path('leads',id))),leads=new Map(leadIds.map((id,i)=>[id,records[i]]));
-      const rows=result.items.filter(t=>{
-        if (t.deleted || (weekly && (!t.leadId || leads.get(t.leadId)?.archived))) return false;
+      const rows=dueRows.filter(t=>{
+        if (weekly && (!t.leadId || leads.get(t.leadId)?.archived)) return false;
         if (weekly) {
           const date = localParts(t.completedAt, tz).date;
           if (date < from || date >= until) return false;

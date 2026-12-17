@@ -282,6 +282,21 @@ task writes require lead edit access. Unlinked personal reminders retain their
 owner-only boundary. The activity and task pages have independent cursors for
 earlier records.
 
+## Calendar task ranges (contract 1.44.0)
+
+`GET /api/v1/tasks?view=accessible&dueFrom=2026-12-14&dueUntil=2026-12-21&dueTimezone=Asia%2FKolkata&state=Pending`
+returns the same Task page as the shared workspace list. Supply the three due
+parameters together for 1–42 calendar days. Include the first local day and
+exclude the last. An optional `state` selects Pending, Completed, or Cancelled.
+The due range cannot be combined with the weekly completion window.
+
+Use an active Google member session, App Check and `leads:read`. Shared rows
+require current lead access. A private reminder is visible only to its owner.
+The signed-in member’s scope, timezone, dates, and filters bind the cursor.
+The API sorts by stored due instant and task ID. Follow `nextCursor` even on
+empty pages. Malformed ranges and cursor mismatches return 400. Existing task
+list requests and PAT permissions are unchanged.
+
 ## Preferences: Book mode (contract 1.13.0)
 
 GET /api/v1/me returns preferences.bookMode (false for missing records). PATCH /api/v1/me accepts optional boolean bookMode together with the existing required timezone and appearance. Omitting bookMode preserves the stored value; false explicitly disables it. This additive field changes no role or capability. Only the verified active Google/App Check caller can update their own preferences; Personal Access Tokens cannot use this route, and uid/owner fields are rejected. No new endpoint, token scope or lead access is introduced. Book mode is independent from light/dark/system. Tests: book-mode.test.js and the real Auth/Firestore emulator scenario cover persistence, old-client omission, isolation, invalid payloads and denied access.

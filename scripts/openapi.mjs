@@ -1147,6 +1147,7 @@ for (const e of endpoints) {
     ![
       '/lead-data-reset',
       '/lead-scores',
+      '/tasks',
       '/ai-settings',
       '/workspace-settings',
       '/scoring-settings',
@@ -1234,7 +1235,18 @@ for (const e of endpoints) {
   if (e.url === '/imports/preview') operation.description += ' Reviewed spreadsheet rows can include leadId and leadVersion. In update mode an exact current version permits bulk approval of changed fields. Stale differences require row review. Blank values preserve existing fields. Sales stages must resolve to an active workspace choice.';
   if(e.url==='/lead-assignees'){operation.description+=' Admin-only minimal assignee directory, including inactive members. leadAssignable identifies active recipients with lead access. Google sessions require members:write; PATs require explicit people:read scope. No account email or capabilities are returned.';operation.responses[200].content['application/json'].schema=pageOf('LeadAssignee');}
   if(e.url==='/lead-assistant/requests/:id/leads')operation.parameters.push({in:'query',name:'part',schema:{type:'integer',minimum:0,maximum:3,default:0},description:'Zero-based answer part. The signed cursor is bound to this result set; a different part cannot reuse it.'});
-  if(e.method==='get'&&e.url==='/tasks'){operation.responses[200].content['application/json'].schema=pageOf('Task');operation.parameters.push({in:'query',name:'view',schema:{type:'string',enum:['accessible']},description:'Optional Google/App Check member-only accessible lead work plus own personal reminders. Omit for legacy recipient-only tasks; PAT cannot opt in. Sparse pages may continue through nextCursor. Current lead scope and mutation capabilities are rechecked.'});}
+  if (e.method === 'get' && e.url === '/tasks') {
+    operation.responses[200].content['application/json'].schema = pageOf('Task');
+    operation.description += ' A calendar range requires view=accessible and all three due-range parameters. Maximum 42 calendar days, ordered by stored dueAt then task id. Not combined with the separate from/until/tz completion window. Current membership, lead access and private reminder ownership apply on every request.';
+    operation.parameters.push(
+      {in:'query', name:'view', schema:{type:'string', enum:['accessible']}, description:'Google/App Check member-only accessible lead work plus own personal reminders. Omit for legacy recipient-only tasks. PAT cannot opt in.'},
+      {in:'query', name:'dueFrom', schema:{type:'string', format:'date'}, description:'First visible local calendar day, inclusive.'},
+      {in:'query', name:'dueUntil', schema:{type:'string', format:'date'}, description:'Local calendar day immediately after the last visible day, exclusive.'},
+      {in:'query', name:'dueTimezone', schema:{type:'string', maxLength:100}, description:'IANA display timezone for both due-range boundaries.'},
+      {in:'query', name:'limit', schema:{type:'integer', minimum:1, maximum:100, default:30}},
+      {in:'query', name:'cursor', schema:{type:'string'}, description:'Opaque continuation; accessible cursors bind the range, state filter, member and current scope. Follow nextCursor even if a page is empty.'},
+    );
+  }
   if(e.method==='get'&&e.url==='/leads/:id/tasks')operation.parameters.push(
     {in:'query',name:'limit',schema:{type:'integer',minimum:1,maximum:100,default:30}},
     {in:'query',name:'cursor',schema:{type:'string'},description:'Opaque signed continuation bound to lead, state filter and current membership.'},
@@ -1511,7 +1523,7 @@ const spec = {
   openapi: '3.1.0',
   info: {
     title: 'SalesDrone by AvinyaTech API',
-    version: '1.43.0',
+    version: '1.44.0',
     description:
       'Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data.',
   },
