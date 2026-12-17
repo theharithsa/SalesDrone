@@ -1148,6 +1148,7 @@ for (const e of endpoints) {
       '/lead-data-reset',
       '/lead-scores',
       '/tasks',
+      '/calendar/snapshot',
       '/ai-settings',
       '/workspace-settings',
       '/scoring-settings',
@@ -1418,6 +1419,17 @@ for (const e of endpoints) {
       },
     };
 
+  if (e.url === '/calendar/snapshot') {
+    operation.description += ' Downloads a one-time iCalendar snapshot of up to 100 eligible personal reminders and assigned lead tasks due in the next 30 days. It contains generic titles, opaque UIDs and due times. Access and suppression are checked again. A snapshot does not refresh automatically.';
+    operation.responses[200] = {
+      description: 'Private iCalendar download',
+      headers: { ...operation.responses[200].headers, 'Content-Disposition': { schema: { type: 'string' } } },
+      content: { 'text/calendar': { schema: { type: 'string', format: 'binary' } } },
+    };
+    operation.responses[204] = { description: 'There are no eligible upcoming tasks.' };
+    operation.responses[413] = { ...operation.responses[400], description: 'Calendar snapshot exceeds the bounded task limit.' };
+  }
+
   if (e.url.includes('/attachments'))
     for (const [status, description] of [
       [413, 'File exceeds 8 MiB'],
@@ -1523,7 +1535,7 @@ const spec = {
   openapi: '3.1.0',
   info: {
     title: 'SalesDrone by AvinyaTech API',
-    version: '1.44.0',
+    version: '1.45.0',
     description:
       'Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data.',
   },

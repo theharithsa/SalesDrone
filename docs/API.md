@@ -297,6 +297,20 @@ The API sorts by stored due instant and task ID. Follow `nextCursor` even on
 empty pages. Malformed ranges and cursor mismatches return 400. Existing task
 list requests and PAT permissions are unchanged.
 
+## Private iCalendar snapshot (contract 1.45.0)
+
+`GET /api/v1/calendar/snapshot` downloads `salesdrone-tasks.ics` as
+`text/calendar` with `Cache-Control: no-store`. An active Google member with
+App Check and `leads:read` receives their own pending reminders and assigned
+lead tasks due in the next 30 days. The server rechecks lead scope, archives
+and outreach suppression. PATs cannot use this endpoint.
+
+Events contain generic summaries, stable opaque UIDs, UTC due instants and
+task revisions. The file is a snapshot. Importing it cannot subscribe the
+client to future updates. No eligible tasks returns 204. More than 100
+indexed candidates returns 413 rather than a partial calendar.
+See [iCalendar RFC 5545](https://www.rfc-editor.org/rfc/rfc5545).
+
 ## Preferences: Book mode (contract 1.13.0)
 
 GET /api/v1/me returns preferences.bookMode (false for missing records). PATCH /api/v1/me accepts optional boolean bookMode together with the existing required timezone and appearance. Omitting bookMode preserves the stored value; false explicitly disables it. This additive field changes no role or capability. Only the verified active Google/App Check caller can update their own preferences; Personal Access Tokens cannot use this route, and uid/owner fields are rejected. No new endpoint, token scope or lead access is introduced. Book mode is independent from light/dark/system. Tests: book-mode.test.js and the real Auth/Firestore emulator scenario cover persistence, old-client omission, isolation, invalid payloads and denied access.

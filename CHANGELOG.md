@@ -12,6 +12,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 ### Added
 - Prepare the Calendar task-range API for shared lead tasks and private reminders, using the member’s timezone and existing access rules.
+- Download an iCalendar snapshot of your upcoming pending tasks with generic event titles.
 
 ## [Unreleased]
 

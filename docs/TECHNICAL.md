@@ -82,6 +82,14 @@ Tasks have recipient, kind, due instant, state and optimistic version. Deletion 
 soft and prevents pending delivery. Suppression cancels outreach while allowing
 administrative tasks. Reminders use the recipient's timezone and enforce DST rules.
 
+## CalendarService
+
+The Calendar reads bounded local due-date ranges through the existing Task
+API. Personal iCalendar downloads run an indexed, owner-only application
+query and complete the access check inside a Firestore transaction. Snapshot
+records contain generic titles, UTC deadlines and stable opaque UIDs. It
+uses no scheduler, storage or independent deployment. See [Calendar API](API.md#private-icalendar-snapshot-contract-1450).
+
 ## AI boundaries
 
 New call comments and lead notes enqueue an analysis tied to activity revision,

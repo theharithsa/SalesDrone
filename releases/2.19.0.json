@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
   "version": "2.19.0",
-  "summary": "Prepare CalendarService and personal profile activity for weekly release. The first candidate adds Calendar task-range reads; feature and client acceptance remain open.",
+  "summary": "Prepare CalendarService and personal profile activity for weekly release. Bounded task-range reads and private calendar snapshots are implemented. UI and provider acceptance remain open.",
   "modules": [
+    "salesdrone-calendar",
     "salesdrone-tasks-reminders",
     "salesdrone-finops",
     "salesdrone-release-readiness"
@@ -17,13 +18,14 @@
   "settingsSections": [],
   "api": {
     "status": "changed",
-    "reason": "Add three optional due-range query fields to the existing shared tasks page.",
-    "contractVersion": "1.44.0",
+    "reason": "Add optional due-range fields to the Tasks API and an authenticated personal iCalendar download.",
+    "contractVersion": "1.45.0",
     "permissions": "Active Google/App Check membership with leads:read, current lead access, and owner-only private reminders. Legacy and PAT task access is unchanged.",
     "tests": [
       "functions/test/custom-fields-and-tasks.test.js",
       "functions/test/emulator.integration.js",
-      "functions/test/personal-access-tokens.test.js"
+      "functions/test/personal-access-tokens.test.js",
+      "functions/test/calendar.test.js"
     ]
   },
   "observability": {
@@ -42,8 +44,8 @@
       ]
     },
     "logs": {
-      "status": "existing",
-      "reason": "Existing sanitized GET /tasks outcome and validation codes; no task or lead fields are exported.",
+      "status": "changed",
+      "reason": "Report only safe GET /tasks outcomes and the count of emitted snapshot events; exclude all calendar data.",
       "tests": [
         "functions/test/observability.test.js"
       ]

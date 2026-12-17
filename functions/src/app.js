@@ -151,6 +151,7 @@ import { appendDiscussions, appendImportedComments } from './discussions.js';
 import { prepareLead, isLeadAssignee, requireLeadAssignee, normalizeLead, contactKeys } from './leads.js';
 import { IMPORT_CHUNK_SIZE, previewRows } from './imports.js';
 import { makeTask, queueTask } from './tasks.js';
+import { personalCalendarEntries, serializeCalendar } from './calendar.js';
 import { taskCalendarRange, calendarDueFilters, calendarIncludesDue } from './task-calendar-range.js';
 import { enqueueAnalysis, AUTO_DEFAULTS, localParts } from './automatic-reminders.js';
 import {
@@ -335,6 +336,7 @@ export function createApp({
           );
         const allowed =
           method === 'get' && url === '/email/threads' ? ['filter', 'leadId', 'cursor'] :
+          url === '/calendar/snapshot' ? [] :
           url === '/companies' ? ['limit', 'cursor', 'search'] : url === '/team' ? ['days','from','to'] : url === '/team/members/:uid/activities' ? ['days','from','to','limit','cursor'] : url === '/lead-assistant/requests/:id/leads' ? ['limit','cursor','part'] : url === '/lead-scores'
             ? ['ids']
             : url === '/leads'
@@ -2195,6 +2197,17 @@ export function createApp({
       tx.set(path('activities', activity.id), updated);
       return updated;
     });
+  });
+  route('get', '/calendar/snapshot', 'leads:read', async (req, res) => {
+    const events = await personalCalendarEntries(store, req.identity, now());
+    telemetry()?.stage?.('calendar_snapshot', { 'calendar.event_count': events.length });
+    if (!events.length) {
+      res.status(204).end();
+      return;
+    }
+    res.attachment('salesdrone-tasks.ics')
+      .type('text/calendar; charset=utf-8')
+      .end(serializeCalendar(events));
   });
   route('get', '/tasks', 'leads:read', async (req) => {
     if(req.query.view && req.query.view!=='accessible')throw new AppError(400,'TASK_VIEW','Choose the accessible task view or omit view for your reminders.');
