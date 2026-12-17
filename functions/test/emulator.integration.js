@@ -1613,6 +1613,12 @@ test('shared lead work and business-query results persist with actual Auth, Fire
  assert.ok(inRange.items.some(row => row.id === taskId && row.canManage && !row.canEditOwn));
  const beforeRange = (await req('get','/tasks?view=accessible&state=Pending&dueFrom=2029-12-31&dueUntil=2030-01-01&dueTimezone=Asia%2FKolkata').expect(200)).body;
  assert.ok(beforeRange.items.every(row => row.id !== taskId));
+ const snapshotApp = createApp({store, now:()=> '2029-12-20T00:00:00Z', verifyToken:t=>auth.verifyIdToken(t,true)});
+ const snapshot = (await request(snapshotApp).get('/api/v1/calendar/snapshot').set('Authorization','Bearer '+ownerToken).expect(200)).text;
+ assert.match(snapshot, /DTSTART:20300101T100000Z/);
+ assert.match(snapshot, /SUMMARY:SalesDrone task/);
+ assert.doesNotMatch(snapshot, /Shared emulator work marker|Fictional shared lead|shared-emulator-task/);
+ await request(snapshotApp).get('/api/v1/calendar/snapshot').set('Authorization','Bearer '+editorToken).expect(204);
  const key=randomUUID(),body={expectedVersion:1,state:'Completed',comment:'Synthetic private task comment'};
  const completed=(await req('patch','/leads/'+leadId+'/tasks/'+taskId,body,key).expect(200)).body;
  assert.equal(completed.recipientUid,owner);assert.equal(completed.version,2);

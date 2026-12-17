@@ -136,3 +136,8 @@ legacy ISO timestamps saved with explicit offsets. Out-of-window candidates
 are discarded before any associated records are read. All pages are read-only.
 Measure total pages and billed reads for a dense Calendar window in pre-prod
 with the synthetic client in #274.
+
+A requested iCalendar snapshot reads up to 101 tasks and 100 distinct
+lead policy records, plus membership and workspace policy checks. Scope and
+projection are checked together in a read-only transaction. No background
+fetch, credential delivery, scheduler or Firestore write is added.

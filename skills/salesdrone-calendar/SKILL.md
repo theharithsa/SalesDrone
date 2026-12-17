@@ -1,0 +1,45 @@
+---
+name: salesdrone-calendar
+description: "Maintain the SalesDrone Calendar and private iCalendar snapshots. Use for date-range navigation, calendar exports and provider compatibility. Task editing and reminder delivery belong to Tasks."
+---
+
+# SalesDrone CalendarService
+
+Read [the shared contract](../SHARED.md), [Tasks](../salesdrone-tasks-reminders/SKILL.md),
+[Interface](../salesdrone-interface/SKILL.md) and the [Calendar API](../../docs/API.md#private-icalendar-snapshot-contract-1450).
+CalendarService is part of the existing Firebase API and workspace, with no separate worker.
+
+## Primary API ownership
+
+- GET /api/v1/calendar/snapshot
+
+The Calendar gets visible workspace work from the existing Tasks-owned
+GET /api/v1/tasks. The due range uses the saved display timezone, an inclusive
+start and an exclusive end, and opaque cursors. Current lead access and private
+reminder ownership apply. Use the existing tab cache and mutation invalidation.
+Keep task writes and reminder delivery in Tasks.
+
+## Calendar snapshot
+
+[calendar.js](../../functions/src/calendar.js) projects only eligible pending
+tasks assigned to the active requester, including their own personal reminders.
+Filter archived, inaccessible and suppressed outreach before projection.
+A private forced download uses Google/App Check, no-store, UTC due instants,
+stable opaque UIDs, revision sequence and generic titles. Bound the indexed
+window to 30 days and at most 100 candidates. Use no subscriber credential,
+external calls, writes or scheduling for a download.
+
+Only event counts are exported in telemetry. Never export names, task titles,
+IDs or comments. The downloaded file is a snapshot. A client controls imports
+and alerts. Live subscriptions stay under [#273](https://github.com/theharithsa/SalesDrone/issues/273)
+until privacy and provider checks pass.
+
+## Verify and deliver
+
+Use [calendar.test.js](../../functions/test/calendar.test.js) and real Auth/
+Firestore tests in [emulator.integration.js](../../functions/test/emulator.integration.js).
+Check event serialization, scope, timing, completion, empty downloads and
+request limits. Confirm synthetic import samples in Google Calendar, Apple
+Calendar and Outlook. Record measured reads and browser evidence in the
+[release plan](../../releases/2.19.0.json) and follow
+[release readiness](../salesdrone-release-readiness/SKILL.md) and [FinOps](../salesdrone-finops/SKILL.md).
