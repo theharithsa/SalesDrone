@@ -19,6 +19,15 @@ start and an exclusive end, and opaque cursors. Current lead access and private
 reminder ownership apply. Use the existing tab cache and mutation invalidation.
 Keep task writes and reminder delivery in Tasks.
 
+## Calendar workspace
+
+[CalendarPage.tsx](../../apps/web/src/features/CalendarPage.tsx) uses Astryx
+controls for Day, Week, Month and Agenda. The date, timezone and status
+determine the bounded read. On phones Week uses a date strip with a selected
+day timeline. Wider screens show seven columns. Calendar opens the existing
+task dialog and restores keyboard focus. A task edit invalidates the same tab
+cache and refreshes Calendar through the workspace refresh signal.
+
 ## Calendar snapshot
 
 [calendar.js](../../functions/src/calendar.js) projects only eligible pending

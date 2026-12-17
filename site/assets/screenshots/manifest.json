@@ -888,5 +888,25 @@
     "capturePixels": "390 x 760",
     "version": "2.18.0",
     "review": "Dark theme phone picker with the fictional workspace and pinned icons."
+  },
+  {
+    "file": "calendar-week-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "fc15f35951f4fc30c4a49e501eca0e10cac3de0231e12d47cc05f887e490162b",
+    "capturedAt": "2026-12-17",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1440 x 900",
+    "version": "2.19.0",
+    "review": "Light desktop Week layout with day columns, visible times and fictional tasks."
+  },
+  {
+    "file": "calendar-day-mobile-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "67bcc8659d5ede2dc062118a7789e5933463188f59aaf03d4eafbd50182de75c",
+    "capturedAt": "2026-12-17",
+    "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "390 x 844",
+    "version": "2.19.0",
+    "review": "Dark phone Day layout with compact controls, a current date strip and a fictional overdue task."
   }
 ]

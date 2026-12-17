@@ -12,6 +12,7 @@ const pageTitles = {
   leads: 'Leads',
   companies: 'Companies',
   tasks: 'Tasks',
+  calendar: 'Calendar',
   notifications: 'Notifications',
   team: 'Team',
   hygiene: 'Lead Hygiene',
