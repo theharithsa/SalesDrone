@@ -424,6 +424,28 @@ Calendar shows shared work on leads you can read. Downloads include only your ow
 
 The API filters tasks by access before showing them. Additional pages can still contain visible work.
 
+## Profile activity and streaks
+
+Members reviewing their own SalesDrone activity
+
+1. Open Settings, choose Personal and select Profile.
+
+2. Check your current streak and personal best, then choose a day to see how many qualifying actions you recorded.
+
+3. Use arrow keys to move between dates when a day is focused.
+
+A day counts once toward a streak, even when you record multiple lead calls or complete multiple shared tasks. Your current streak stays active through today if you worked yesterday.
+
+SalesDrone starts counting at rollout. The grid uses your personal activity and does not include tasks completed by other members or private reminders.
+
+![Profile activity and streaks — synthetic demo only](../site/assets/screenshots/profile-activity-desktop-demo.jpg)
+
+### Questions
+
+**What happens when I change my timezone?**
+
+Earlier activity keeps the day it was recorded on. New actions use your updated timezone.
+
 ## Inbox and push notifications
 
 Each signed-in member on each device

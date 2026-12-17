@@ -908,5 +908,25 @@
     "capturePixels": "390 x 844",
     "version": "2.19.0",
     "review": "Dark phone Day layout with compact controls, a current date strip and a fictional overdue task."
+  },
+  {
+    "file": "profile-activity-desktop-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "9fead505278570d78a5346cb029eb8ce336e158cd8e59ac07e601eb33feece59",
+    "capturedAt": "2026-12-17",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1440 x 900",
+    "version": "2.19.0",
+    "review": "Light Profile activity preview with synthetic streak counters and a focused day."
+  },
+  {
+    "file": "profile-activity-mobile-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "6a2d8d1a1e8c593fb5575401ba718e9ec31f21aadacb9b9371c426eebd75c274",
+    "capturedAt": "2026-12-17",
+    "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "390 x 844",
+    "version": "2.19.0",
+    "review": "Dark phone Profile activity preview. Grid and summary show only fictional activity counts."
   }
 ]

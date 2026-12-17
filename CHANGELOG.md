@@ -13,6 +13,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 ### Added
 - See shared lead tasks and private reminders in Calendar’s Day, Week, Month and Agenda views in your saved timezone.
 - Download an iCalendar snapshot of your upcoming pending tasks with generic event titles.
+- See your current and personal-best streak, plus 13 weeks of activity, in Settings → Profile.
 
 ## [Unreleased]
 

@@ -6,9 +6,9 @@ Settings guide for **v2.19.0**. Desktop groups expand to reveal their sections; 
 
 **Who/where:** Personal account; read only.
 
-**API:** GET /api/v1/me.
+**API:** GET /api/v1/me; GET /api/v1/me/activity.
 
-**Permissions:** Verified Google sign-in.
+**Permissions:** Verified Google sign-in; active member, App Check and own counts only for activity.
 
 ### Name, email and profile photo
 
@@ -25,6 +25,16 @@ Change the source profile in Google, then sign in again.
 Shows whether this identity has live membership. Signing in alone does not grant lead access; unapproved identities see synthetic demo data.
 
 Permissions are enforced server-side, including direct links and API requests.
+
+### Activity streak
+
+**Default:** No activity before rollout.
+
+Shows your current and personal-best streaks and daily counts for 13 weeks. Qualifying actions are manually logged lead calls and shared lead tasks you complete.
+
+A day with at least one qualifying action counts. An active yesterday keeps the current streak alive through today. Changing your timezone affects new activity without moving earlier dates.
+
+**Example:** Open Profile and select a day to see its count.
 
 ## Personal → Appearance & time
 

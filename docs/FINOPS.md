@@ -141,3 +141,14 @@ A requested iCalendar snapshot reads up to 101 tasks and 100 distinct
 lead policy records, plus membership and workspace policy checks. Scope and
 projection are checked together in a read-only transaction. No background
 fetch, credential delivery, scheduler or Firestore write is added.
+
+## Profile activity budget
+
+The existing call write reuses its preference read. It adds one summary read
+and one write inside the call transaction. A shared completion adds a two-
+document batch read and one summary write. No other activity adds these
+operations. Opening Profile reads the two documents plus existing auth and
+policy reads. One aggregate document per member retains up to 98 daily counts
+and historical streak totals. No new listener, scheduled job, index or
+backfill. Measure actual reads and transaction retries in pre-prod before
+promoting v2.19.0.

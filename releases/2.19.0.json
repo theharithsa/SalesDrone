@@ -1,14 +1,15 @@
 {
   "schemaVersion": 1,
   "version": "2.19.0",
-  "summary": "Prepare CalendarService and personal profile activity. Calendar provides Day, Week, Month and Agenda views and a private, one-time iCalendar download.",
+  "summary": "Add Calendar views and private iCalendar snapshots. Show private daily activity, current streak and personal best in Profile.",
   "modules": [
     "salesdrone-calendar",
     "salesdrone-tasks-reminders",
     "salesdrone-finops",
     "salesdrone-release-readiness",
     "salesdrone-interface",
-    "salesdrone-product-guide"
+    "salesdrone-product-guide",
+    "salesdrone-workspace-settings"
   ],
   "documentation": [
     "CHANGELOG.md",
@@ -17,32 +18,36 @@
     "docs/TECHNICAL.md",
     "docs/observability.md",
     "README.md",
-    "docs/PRODUCT-GUIDE.md"
+    "docs/PRODUCT-GUIDE.md",
+    "docs/SETTINGS.md"
   ],
-  "settingsSections": [],
+  "settingsSections": [
+    "profile"
+  ],
   "api": {
     "status": "changed",
-    "reason": "Add optional due-range fields to the Tasks API and an authenticated personal iCalendar download.",
-    "contractVersion": "1.45.0",
+    "reason": "Add bounded due-range fields to Tasks, an authenticated personal calendar download, and the current member’s activity summary.",
+    "contractVersion": "1.46.0",
     "permissions": "Active Google/App Check membership with leads:read, current lead access, and owner-only private reminders. Legacy and PAT task access is unchanged.",
     "tests": [
       "functions/test/custom-fields-and-tasks.test.js",
       "functions/test/emulator.integration.js",
       "functions/test/personal-access-tokens.test.js",
-      "functions/test/calendar.test.js"
+      "functions/test/calendar.test.js",
+      "functions/test/profile-activity.test.js"
     ]
   },
   "observability": {
     "metrics": {
       "status": "existing",
-      "reason": "Existing API/Firestore counters measure read-only task pages; range values are excluded.",
+      "reason": "Existing API/Firestore counters cover Calendar pages and Profile summaries, including the private profileActivity collection category.",
       "tests": [
         "functions/test/observability.test.js"
       ]
     },
     "traces": {
       "status": "existing",
-      "reason": "Existing GET /tasks route and store spans use bounded names. Timezone, dates and cursor contents are excluded.",
+      "reason": "Calendar and Profile use static routes and bounded datastore names. Never send dates, counts for individual activity days, cursor values or private records.",
       "tests": [
         "functions/test/observability.test.js"
       ]
@@ -55,8 +60,8 @@
       ]
     },
     "businessEvents": {
-      "status": "not-applicable",
-      "reason": "Calendar range requests are read-only and publish no committed business event.",
+      "status": "existing",
+      "reason": "Profile totals change in existing call and task transactions. Keep their existing business events without exporting personal counts.",
       "tests": [
         "functions/test/observability.test.js"
       ]
@@ -105,6 +110,8 @@
   },
   "screenshots": [
     "calendar-week-demo.jpg",
-    "calendar-day-mobile-demo.jpg"
+    "calendar-day-mobile-demo.jpg",
+    "profile-activity-desktop-demo.jpg",
+    "profile-activity-mobile-demo.jpg"
   ]
 }

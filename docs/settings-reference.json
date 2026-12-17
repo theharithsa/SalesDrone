@@ -4,8 +4,8 @@
     {
       "sectionId": "profile",
       "scope": "Personal account; read only",
-      "api": "GET /api/v1/me",
-      "permissions": "Verified Google sign-in",
+      "api": "GET /api/v1/me; GET /api/v1/me/activity",
+      "permissions": "Verified Google sign-in; active member, App Check and own counts only for activity",
       "controls": [
         {
           "id": "googleProfile",
@@ -22,6 +22,14 @@
           "description": "Shows whether this identity has live membership. Signing in alone does not grant lead access; unapproved identities see synthetic demo data.",
           "effect": "Permissions are enforced server-side, including direct links and API requests.",
           "example": ""
+        },
+        {
+          "id": "activityStreak",
+          "label": "Activity streak",
+          "default": "No activity before rollout",
+          "description": "Shows your current and personal-best streaks and daily counts for 13 weeks. Qualifying actions are manually logged lead calls and shared lead tasks you complete.",
+          "effect": "A day with at least one qualifying action counts. An active yesterday keeps the current streak alive through today. Changing your timezone affects new activity without moving earlier dates.",
+          "example": "Open Profile and select a day to see its count."
         }
       ]
     },
