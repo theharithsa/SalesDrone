@@ -1,19 +1,23 @@
 {
   "schemaVersion": 1,
   "version": "2.19.0",
-  "summary": "Prepare CalendarService and personal profile activity for weekly release. Bounded task-range reads and private calendar snapshots are implemented. UI and provider acceptance remain open.",
+  "summary": "Prepare CalendarService and personal profile activity. Calendar provides Day, Week, Month and Agenda views and a private, one-time iCalendar download.",
   "modules": [
     "salesdrone-calendar",
     "salesdrone-tasks-reminders",
     "salesdrone-finops",
-    "salesdrone-release-readiness"
+    "salesdrone-release-readiness",
+    "salesdrone-interface",
+    "salesdrone-product-guide"
   ],
   "documentation": [
     "CHANGELOG.md",
     "docs/API.md",
     "docs/FINOPS.md",
     "docs/TECHNICAL.md",
-    "docs/observability.md"
+    "docs/observability.md",
+    "README.md",
+    "docs/PRODUCT-GUIDE.md"
   ],
   "settingsSections": [],
   "api": {
@@ -99,5 +103,8 @@
     ],
     "readiness": "planning"
   },
-  "screenshots": []
+  "screenshots": [
+    "calendar-week-demo.jpg",
+    "calendar-day-mobile-demo.jpg"
+  ]
 }

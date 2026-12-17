@@ -211,6 +211,12 @@ check/testcase results separately from server-committed business events; see the
 
 ![Task collection with fictional reminders](site/assets/screenshots/tasks-demo.jpg)
 
+Open **Calendar** next to Tasks for Day, Week, Month and Agenda views. The
+timeline uses your workspace access and profile timezone. **Download .ics**
+provides a one-time snapshot of your own eligible pending assignments.
+
+![Calendar Day view on a phone with fictional data](site/assets/screenshots/calendar-day-mobile-demo.jpg)
+
 ## Archives and lead-data management
 
 Settings now includes a scoped Archives view. Admins can review a workspace-wide lead-data reset with typed confirmation and resumable cleanup, retaining users, permissions and configuration. Publication follows the PR verification and deployment gates; using the destructive reset requires a separate explicit Admin confirmation in Settings. See [scope and recovery](docs/LEAD-DATA-MANAGEMENT.md).

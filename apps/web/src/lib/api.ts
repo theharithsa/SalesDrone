@@ -194,7 +194,7 @@ export async function uploadFileBytes<T = unknown>(
     } else xhr.send(file);
   });
 }
-export async function downloadFileBytes(path: string): Promise<Blob> {
+export async function downloadFileBytes(path: string, signal?: AbortSignal): Promise<Blob> {
   const user = auth.currentUser;
   if (!user) throw Error('Sign in to continue');
   const [token, check] = await Promise.all([user.getIdToken(), attestation()]);
@@ -207,6 +207,7 @@ export async function downloadFileBytes(path: string): Promise<Blob> {
         ...(check ? { 'X-Firebase-AppCheck': check } : {}),
       },
       cache: 'no-store',
+      signal,
     });
   } catch (e) {
     end(RUM_OUTCOMES.network);

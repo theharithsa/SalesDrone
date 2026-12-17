@@ -396,6 +396,34 @@ Reassignment cancels pending lead outreach to prevent contacting the lead under 
 
 Personal reminders remain recipient-private. Lead-linked tasks are shared with current lead readers; current lead editors can complete/reschedule Pending work. Administrator status does not grant another recipient’s title-edit or deletion rights.
 
+## Calendar
+
+Members with access to workspace tasks and their own reminders
+
+1. Choose Calendar beside Tasks. On phones it starts in Day view. Wider screens start in Week view.
+
+2. Choose Day, Week, Month or Agenda. Use Today, the arrows or Jump to date to move through your schedule. Switching views keeps the selected date.
+
+3. Use Task status to see Pending, Completed or Cancelled work. Tap a task for details and the actions allowed by your existing permissions.
+
+4. Use Download .ics for a snapshot of your own upcoming pending assignments and reminders. Import it into the calendar app you use.
+
+Calendar uses the timezone saved in your profile. On narrow screens, Week shows the seven dates above the selected day’s timeline. In Month, select a date to see its tasks. Agenda groups tasks by due date.
+
+A download includes generic event titles and the due times of eligible tasks assigned to you in the next 30 days. Downloading does not subscribe your calendar to later edits.
+
+![Calendar — synthetic demo only](../site/assets/screenshots/calendar-week-demo.jpg)
+
+### Questions
+
+**Why is a shared task visible here but missing from my download?**
+
+Calendar shows shared work on leads you can read. Downloads include only your own eligible assignments and personal reminders.
+
+**Why does Load more appear on an empty page?**
+
+The API filters tasks by access before showing them. Additional pages can still contain visible work.
+
 ## Inbox and push notifications
 
 Each signed-in member on each device
