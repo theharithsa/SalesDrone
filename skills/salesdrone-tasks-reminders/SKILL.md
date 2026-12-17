@@ -90,7 +90,7 @@ Duplicate reminders count a lead once. Task edits invalidate saved reminder resu
 
 Archive and single/batch reassignment query/cancel only Pending outreach tasks. Administrative tasks are not cancelled by that operation; lead-linked visibility follows current lead access and delivery remains private. TASK_LIMIT counts cancellation work only. Missing historic task kinds are not guessed. Restore never resurrects cancelled outreach. Keep the leadId/state/kind/id index READY.
 
-See [task list layout and read scope](references/operations.md#task-list-layout-and-read-scope).
+See [task list layout, read scope, and Calendar ranges](references/operations.md#task-list-layout-and-read-scope).
 
 Swagger must expose limit/cursor/state for the shared lead task page and the mandatory UUID Idempotency-Key for its PATCH. Keep generated declarations aligned with the existing runtime signed-cursor and replay contract; regress via api-portal.test.js.
 

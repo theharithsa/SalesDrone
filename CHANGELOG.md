@@ -7,6 +7,12 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 
 
+
+## [2.19.0] - 2026-12-20
+
+### Added
+- Prepare the Calendar task-range API for shared lead tasks and private reminders, using the member’s timezone and existing access rules.
+
 ## [Unreleased]
 
 ## [2.18.0] - 2026-12-13

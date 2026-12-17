@@ -124,3 +124,15 @@ existing opt-in revision response, at one additional point read per focus or
 sign-in check. Public immutable artwork uses the browser cache and at most 25
 distinct in-flight loads per catalog version. The bundled previews total 27,378
 bytes before encoding and require no network requests.
+
+## Calendar task range budget
+
+Calendar ranges reuse the task list's existing dueAt/id indexes and request
+limits. Each page scans at most `limit + 1` task documents and batch-reads
+at most `limit` distinct linked leads and `limit` responsible members, plus
+existing request policy reads. The default page bound is 91 documents before
+policy reads and index-entry billing. A small date envelope also covers
+legacy ISO timestamps saved with explicit offsets. Out-of-window candidates
+are discarded before any associated records are read. All pages are read-only.
+Measure total pages and billed reads for a dense Calendar window in pre-prod
+with the synthetic client in #274.

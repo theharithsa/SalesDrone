@@ -482,6 +482,8 @@ test('tasks-only PAT cannot opt into shared Google-member task browsing',async()
  const s=await setup();const issued=await s.issue(['tasks:read']);
  await s.call(issued.token,'get','/tasks').expect(200);
  const denied=await s.call(issued.token,'get','/tasks?view=accessible').expect(403);assert.equal(denied.body.error.code,'GOOGLE_REQUIRED');
+ const calendarDenied = await s.call(issued.token, 'get', '/tasks?view=accessible&dueFrom=2030-01-01&dueUntil=2030-01-02&dueTimezone=UTC').expect(403);
+ assert.equal(calendarDenied.body.error.code, 'GOOGLE_REQUIRED');
 });
 
 test('existing PAT without explicit read scopes cannot read Team or people',async()=>{const s=await setup();const {token}=await s.issue();for(const url of ['/team','/team/members/admin/activities','/lead-assignees']){const r=await s.call(token,'get',url).expect(403);assert.equal(r.body.error.code,'TOKEN_SCOPE');}});
