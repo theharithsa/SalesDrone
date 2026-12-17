@@ -5,11 +5,15 @@ import { canReadLead, hash, path, requireMember } from './policy.js';
 const calendarWindowDays = 30;
 const maxCalendarCandidates = 100;
 const utcStamp = value => new Date(value).toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
-const escapeText = value => value
-  .replace(/\\/g, '\\\\')
-  .replace(/\r\n|\r|\n/g, '\\n')
-  .replace(/[,;]/g, character => '\\' + character)
-  .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, '');
+function escapeText(value) {
+  const safe = Array.from(value).filter(character => {
+    const code = character.codePointAt(0);
+    return (code >= 32 && code !== 127) || '\r\n\t'.includes(character);
+  }).join('');
+  return safe.replace(/\\/g, '\\\\')
+    .replace(/\r\n|\r|\n/g, '\\n')
+    .replace(/[,;]/g, character => '\\' + character);
+}
 
 function foldLine(line) {
   let folded = '';
