@@ -88,6 +88,8 @@ const screenshots = [
   'tasks-demo.jpg',
   'calendar-week-demo.jpg',
   'calendar-day-mobile-demo.jpg',
+  'profile-activity-desktop-demo.jpg',
+  'profile-activity-mobile-demo.jpg',
   'mobile-tasks-demo.jpg',
   'batch-edit-demo.jpg',
   'batch-edit-mobile.jpg',

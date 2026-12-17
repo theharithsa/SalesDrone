@@ -151,6 +151,7 @@ import { appendDiscussions, appendImportedComments } from './discussions.js';
 import { prepareLead, isLeadAssignee, requireLeadAssignee, normalizeLead, contactKeys } from './leads.js';
 import { IMPORT_CHUNK_SIZE, previewRows } from './imports.js';
 import { makeTask, queueTask } from './tasks.js';
+import { profileActivity, recordProfileActivity } from './profile-activity.js';
 import { personalCalendarEntries, serializeCalendar } from './calendar.js';
 import { taskCalendarRange, calendarDueFilters, calendarIncludesDue } from './task-calendar-range.js';
 import { enqueueAnalysis, AUTO_DEFAULTS, localParts } from './automatic-reminders.js';
@@ -336,7 +337,7 @@ export function createApp({
           );
         const allowed =
           method === 'get' && url === '/email/threads' ? ['filter', 'leadId', 'cursor'] :
-          url === '/calendar/snapshot' ? [] :
+          ['/calendar/snapshot', '/me/activity'].includes(url) ? [] :
           url === '/companies' ? ['limit', 'cursor', 'search'] : url === '/team' ? ['days','from','to'] : url === '/team/members/:uid/activities' ? ['days','from','to','limit','cursor'] : url === '/lead-assistant/requests/:id/leads' ? ['limit','cursor','part'] : url === '/lead-scores'
             ? ['ids']
             : url === '/leads'
@@ -653,6 +654,7 @@ export function createApp({
       next(e);
     }
   });
+  route('get', '/me/activity', null, req => profileActivity(store, req.member.uid, now()));
   route('patch', '/me', null, (req) => {
     const input = parse(Preferences, req.body);
     if(input.timezone!==undefined)validateTimezone(input.timezone);
@@ -1969,13 +1971,15 @@ export function createApp({
               }
             : {}),
         };
+        const trackCall = input.type === 'call' && !req.identity.personalAccess;
+        const preferences = trackCall ? (await tx.get(`users/${m.uid}`)) || {} : undefined;
         const savedActivity = await enqueueAnalysis(
           tx,
           activity,
           m,
           updated,
           now(),
-          { manual: Boolean(followUp) },
+          { manual: Boolean(followUp), preferences },
         );
         tx.set(path('leads', l.id), updated);
         recordStage(tx, updated, l.stage, m.uid, now(), 'conversation');
@@ -1993,6 +1997,7 @@ export function createApp({
               state: 'Cancelled',
               version: t.version + 1,
             });
+        if (trackCall) await recordProfileActivity(tx, m.uid, activity.createdAt, preferences);
         return { activity: { ...savedActivity, avatarId: leadAvatarId(updated) }, lead: publicLead(updated) };
       },
       { idempotent: true },
@@ -2395,6 +2400,8 @@ export function createApp({
             },
           });
       }
+      if (enforceWorkflow && completing && t.leadId)
+        await recordProfileActivity(tx, m.uid, timestamp);
       if (emailReady()) await queueTaskEmail(tx, action, t, m.uid, timestamp, emailTrace());
       return t;
   }

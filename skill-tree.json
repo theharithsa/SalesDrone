@@ -761,6 +761,7 @@
         "PATCH /api/v1/workspace-settings",
         "GET /api/v1/ai-settings",
         "PATCH /api/v1/ai-settings",
+        "GET /api/v1/me/activity",
         "PATCH /api/v1/me",
         "GET /api/v1/field-options",
         "PATCH /api/v1/field-options"

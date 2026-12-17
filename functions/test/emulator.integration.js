@@ -1623,6 +1623,12 @@ test('shared lead work and business-query results persist with actual Auth, Fire
  const completed=(await req('patch','/leads/'+leadId+'/tasks/'+taskId,body,key).expect(200)).body;
  assert.equal(completed.recipientUid,owner);assert.equal(completed.version,2);
  assert.equal((await req('patch','/leads/'+leadId+'/tasks/'+taskId,body,key).expect(200)).body.version,2);
+ const activity = (await req('get', '/me/activity').expect(200)).body;
+ assert.equal(activity.currentStreak, 1);
+ assert.deepEqual(activity.days.filter(day=>day.count), [{date:'2026-11-02', count:1}]);
+ const recipientActivity = (await request(app).get('/api/v1/me/activity').set('Authorization','Bearer '+ownerToken).expect(200)).body;
+ assert.equal(recipientActivity.bestStreak, 0);
+
  const chat=(await req('post','/lead-assistant/conversations',{}).expect(200)).body;
  const question=(await req('post','/lead-assistant/conversations/'+chat.id+'/questions',{question:'List tasks titled Shared emulator work marker'}).expect(200)).body;
  const plan={tool:'query_business_records',dataset:'tasks',filters:[{field:'title',operator:'equals',value:'Shared emulator work marker'}],outcome:'none',groupBy:'state',dateField:'',period:{unit:'none',offset:0,startDate:'',endDate:''}};

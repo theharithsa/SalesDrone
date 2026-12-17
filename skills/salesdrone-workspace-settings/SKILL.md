@@ -11,7 +11,7 @@ this map is an immutable schema or a standalone microservice.
 
 ## Responsibility and entry points
 
-Admin field edit or personal preference → schema/ownership/version validation → persisted configuration → shared controls and filters → downstream data validation.
+Field and preference changes preserve ownership and validation. [Profile activity](references/operations.md#private-profile-activity) owns private streak reads.
 
 - [functions/src/ai-settings.js](../../functions/src/ai-settings.js)
 - [apps/web/src/features/AIPersonalizationSettings.tsx](../../apps/web/src/features/AIPersonalizationSettings.tsx)
@@ -35,6 +35,7 @@ Admin field edit or personal preference → schema/ownership/version validation 
 - PATCH /api/v1/workspace-settings
 - GET /api/v1/ai-settings
 - PATCH /api/v1/ai-settings
+- GET /api/v1/me/activity
 - PATCH /api/v1/me
 - GET /api/v1/field-options
 - PATCH /api/v1/field-options
