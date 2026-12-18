@@ -456,4 +456,4 @@ ingestion. Verify static feed status and timing. Never search a real link.
 Only after all checks pass may an operator set privacyVerified to true on
 workspaces/avinyatech/operational/calendarFeed in the preprod database.
 Delete that flag immediately on drift or uncertainty. Production has no
-activation path. Repeat after routing, instrumentation or infrastructure changes.
+activation path. Run node scripts/calendar-log-privacy.mjs --probe for the Cloud Logging checks. Repeat after routing, instrumentation or infrastructure changes.
