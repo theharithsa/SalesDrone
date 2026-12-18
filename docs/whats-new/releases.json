@@ -1,4 +1,12 @@
 {
+  "2.19.0": {
+    "summary": "Plan your follow-ups in Calendar and see your own activity streak in Profile.",
+    "emailHighlights": [
+      "Open Calendar beside Tasks. Switch between Day, Week, Month and Agenda to find a follow-up or reschedule it.",
+      "Choose Download .ics for a one-time copy of your pending work for the next 30 days. Events use generic titles to keep customer details private.",
+      "Open Settings → Profile to see your streak. Each day you log a lead call or complete a shared task counts, starting with this update."
+    ]
+  },
   "2.17.0": {
     "summary": "Record several products on one lead and keep saved selections current when a product is renamed.",
     "emailHighlights": [
