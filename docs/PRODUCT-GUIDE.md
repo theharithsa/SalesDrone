@@ -1,6 +1,6 @@
 # SalesDrone product handbook
 
-Version 2.18.0
+Version 2.19.0
 
 [Complete settings reference](SETTINGS.md) · [API guide](API.md) · [Technical architecture](TECHNICAL.md)
 
@@ -395,6 +395,56 @@ Reassignment cancels pending lead outreach to prevent contacting the lead under 
 **Can an administrator edit my reminders?**
 
 Personal reminders remain recipient-private. Lead-linked tasks are shared with current lead readers; current lead editors can complete/reschedule Pending work. Administrator status does not grant another recipient’s title-edit or deletion rights.
+
+## Calendar
+
+Members with access to workspace tasks and their own reminders
+
+1. Choose Calendar beside Tasks. On phones it starts in Day view. Wider screens start in Week view.
+
+2. Choose Day, Week, Month or Agenda. Use Today, the arrows or Jump to date to move through your schedule. Switching views keeps the selected date.
+
+3. Use Task status to see Pending, Completed or Cancelled work. Tap a task for details and the actions allowed by your existing permissions.
+
+4. Use Download .ics for a snapshot of your own upcoming pending assignments and reminders. Import it into the calendar app you use.
+
+Calendar uses the timezone saved in your profile. On narrow screens, Week shows the seven dates above the selected day’s timeline. In Month, select a date to see its tasks. Agenda groups tasks by due date.
+
+A download includes generic event titles and the due times of eligible tasks assigned to you in the next 30 days. Downloading does not subscribe your calendar to later edits.
+
+![Calendar — synthetic demo only](../site/assets/screenshots/calendar-week-demo.jpg)
+
+### Questions
+
+**Why is a shared task visible here but missing from my download?**
+
+Calendar shows shared work on leads you can read. Downloads include only your own eligible assignments and personal reminders.
+
+**Why does Load more appear on an empty page?**
+
+The API filters tasks by access before showing them. Additional pages can still contain visible work.
+
+## Profile activity and streaks
+
+Members reviewing their own SalesDrone activity
+
+1. Open Settings, choose Personal and select Profile.
+
+2. Check your current streak and personal best, then choose a day to see how many qualifying actions you recorded.
+
+3. Use arrow keys to move between dates when a day is focused.
+
+A day counts once toward a streak, even when you record multiple lead calls or complete multiple shared tasks. Your current streak stays active through today if you worked yesterday.
+
+SalesDrone starts counting at rollout. The grid uses your personal activity and does not include tasks completed by other members or private reminders.
+
+![Profile activity and streaks — synthetic demo only](../site/assets/screenshots/profile-activity-desktop-demo.jpg)
+
+### Questions
+
+**What happens when I change my timezone?**
+
+Earlier activity keeps the day it was recorded on. New actions use your updated timezone.
 
 ## Inbox and push notifications
 

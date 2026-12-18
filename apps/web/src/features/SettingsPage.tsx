@@ -1,3 +1,4 @@
+import ProfileActivity from './ProfileActivity';
 import type { ApiClient } from '../lib/api';
 import { errorMessage } from '../lib/error-message';
 import { accentPalettes, normalizeAccent } from '../lib/accent';
@@ -355,6 +356,10 @@ export default function SettingsPage({
                 {demo ? 'Demo' : session?.member?.role}
               </span>
             </section>
+          ) : null}
+          {section === 'profile' ? (
+            <ProfileActivity key={(session?.identity.uid || 'demo') + ':' + preferences.timezone}
+              request={request} demo={demo} timezone={preferences.timezone}/>
           ) : null}
           {section === 'profile' ? (
             <section className="panel">

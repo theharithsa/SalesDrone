@@ -1609,10 +1609,26 @@ test('shared lead work and business-query results persist with actual Auth, Fire
  const rows=(await req('get','/leads/'+leadId+'/tasks?state=Pending').expect(200)).body.items;
  assert.equal(rows[0].responsible.name,'Task owner');assert.equal(rows[0].canManage,true);
  const sharedPage=(await req('get','/tasks?view=accessible&state=Pending&limit=100').expect(200)).body;const shared=sharedPage.items.find(t=>t.id===taskId);assert.equal(shared.responsible.name,'Task owner');assert.equal(shared.lead.name,'Fictional shared lead');assert.equal(shared.canManage,true);assert.equal(shared.canEditOwn,false);
+ const inRange = (await req('get','/tasks?view=accessible&state=Pending&dueFrom=2030-01-01&dueUntil=2030-01-02&dueTimezone=Asia%2FKolkata').expect(200)).body;
+ assert.ok(inRange.items.some(row => row.id === taskId && row.canManage && !row.canEditOwn));
+ const beforeRange = (await req('get','/tasks?view=accessible&state=Pending&dueFrom=2029-12-31&dueUntil=2030-01-01&dueTimezone=Asia%2FKolkata').expect(200)).body;
+ assert.ok(beforeRange.items.every(row => row.id !== taskId));
+ const snapshotApp = createApp({store, now:()=> '2029-12-20T00:00:00Z', verifyToken:t=>auth.verifyIdToken(t,true)});
+ const snapshot = (await request(snapshotApp).get('/api/v1/calendar/snapshot').set('Authorization','Bearer '+ownerToken).expect(200)).text;
+ assert.match(snapshot, /DTSTART:20300101T100000Z/);
+ assert.match(snapshot, /SUMMARY:SalesDrone task/);
+ assert.doesNotMatch(snapshot, /Shared emulator work marker|Fictional shared lead|shared-emulator-task/);
+ await request(snapshotApp).get('/api/v1/calendar/snapshot').set('Authorization','Bearer '+editorToken).expect(204);
  const key=randomUUID(),body={expectedVersion:1,state:'Completed',comment:'Synthetic private task comment'};
  const completed=(await req('patch','/leads/'+leadId+'/tasks/'+taskId,body,key).expect(200)).body;
  assert.equal(completed.recipientUid,owner);assert.equal(completed.version,2);
  assert.equal((await req('patch','/leads/'+leadId+'/tasks/'+taskId,body,key).expect(200)).body.version,2);
+ const activity = (await req('get', '/me/activity').expect(200)).body;
+ assert.equal(activity.currentStreak, 1);
+ assert.deepEqual(activity.days.filter(day=>day.count), [{date:'2026-11-02', count:1}]);
+ const recipientActivity = (await request(app).get('/api/v1/me/activity').set('Authorization','Bearer '+ownerToken).expect(200)).body;
+ assert.equal(recipientActivity.bestStreak, 0);
+
  const chat=(await req('post','/lead-assistant/conversations',{}).expect(200)).body;
  const question=(await req('post','/lead-assistant/conversations/'+chat.id+'/questions',{question:'List tasks titled Shared emulator work marker'}).expect(200)).body;
  const plan={tool:'query_business_records',dataset:'tasks',filters:[{field:'title',operator:'equals',value:'Shared emulator work marker'}],outcome:'none',groupBy:'state',dateField:'',period:{unit:'none',offset:0,startDate:'',endDate:''}};

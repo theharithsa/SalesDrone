@@ -282,6 +282,49 @@ task writes require lead edit access. Unlinked personal reminders retain their
 owner-only boundary. The activity and task pages have independent cursors for
 earlier records.
 
+## Calendar task ranges (contract 1.44.0)
+
+`GET /api/v1/tasks?view=accessible&dueFrom=2026-12-14&dueUntil=2026-12-21&dueTimezone=Asia%2FKolkata&state=Pending`
+returns the same Task page as the shared workspace list. Supply the three due
+parameters together for 1–42 calendar days. Include the first local day and
+exclude the last. An optional `state` selects Pending, Completed, or Cancelled.
+The due range cannot be combined with the weekly completion window.
+
+Use an active Google member session, App Check and `leads:read`. Shared rows
+require current lead access. A private reminder is visible only to its owner.
+The signed-in member’s scope, timezone, dates, and filters bind the cursor.
+The API sorts by stored due instant and task ID. Follow `nextCursor` even on
+empty pages. Malformed ranges and cursor mismatches return 400. Existing task
+list requests and PAT permissions are unchanged.
+
+## Private iCalendar snapshot (contract 1.45.0)
+
+`GET /api/v1/calendar/snapshot` downloads `salesdrone-tasks.ics` as
+`text/calendar` with `Cache-Control: no-store`. An active Google member with
+App Check and `leads:read` receives their own pending reminders and assigned
+lead tasks due in the next 30 days. The server rechecks lead scope, archives
+and outreach suppression. PATs cannot use this endpoint.
+
+Events contain generic summaries, stable opaque UIDs, UTC due instants and
+task revisions. The file is a snapshot. Importing it cannot subscribe the
+client to future updates. No eligible tasks returns 204. More than 100
+indexed candidates returns 413 rather than a partial calendar.
+See [iCalendar RFC 5545](https://www.rfc-editor.org/rfc/rfc5545).
+
+## Private profile activity (contract 1.46.0)
+
+`GET /api/v1/me/activity` returns the active Google member’s own
+`timezone`, `currentStreak`, `bestStreak` and `days`. The day list contains
+dates and counts for the last 13 calendar weeks, including the current week
+through today. No URL parameter selects another account. App Check and
+current membership apply. PATs cannot read the summary.
+
+Each committed manual lead call and completed shared lead task is counted
+on the actor’s then-current local date. Private reminders, imported records,
+corrections, automated actions and replayed mutations do not count. Nothing
+is backfilled. Earlier dates are preserved when members change timezone.
+The current streak counts consecutive active days through today or yesterday.
+
 ## Preferences: Book mode (contract 1.13.0)
 
 GET /api/v1/me returns preferences.bookMode (false for missing records). PATCH /api/v1/me accepts optional boolean bookMode together with the existing required timezone and appearance. Omitting bookMode preserves the stored value; false explicitly disables it. This additive field changes no role or capability. Only the verified active Google/App Check caller can update their own preferences; Personal Access Tokens cannot use this route, and uid/owner fields are rejected. No new endpoint, token scope or lead access is introduced. Book mode is independent from light/dark/system. Tests: book-mode.test.js and the real Auth/Firestore emulator scenario cover persistence, old-client omission, isolation, invalid payloads and denied access.

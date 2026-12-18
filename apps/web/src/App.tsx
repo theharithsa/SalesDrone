@@ -6,6 +6,7 @@ import { normalizeAccent } from './lib/accent';
 import { UsageAnalyticsFrame } from './components/UsageAnalytics';
 import WorkspacePageHeader from './components/WorkspacePageHeader';
 import ProductHome from './components/ProductHome';
+import { dayInTimezone } from './lib/calendar-dates';
 import { WorkspaceReadCache } from './lib/workspace-read-cache';
 import LeadCardOrder from './components/LeadCardOrder';
 import CompaniesPage from './features/CompaniesPage';
@@ -132,6 +133,7 @@ import {
   CorrectionForm,
 } from './components/Forms';
 const TeamPage = lazy(() => import('./features/TeamPage'));
+const CalendarPage = lazy(() => import('./features/CalendarPage'));
 const DashboardPage = lazy(() => import('./features/DashboardPage'));
 
 const LeadAssistantPage = lazy(() => import('./features/LeadAssistantPage'));
@@ -652,8 +654,16 @@ export default function App({ onReady }: { onReady: () => void }) {
         id = parts[1];
       let result: any = { ok: true };
       if(collection==='tasks'&&method==='GET'&&!id&&new URLSearchParams(path.split('?')[1]).get('view')==='accessible'){
-        const state=new URLSearchParams(path.split('?')[1]).get('state');
-        return {items:d.tasks.filter(t=>!state||t.state===state).map((t,i)=>({...t,lead:d.leads.find(l=>l.id===t.leadId)||null,responsible:{id:'fictional-member',name:i%2?'Maya Chen':'Alex Morgan'},canManage:true,canEditOwn:i===0,...(t.leadId?{sharedLeadContext:t.leadId}:{})})),nextCursor:null};
+        const params = new URLSearchParams(path.split('?')[1]);
+        const state = params.get('state');
+        const from = params.get('dueFrom'), until = params.get('dueUntil'), zone = params.get('dueTimezone');
+        const rows = d.tasks.filter(task => {
+          if (state && task.state !== state) return false;
+          if (!from || !until || !zone) return true;
+          const date = dayInTimezone(task.dueAt, zone);
+          return date >= from && date < until;
+        });
+        return {items:rows.map((t,i)=>({...t,lead:d.leads.find(l=>l.id===t.leadId)||null,responsible:{id:'fictional-member',name:i%2?'Maya Chen':'Alex Morgan'},canManage:true,canEditOwn:i===0,...(t.leadId?{sharedLeadContext:t.leadId}:{})})),nextCursor:null};
       }
       if(collection==='leads'&&id&&parts[2]==='tasks') {
         if(method==='GET') {
@@ -1304,7 +1314,9 @@ export default function App({ onReady }: { onReady: () => void }) {
     setFocusedTask(t);
     setModal(action);
   }
-  async function openTask(t: Task) {
+  const taskDetailTrigger = useRef<HTMLElement>(null);
+  async function openTask(t: Task, trigger?: HTMLElement) {
+    taskDetailTrigger.current = trigger || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     setFocusedTask(t);
     setModal('taskdetail');
   }
@@ -1773,6 +1785,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                   leads: 'Leads',
                   companies: 'Companies',
                   tasks: 'Tasks',
+                  calendar: 'Calendar',
                   notifications: 'Notifications',
                   settings: 'Settings',
                   hygiene: 'Lead Hygiene',
@@ -1931,6 +1944,10 @@ export default function App({ onReady }: { onReady: () => void }) {
         ) : null}
         <main id="main-content">
           <Suspense fallback={<Loading />}>
+            {page === 'calendar' && (can('leads:read') ? <CalendarPage
+              key={[session?.identity.uid, session?.member?.version, session?.member?.accessPolicyVersion, demo].join(':')}
+              request={request} timezone={timezone} refreshKey={dashboardRefreshKey} onTask={openTask} demo={!!demo}/>
+              : <div className="page-body"><ErrorMessage error="Calendar requires access to the workspace task list."/></div>)}
             {page === 'companies' && <CompaniesPage
               key={[session?.identity.uid, session?.member?.version, session?.member?.accessPolicyVersion, demo].join(':')}
               request={request} refreshKey={dashboardRefreshKey} hidden={fieldOptions.hiddenFields.includes('company')}
@@ -3544,6 +3561,7 @@ export default function App({ onReady }: { onReady: () => void }) {
       <Modal
         open={modal === 'taskdetail'}
         onClose={() => setModal(null)}
+        returnFocusRef={taskDetailTrigger}
         title={focusedTask?.title || 'Reminder'}
         description={
           focusedTask

@@ -151,6 +151,9 @@ import { appendDiscussions, appendImportedComments } from './discussions.js';
 import { prepareLead, isLeadAssignee, requireLeadAssignee, normalizeLead, contactKeys } from './leads.js';
 import { IMPORT_CHUNK_SIZE, previewRows } from './imports.js';
 import { makeTask, queueTask } from './tasks.js';
+import { profileActivity, recordProfileActivity } from './profile-activity.js';
+import { personalCalendarEntries, serializeCalendar } from './calendar.js';
+import { taskCalendarRange, calendarDueFilters, calendarIncludesDue } from './task-calendar-range.js';
 import { enqueueAnalysis, AUTO_DEFAULTS, localParts } from './automatic-reminders.js';
 import {
   EmailSettingsPatch, EmailPreferencesPatch, EmailInvitationResend, EmailPreview, EmailTest,
@@ -334,6 +337,7 @@ export function createApp({
           );
         const allowed =
           method === 'get' && url === '/email/threads' ? ['filter', 'leadId', 'cursor'] :
+          ['/calendar/snapshot', '/me/activity'].includes(url) ? [] :
           url === '/companies' ? ['limit', 'cursor', 'search'] : url === '/team' ? ['days','from','to'] : url === '/team/members/:uid/activities' ? ['days','from','to','limit','cursor'] : url === '/lead-assistant/requests/:id/leads' ? ['limit','cursor','part'] : url === '/lead-scores'
             ? ['ids']
             : url === '/leads'
@@ -350,7 +354,7 @@ export function createApp({
               : url === '/imports'
                 ? ['limit', 'cursor', 'status', 'uploader', 'from', 'to']
                 : (url === '/tasks' || url === '/leads/:id/tasks')
-                  ? ['limit', 'cursor', 'state', 'leadId', ...(url==='/tasks'?['view','from','until','tz']:[])]
+                  ? ['limit', 'cursor', 'state', 'leadId', ...(url==='/tasks'?['view','from','until','tz','dueFrom','dueUntil','dueTimezone']:[])]
                   : ['limit', 'cursor'];
         for (const [key, value] of Object.entries(req.query))
           if (!allowed.includes(key) || typeof value !== 'string')
@@ -650,6 +654,7 @@ export function createApp({
       next(e);
     }
   });
+  route('get', '/me/activity', null, req => profileActivity(store, req.member.uid, now()));
   route('patch', '/me', null, (req) => {
     const input = parse(Preferences, req.body);
     if(input.timezone!==undefined)validateTimezone(input.timezone);
@@ -1966,13 +1971,15 @@ export function createApp({
               }
             : {}),
         };
+        const trackCall = input.type === 'call' && !req.identity.personalAccess;
+        const preferences = trackCall ? (await tx.get(`users/${m.uid}`)) || {} : undefined;
         const savedActivity = await enqueueAnalysis(
           tx,
           activity,
           m,
           updated,
           now(),
-          { manual: Boolean(followUp) },
+          { manual: Boolean(followUp), preferences },
         );
         tx.set(path('leads', l.id), updated);
         recordStage(tx, updated, l.stage, m.uid, now(), 'conversation');
@@ -1990,6 +1997,7 @@ export function createApp({
               state: 'Cancelled',
               version: t.version + 1,
             });
+        if (trackCall) await recordProfileActivity(tx, m.uid, activity.createdAt, preferences);
         return { activity: { ...savedActivity, avatarId: leadAvatarId(updated) }, lead: publicLead(updated) };
       },
       { idempotent: true },
@@ -2195,10 +2203,24 @@ export function createApp({
       return updated;
     });
   });
+  route('get', '/calendar/snapshot', 'leads:read', async (req, res) => {
+    const events = await personalCalendarEntries(store, req.identity, now());
+    telemetry()?.stage?.('calendar_snapshot', { 'calendar.event_count': events.length });
+    if (!events.length) {
+      res.status(204).end();
+      return;
+    }
+    res.attachment('salesdrone-tasks.ics')
+      .type('text/calendar; charset=utf-8')
+      .end(serializeCalendar(events));
+  });
   route('get', '/tasks', 'leads:read', async (req) => {
     if(req.query.view && req.query.view!=='accessible')throw new AppError(400,'TASK_VIEW','Choose the accessible task view or omit view for your reminders.');
     const { from, until, tz } = req.query;
     const weekly = from !== undefined || until !== undefined || tz !== undefined;
+    const calendar = taskCalendarRange(req.query);
+    if (weekly && calendar)
+      throw new AppError(400, 'FILTER', 'Choose a due-date range or a completion window.');
     if (weekly) {
       const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
         Number.isFinite(Date.parse(value + 'T00:00:00Z')) && datePlus(value, 0) === value;
@@ -2215,12 +2237,15 @@ export function createApp({
       if (weekly) filters.push(['recipientUid', '==', req.member.uid],
         ['completedAt', '>=', datePlus(from, -1) + 'T00:00:00.000Z'],
         ['completedAt', '<', datePlus(until, 1) + 'T00:00:00.000Z']);
-      const result=await list(req,'tasks',filters,undefined,weekly?'completedAt':'dueAt',weekly?'desc':'asc',
-        'accessible:'+req.member.scope+(weekly?':'+from+':'+until+':'+tz:''));
-      const leadIds=[...new Set(result.items.filter(t=>!t.deleted&&t.leadId).map(t=>t.leadId))];
+      if (calendar) filters.push(...calendarDueFilters(calendar));
+      const binding = 'accessible:' + req.member.scope + (weekly ? ':' + from + ':' + until + ':' + tz : '') +
+        (calendar ? ':calendar:' + calendar.from + ':' + calendar.until + ':' + calendar.timezone : '');
+      const result=await list(req,'tasks',filters,undefined,weekly?'completedAt':'dueAt',weekly?'desc':'asc',binding);
+      const dueRows = result.items.filter(task => !task.deleted && (!calendar || calendarIncludesDue(calendar, task.dueAt)));
+      const leadIds=[...new Set(dueRows.filter(task => task.leadId).map(task => task.leadId))];
       const records=await store.getAll(leadIds.map(id=>path('leads',id))),leads=new Map(leadIds.map((id,i)=>[id,records[i]]));
-      const rows=result.items.filter(t=>{
-        if (t.deleted || (weekly && (!t.leadId || leads.get(t.leadId)?.archived))) return false;
+      const rows=dueRows.filter(t=>{
+        if (weekly && (!t.leadId || leads.get(t.leadId)?.archived)) return false;
         if (weekly) {
           const date = localParts(t.completedAt, tz).date;
           if (date < from || date >= until) return false;
@@ -2375,6 +2400,8 @@ export function createApp({
             },
           });
       }
+      if (enforceWorkflow && completing && t.leadId)
+        await recordProfileActivity(tx, m.uid, timestamp);
       if (emailReady()) await queueTaskEmail(tx, action, t, m.uid, timestamp, emailTrace());
       return t;
   }

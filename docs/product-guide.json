@@ -334,6 +334,53 @@
       "screenshot": "tasks-demo.jpg"
     },
     {
+      "id": "calendar",
+      "title": "Calendar",
+      "audience": "Members with access to workspace tasks and their own reminders",
+      "steps": [
+        "Choose Calendar beside Tasks. On phones it starts in Day view. Wider screens start in Week view.",
+        "Choose Day, Week, Month or Agenda. Use Today, the arrows or Jump to date to move through your schedule. Switching views keeps the selected date.",
+        "Use Task status to see Pending, Completed or Cancelled work. Tap a task for details and the actions allowed by your existing permissions.",
+        "Use Download .ics for a snapshot of your own upcoming pending assignments and reminders. Import it into the calendar app you use."
+      ],
+      "details": [
+        "Calendar uses the timezone saved in your profile. On narrow screens, Week shows the seven dates above the selected day’s timeline. In Month, select a date to see its tasks. Agenda groups tasks by due date.",
+        "A download includes generic event titles and the due times of eligible tasks assigned to you in the next 30 days. Downloading does not subscribe your calendar to later edits."
+      ],
+      "faq": [
+        [
+          "Why is a shared task visible here but missing from my download?",
+          "Calendar shows shared work on leads you can read. Downloads include only your own eligible assignments and personal reminders."
+        ],
+        [
+          "Why does Load more appear on an empty page?",
+          "The API filters tasks by access before showing them. Additional pages can still contain visible work."
+        ]
+      ],
+      "screenshot": "calendar-week-demo.jpg"
+    },
+    {
+      "id": "profile-activity",
+      "title": "Profile activity and streaks",
+      "audience": "Members reviewing their own SalesDrone activity",
+      "steps": [
+        "Open Settings, choose Personal and select Profile.",
+        "Check your current streak and personal best, then choose a day to see how many qualifying actions you recorded.",
+        "Use arrow keys to move between dates when a day is focused."
+      ],
+      "details": [
+        "A day counts once toward a streak, even when you record multiple lead calls or complete multiple shared tasks. Your current streak stays active through today if you worked yesterday.",
+        "SalesDrone starts counting at rollout. The grid uses your personal activity and does not include tasks completed by other members or private reminders."
+      ],
+      "faq": [
+        [
+          "What happens when I change my timezone?",
+          "Earlier activity keeps the day it was recorded on. New actions use your updated timezone."
+        ]
+      ],
+      "screenshot": "profile-activity-desktop-demo.jpg"
+    },
+    {
       "id": "notifications",
       "title": "Inbox and push notifications",
       "audience": "Each signed-in member on each device",

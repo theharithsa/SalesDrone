@@ -124,3 +124,31 @@ existing opt-in revision response, at one additional point read per focus or
 sign-in check. Public immutable artwork uses the browser cache and at most 25
 distinct in-flight loads per catalog version. The bundled previews total 27,378
 bytes before encoding and require no network requests.
+
+## Calendar task range budget
+
+Calendar ranges reuse the task list's existing dueAt/id indexes and request
+limits. Each page scans at most `limit + 1` task documents and batch-reads
+at most `limit` distinct linked leads and `limit` responsible members, plus
+existing request policy reads. The default page bound is 91 documents before
+policy reads and index-entry billing. A small date envelope also covers
+legacy ISO timestamps saved with explicit offsets. Out-of-window candidates
+are discarded before any associated records are read. All pages are read-only.
+Measure total pages and billed reads for a dense Calendar window in pre-prod
+with the synthetic client in #274.
+
+A requested iCalendar snapshot reads up to 101 tasks and 100 distinct
+lead policy records, plus membership and workspace policy checks. Scope and
+projection are checked together in a read-only transaction. No background
+fetch, credential delivery, scheduler or Firestore write is added.
+
+## Profile activity budget
+
+The existing call write reuses its preference read. It adds one summary read
+and one write inside the call transaction. A shared completion adds a two-
+document batch read and one summary write. No other activity adds these
+operations. Opening Profile reads the two documents plus existing auth and
+policy reads. One aggregate document per member retains up to 98 daily counts
+and historical streak totals. No new listener, scheduled job, index or
+backfill. Measure actual reads and transaction retries in pre-prod before
+promoting v2.19.0.

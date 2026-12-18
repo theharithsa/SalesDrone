@@ -28,6 +28,13 @@ fingerprints and saved payloads are excluded from telemetry.
 | Admin | Verified capability → member/settings transaction | Committed versioned domain changes | Invite address, custom-field values |
 | Release | GitHub main → verified Firebase deployment | Version/commit/run/build/deployment event | Credentials, source data, customer screenshots |
 
+Calendar snapshot logs use the static `GET /calendar/snapshot` operation
+and an allowlisted `calendar.event_count`. No event content, task ID, calendar
+file or lead data is exported. Calendar downloads do not emit business events.
+Profile activity uses the existing call and task commit signals. Its summary
+adds a bounded datastore category. Individual day counts and streak totals
+are private and never exported.
+
 ## Google Analytics workspace usage
 
 The Firebase-linked GA4 web stream is `G-7LZPTNS713`. Live members can opt in

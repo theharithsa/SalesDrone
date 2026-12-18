@@ -106,4 +106,5 @@ Follow [the email runbook](../../docs/EMAIL.md) for transactional email and Emai
 
 Email uses an Astryx layout, Open Sans, fixed first-party light and dark marks
 and a text wordmark. The enabled workspace rollout enrolls members in future digest slots in bounded batches, preserves explicit opt-outs, and keeps the Admin pause switch. Release mail waits for the versioned Pages marker and rechecks each member’s preference before send. Confirm deployment and Pages commits and verify signed outcomes.
+Use docs/whats-new/releases.json for reviewed email highlights. Check the durable release cursor and aggregate signed outcomes before investigating a missing announcement. Preserve the version and recipient deduplication key.
 Pin template revisions and reply destinations to keep retries stable. Beta formats outgoing text and keeps quoted replies expandable.

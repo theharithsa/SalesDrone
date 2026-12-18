@@ -1,0 +1,4 @@
+interface:
+  display_name: "SalesDrone CalendarService"
+  short_description: "Maintain Calendar views and private iCalendar downloads"
+  default_prompt: "Use $salesdrone-calendar for this module change. Reuse task scope, check timezone boundaries and verify private iCalendar output with synthetic fixtures."
