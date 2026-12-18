@@ -213,7 +213,12 @@ check/testcase results separately from server-committed business events; see the
 
 Open **Calendar** next to Tasks for Day, Week, Month and Agenda views. The
 timeline uses your workspace access and profile timezone. **Download .ics**
-provides a one-time snapshot of your own eligible pending assignments.
+exports your own pending assignments and reminders due in the next 30 days.
+The file uses generic event titles. Download a fresh copy after a schedule change.
+
+Under **Settings → Profile**, select a date in the 13-week activity grid to
+see how many calls you logged and shared tasks you completed. Only you can
+see your streak. Tracking starts when the update reaches your workspace.
 
 ![Calendar Day view on a phone with fictional data](site/assets/screenshots/calendar-day-mobile-demo.jpg)
 

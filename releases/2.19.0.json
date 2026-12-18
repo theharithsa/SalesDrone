@@ -9,7 +9,9 @@
     "salesdrone-release-readiness",
     "salesdrone-interface",
     "salesdrone-product-guide",
-    "salesdrone-workspace-settings"
+    "salesdrone-workspace-settings",
+    "salesdrone-release",
+    "salesdrone-notifications"
   ],
   "documentation": [
     "CHANGELOG.md",
@@ -19,7 +21,9 @@
     "docs/observability.md",
     "README.md",
     "docs/PRODUCT-GUIDE.md",
-    "docs/SETTINGS.md"
+    "docs/SETTINGS.md",
+    "SECURITY.md",
+    "docs/whats-new/releases.json"
   ],
   "settingsSections": [
     "profile"
@@ -92,21 +96,17 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Verify scope, DST, empty/sparse and dense task windows in pre-prod, measure Firestore reads across pages, test Calendar and personal activity UI, and complete physical-device and calendar-provider acceptance in #274 before production promotion.",
+  "manualVerification": "Early release on 18 December 2026. Verify the staged commit, due-date indexes, protected API responses, reviewed Calendar and profile captures, public handbook, release announcement and signed delivery outcomes. Physical device, provider and usage follow-up remains open in #274. Live subscriptions are excluded under #273.",
   "milestone": {
     "number": 79,
     "title": "v2.19.0 — CalendarService and profile activity",
     "issues": [
       58,
-      270,
       271,
       272,
-      273,
-      274,
-      275,
       279
     ],
-    "readiness": "planning"
+    "readiness": "ready"
   },
   "screenshots": [
     "calendar-week-demo.jpg",

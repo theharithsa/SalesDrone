@@ -11,6 +11,13 @@ access tokens, account screenshots or exploit credentials in public issues.
 
 ## Trust boundaries
 
+Calendar follows the task and lead access rules on every request. The private
+iCalendar download includes only eligible pending work assigned to the
+requesting member. It uses generic titles and opaque event IDs. The file still
+contains due times. Copies imported into another calendar stay under that
+calendar’s control. The profile activity endpoint returns only the signed-in
+member’s daily counts and streaks.
+
 The optional workspace revision on `GET /api/v1/me` is scoped to the current Google member, effective lead access and policy version. Assigned readers exclude workspace-wide lead and shared task counters. Private tasks change the recipient's marker only. The API returns a digest and omits the underlying counters, document keys and account markers. No client Firestore access is required. Every record read still checks access.
 
 An explicit assignee on lead creation requires current Admin membership and
