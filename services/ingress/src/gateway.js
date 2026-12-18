@@ -146,7 +146,7 @@ export function createGateway({ calendarPreprod = false, upstream, version, comm
               if (res.headersSent) return;
               const connectionFields = String(response.headers.connection || '').toLowerCase().split(',').map(x => x.trim());
               for (const [key, value] of Object.entries(response.headers))
-                if (!hop.has(key) && !connectionFields.includes(key) && value !== undefined) res.setHeader(key, value);
+                if (!(feed && key === 'x-request-id') && !hop.has(key) && !connectionFields.includes(key) && value !== undefined) res.setHeader(key, value);
               res.statusCode = response.statusCode || 502;
             };
             const write = async (chunk) => {

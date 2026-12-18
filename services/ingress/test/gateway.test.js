@@ -168,11 +168,18 @@ test('the hosted full-size upload can have a longer deadline without weakening a
 });
 
 test('private feed removes URL, identity and spoofed headers before forwarding',async t=>{
-  const {calls,logs,url}=await fixture(t);
+  const {calls,logs,url}=await fixture(t,(_req,res)=>{
+    res.setHeader('x-request-id','internal-only');
+    res.end('ok');
+  });
   const secret='q'.repeat(43);
   const target=url+'/api/v1/calendar/feed/'+secret+'.ics';
   const headers={authorization:'Bearer synthetic','x-sdr-calendar-proof':'bogus','x-sdr-calendar-probe':'empty','if-none-match':secret};
-  for(const method of ['GET','HEAD']) assert.equal((await fetch(target,{method,headers})).status,200);
+  for(const method of ['GET','HEAD']) {
+    const response = await fetch(target,{method,headers});
+    assert.equal(response.status,200);
+    assert.ok(logs.some(line => JSON.parse(line).requestId === response.headers.get('x-request-id')));
+  }
   for(const targetUrl of [target+'?other=1',target+'x',url+'/api/v1/calendar/feed',target+'a'.repeat(2000)])
     assert.equal((await fetch(targetUrl,{headers})).status,404);
   assert.equal((await fetch(target,{method:'POST'})).status,404);
