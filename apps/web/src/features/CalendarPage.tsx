@@ -9,6 +9,7 @@ import {
   dayInTimezone, formatCalendarDay, moveCalendarDay, type CalendarView,
 } from '../lib/calendar-dates';
 import type { Task } from '../lib/types';
+import { CalendarSubscription } from './CalendarSubscription';
 import './calendar-page.css';
 
 type TaskPage = { items: Task[]; nextCursor: string | null };
@@ -231,11 +232,13 @@ export default function CalendarPage({ request, timezone, refreshKey, onTask, de
   const marker = { day: today, minute: clock[0] * 60 + clock[1] };
   return <section className="page-body calendar-workspace" data-dt-mask>
     <WorkspacePageHeader title="Calendar"
-      actions={<button type="button" className="button calendar-snapshot" onClick={() => void saveSnapshot()}
+      actions={<div className="calendar-links">
+        <CalendarSubscription demo={demo}/>
+        <button type="button" className="button calendar-snapshot" onClick={() => void saveSnapshot()}
         disabled={demo || download === 'Preparing calendar…'}
         aria-label="Download .ics" title={demo ? 'Sign in to download your calendar' : 'Download calendar snapshot'}>
         <Download size={17}/> <span>Download .ics</span>
-      </button>}/>
+      </button></div>}/>
     <div role="status" className="calendar-download-status">{download}</div>
     <article className="panel calendar-panel">
       <div className="calendar-toolbar">

@@ -152,6 +152,7 @@ import { prepareLead, isLeadAssignee, requireLeadAssignee, normalizeLead, contac
 import { IMPORT_CHUNK_SIZE, previewRows } from './imports.js';
 import { makeTask, queueTask } from './tasks.js';
 import { profileActivity, recordProfileActivity } from './profile-activity.js';
+import { subscriptionStatus, changeSubscription, serveCalendar } from './calendar-subscription.js';
 import { personalCalendarEntries, serializeCalendar } from './calendar.js';
 import { taskCalendarRange, calendarDueFilters, calendarIncludesDue } from './task-calendar-range.js';
 import { enqueueAnalysis, AUTO_DEFAULTS, localParts } from './automatic-reminders.js';
@@ -171,6 +172,7 @@ export function createApp({
   verifyToken,
   bootstrapAdminEmails = ADMIN_EMAILS,
   verifyAppCheck,
+  calendarPreprod = false,
   verifyPersonalTokenOwner = null,
   sendTest = async () => {},
   files = null,
@@ -245,6 +247,18 @@ export function createApp({
       next(error);
     }
   });
+  if (calendarPreprod) {
+    const feedBudget = rateLimit({
+      windowMs: 60_000, limit: 60, keyGenerator: () => 'feed', legacyHeaders: false,
+      handler: (_req, _res, next) => next(new AppError(429, 'RATE_LIMIT', 'Try again later')),
+    });
+    app.get('/api/v1/calendar/feed', feedBudget, async (req, res, next) => {
+      try {
+        telemetry()?.operation?.(req.method + ' /calendar/feed');
+        await serveCalendar(store, req, res, now(), telemetry());
+      } catch (error) { next(error); }
+    });
+  }
   app.use(express.json({ limit: '12mb' }));
   const router = express.Router();
   router.use(async (req, res, next) => {
@@ -337,7 +351,7 @@ export function createApp({
           );
         const allowed =
           method === 'get' && url === '/email/threads' ? ['filter', 'leadId', 'cursor'] :
-          ['/calendar/snapshot', '/me/activity'].includes(url) ? [] :
+          ['/calendar/snapshot', '/calendar/subscription', '/me/activity'].includes(url) ? [] :
           url === '/companies' ? ['limit', 'cursor', 'search'] : url === '/team' ? ['days','from','to'] : url === '/team/members/:uid/activities' ? ['days','from','to','limit','cursor'] : url === '/lead-assistant/requests/:id/leads' ? ['limit','cursor','part'] : url === '/lead-scores'
             ? ['ids']
             : url === '/leads'
@@ -373,7 +387,7 @@ export function createApp({
         next(e);
       }
     });
-  async function mutate(req, capability, fn, { idempotent = false, authorize, authorizeReplay } = {}) {
+  async function mutate(req, capability, fn, { idempotent = false, authorize, authorizeReplay, onReplay } = {}) {
     const key = req.headers['idempotency-key'];
     if (idempotent && (!key || !/^[a-f0-9-]{36}$/i.test(key)))
       throw new AppError(400, 'IDEMPOTENCY', 'Supply a UUID Idempotency-Key');
@@ -405,7 +419,7 @@ export function createApp({
             'IDEMPOTENCY_EXPIRED',
             'The saved response expired. Check whether the original change succeeded before starting a new request.',
           );
-        const replayed=async value=>{const result=await value;telemetry()?.stage?.('replayed');return result;};
+        const replayed=async value=>{onReplay?.();const result=await value;telemetry()?.stage?.('replayed');return result;};
         if (req.path === '/leads/batch')
           for (const item of req.body.items)
             await leadAccess(tx, member, item.id);
@@ -2202,6 +2216,14 @@ export function createApp({
       tx.set(path('activities', activity.id), updated);
       return updated;
     });
+  });
+  route('get', '/calendar/subscription', 'leads:read', async req => {
+    if (!calendarPreprod) throw new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
+    return subscriptionStatus(store, req.member.uid);
+  });
+  route('post', '/calendar/subscription', 'leads:read', async req => {
+    if (!calendarPreprod) throw new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
+    return changeSubscription(req, mutate);
   });
   route('get', '/calendar/snapshot', 'leads:read', async (req, res) => {
     const events = await personalCalendarEntries(store, req.identity, now());

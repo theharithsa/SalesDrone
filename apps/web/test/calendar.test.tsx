@@ -4,7 +4,8 @@ import CalendarPage from '../src/features/CalendarPage';
 import { calendarRange, moveCalendarDay } from '../src/lib/calendar-dates';
 import type { Task } from '../src/lib/types';
 
-vi.mock('../src/lib/api', () => ({ downloadFileBytes: vi.fn() }));
+vi.mock('../src/lib/api', () => ({ api:vi.fn(), downloadFileBytes: vi.fn() }));
+vi.mock('../src/lib/firebase', () => ({ preproductionBuild:true }));
 
 const task: Task = {
   id: 'fixture-task', leadId: 'fixture-lead', title: 'Review the synthetic brief',
@@ -68,4 +69,32 @@ it('moves calendar days across year, leap-month and week boundaries', () => {
   expect(moveCalendarDay('2024-01-31', 'Month', 1)).toBe('2024-02-29');
   expect(moveCalendarDay('2026-12-31', 'Day', 1)).toBe('2027-01-01');
   expect(calendarRange('2026-11-01', 'Week').from).toBe('2026-10-26');
+});
+
+it('copies a new link only on request, forgets it on close and confirms revocation', async () => {
+  const { api } = await import('../src/lib/api');
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator,'clipboard',{ configurable:true, value:{writeText} });
+  const initial = { enabled:true, active:false, version:0 };
+  const active = { enabled:true, active:true, version:1 };
+  const url = 'https://example.invalid/synthetic-only';
+  vi.mocked(api).mockResolvedValueOnce(initial).mockResolvedValueOnce({...active,url})
+    .mockResolvedValueOnce(active).mockResolvedValueOnce({...initial,version:2});
+  render(<CalendarPage request={async()=>({items:[],nextCursor:null})} timezone="UTC" refreshKey={0} onTask={vi.fn()} demo={false}/>);
+  const press = async (name:string) => fireEvent.click(await screen.findByRole('button',{name}));
+  await press('Subscribe');
+  await press('Create private link');
+  await screen.findByRole('button',{name:'Copy private link'});
+  expect(document.body.innerHTML).not.toContain(url);
+  expect(writeText).not.toHaveBeenCalled();
+  await press('Copy private link');
+  expect(writeText).toHaveBeenCalledWith(url);
+  fireEvent.click(screen.getByText('Close'));
+  await press('Subscribe');
+  await press('Revoke');
+  expect(screen.queryByText('Copy private link')).toBeNull();
+  await press('Confirm revocation');
+  await screen.findByText('Your link has been revoked.');
+  expect(api).toHaveBeenLastCalledWith('/calendar/subscription','POST',{action:'revoke',expectedVersion:1},expect.any(String));
+  Reflect.deleteProperty(navigator,'clipboard');
 });

@@ -535,3 +535,19 @@ Use `PATCH /api/v1/leads/{id}` with the current `expectedVersion` and an ID from
 selection. Send a UUID `Idempotency-Key` for replay and reconcile uncertain
 responses with a fresh authorized detail read. An archived lead must be restored
 before editing its avatar. See the [shared contract and rollout](LEAD-AVATARS.md).
+
+## Calendar subscription (contract 1.47.0, pre-production only)
+
+GET /api/v1/calendar/subscription returns enabled, active and version (initially 0).
+POST the action create, rotate or revoke and expectedVersion to that path with a
+UUID Idempotency-Key. Both require Google sign-in, App Check and active leads:read.
+Conflicts return 409. Only the initial successful creation or rotation returns
+a private url. Read status after a lost response and replace a lost link.
+Status and replay never reveal the URL. Revoke remains available while paused.
+
+Providers use GET or HEAD on the issued HTTPS URL with no extra credentials.
+No queries, request bodies or writes. The direct pre-production ingress strips
+the path credential and forwards a proof to the fixed calendar feed handler.
+Expect 200 text/calendar (including an empty calendar), 304 for a matching
+ETag after fresh access checks, 404 for unavailable links, 413 above the snapshot
+limit or 429 on throttling. The snapshot window and event privacy rules apply.

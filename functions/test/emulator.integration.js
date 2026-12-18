@@ -1613,12 +1613,32 @@ test('shared lead work and business-query results persist with actual Auth, Fire
  assert.ok(inRange.items.some(row => row.id === taskId && row.canManage && !row.canEditOwn));
  const beforeRange = (await req('get','/tasks?view=accessible&state=Pending&dueFrom=2029-12-31&dueUntil=2030-01-01&dueTimezone=Asia%2FKolkata').expect(200)).body;
  assert.ok(beforeRange.items.every(row => row.id !== taskId));
- const snapshotApp = createApp({store, now:()=> '2029-12-20T00:00:00Z', verifyToken:t=>auth.verifyIdToken(t,true)});
+ const snapshotApp = createApp({store, calendarPreprod:true, now:()=> '2029-12-20T00:00:00Z', verifyToken:t=>auth.verifyIdToken(t,true)});
  const snapshot = (await request(snapshotApp).get('/api/v1/calendar/snapshot').set('Authorization','Bearer '+ownerToken).expect(200)).text;
  assert.match(snapshot, /DTSTART:20300101T100000Z/);
  assert.match(snapshot, /SUMMARY:SalesDrone task/);
  assert.doesNotMatch(snapshot, /Shared emulator work marker|Fictional shared lead|shared-emulator-task/);
  await request(snapshotApp).get('/api/v1/calendar/snapshot').set('Authorization','Bearer '+editorToken).expect(204);
+ const subscription='/api/v1/calendar/subscription';
+ const manage=(action,expectedVersion)=>request(snapshotApp).post(subscription).set('Authorization','Bearer '+ownerToken)
+   .set('Idempotency-Key',randomUUID()).send({action,expectedVersion});
+ await manage('create',0).expect(404);
+ await store.run(async tx=>tx.set(path('operational','calendarFeed'),{privacyVerified:true}));
+ const sub=(await manage('create',0).expect(200)).body;
+ const readLink=async link=>{
+   const policy=await import('../src/policy.js');
+   const proof=policy.hash(new URL(link.url).pathname.split('/').pop().split('.')[0]);
+   return request(snapshotApp).get('/api/v1/calendar/feed').set('x-sdr-calendar-proof',proof);
+ };
+ assert.equal((await readLink(sub)).text,snapshot);
+ await manage('rotate',0).expect(409);
+ const rotated=(await manage('rotate',1).expect(200)).body;
+ assert.equal((await readLink(sub)).status,404);
+ assert.equal((await readLink(rotated)).text,snapshot);
+ await manage('revoke',2).expect(200);
+ assert.equal((await readLink(rotated)).status,404);
+ await store.run(async tx=>tx.delete(path('operational','calendarFeed')));
+
  const key=randomUUID(),body={expectedVersion:1,state:'Completed',comment:'Synthetic private task comment'};
  const completed=(await req('patch','/leads/'+leadId+'/tasks/'+taskId,body,key).expect(200)).body;
  assert.equal(completed.recipientUid,owner);assert.equal(completed.version,2);
