@@ -439,3 +439,21 @@ Dynatrace protects its captured URL fields from pipeline rewriting. The
 frontend. It retains sanitized events and static lead routes. Verify the matcher
 with synthetic records and count-only Grail checks. Historical records follow
 existing retention rules.
+
+## Calendar link verification
+
+Before issuing a link, run node scripts/calendar-log-privacy.mjs. The --apply
+option installs only the pre-production calendar request exclusion. Stop for
+additional project or inherited sinks. Use the direct pre-production ingress
+and the pre-production Hosting origin for probes. Send a GET under
+/api/v1/calendar/feed/ with probe- followed by 32 random lowercase hex digits,
+.ics and a probe query parameter containing another 32 hex digits. This reserved
+shape returns an empty calendar without looking up a token. Change the prefix
+to denied- and expect 404. Confirm nearby controls arrive. Search each marker
+in Cloud Logging, exported destinations and Dynatrace logs and spans after
+ingestion. Verify static feed status and timing. Never search a real link.
+
+Only after all checks pass may an operator set privacyVerified to true on
+workspaces/avinyatech/operational/calendarFeed in the preprod database.
+Delete that flag immediately on drift or uncertainty. Production has no
+activation path. Repeat after routing, instrumentation or infrastructure changes.

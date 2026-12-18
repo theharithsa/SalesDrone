@@ -928,5 +928,15 @@
     "capturePixels": "390 x 844",
     "version": "2.19.0",
     "review": "Dark phone Profile activity preview. Grid and summary show only fictional activity counts."
+  },
+  {
+    "file": "calendar-subscription-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "2b2fb76293ade2d9c03a498fc0f7557f7b3ccb07747d91068516cf05a23705cd",
+    "capturedAt": "2026-12-18T19:06:13.059Z",
+    "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "390 x 844",
+    "version": "2.20.0",
+    "review": "Reviewed fictional Calendar preview. No credentials, external calendars or customer data."
   }
 ]

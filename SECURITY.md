@@ -177,3 +177,11 @@ Email Beta uses a dedicated environment sender and signed webhook. Live email bo
 Shared lead avatar writes use the existing authenticated lead edit boundary.
 Only fixed catalog IDs or null are accepted. Browser artwork requests use pinned
 public URLs, omit the referrer and carry no CRM headers. See the [rollout checks](docs/LEAD-AVATARS.md#production-rollout-order).
+
+### Calendar links
+
+A subscription URL grants read access to personal due times. Never paste one
+into support tickets, monitoring, analytics or screenshots. Replace a suspected
+leak or revoke it in Calendar. Existing copies may persist in third-party
+calendars. Pre-production requires verified log routing before activation.
+See the [privacy gate](docs/observability.md#calendar-link-verification).

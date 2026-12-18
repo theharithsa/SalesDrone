@@ -1,3 +1,4 @@
+import { subscriptionChange } from '../functions/src/calendar-subscription.js';
 import { leadAvatarIds } from '../functions/src/lead-avatars.js';
 import { ResearchSettingsPatch } from '../functions/src/lead-research-settings.js';
 import { ScanInput, ResearchVersion } from '../functions/src/lead-hygiene.js';
@@ -939,6 +940,10 @@ schemas.EmailBetaThreadDetail = {
   allOf: [ref('EmailBetaThread'), object({ messages: { type: 'array', maxItems: 25, items: ref('EmailBetaMessage') },
     nextCursor: { type: ['string','null'] } })],
 };
+schemas.CalendarSubscriptionChange = z.toJSONSchema(subscriptionChange);
+schemas.CalendarSubscription = object({
+  enabled: { type: 'boolean' }, active: { type: 'boolean' }, version: { type: 'integer', minimum: 0 },
+}, ['enabled','active','version']);
 const endpoints = [
   ...source.matchAll(
     /route\(\s*['"](get|post|put|patch|delete)['"]\s*,\s*['"]([^'"]+)['"]\s*,\s*([^,]+),/g,
@@ -962,6 +967,7 @@ endpoints.push(
   { method: 'post', url: '/email/beta/receipts/resend', capability: 'Resend webhook signature' },
 );
 const bodyFor = (m, u) =>
+  u === '/calendar/subscription' && m === 'post' ? 'CalendarSubscriptionChange' :
   u === '/email/beta/settings' ? 'BetaSettings' :
   u === '/email/threads' && m === 'post' ? 'BetaCompose' :
   u === '/email/threads/:id/replies' ? 'BetaReply' :
@@ -1149,6 +1155,7 @@ for (const e of endpoints) {
       '/lead-scores',
       '/tasks',
       '/calendar/snapshot',
+      '/calendar/subscription',
       '/me/activity',
       '/ai-settings',
       '/workspace-settings',
@@ -1429,6 +1436,12 @@ for (const e of endpoints) {
       days: {type:'array', maxItems:91, items:object({date:{type:'string', format:'date'}, count:{type:'integer', minimum:0}})},
     });
   }
+  if (e.url === '/calendar/subscription') {
+    operation.description += ' Pre-production only. One private calendar per member. Read status before create, rotate or revoke. The HTTPS URL is a secret returned only on first creation or rotation. Never log or cache it. Recheck status after an uncertain result and rotate if necessary.';
+    operation.responses[200].content['application/json'].schema = e.method === 'post'
+      ? { allOf: [ref('CalendarSubscription'), { type: 'object', properties: { url: { type: 'string', format: 'uri', readOnly: true } } }] }
+      : ref('CalendarSubscription');
+  }
   if (e.url === '/calendar/snapshot') {
     operation.description += ' Downloads a one-time iCalendar snapshot of up to 100 eligible personal reminders and assigned lead tasks due in the next 30 days. It contains generic titles, opaque UIDs and due times. Access and suppression are checked again. A snapshot does not refresh automatically.';
     operation.responses[200] = {
@@ -1545,7 +1558,7 @@ const spec = {
   openapi: '3.1.0',
   info: {
     title: 'SalesDrone by AvinyaTech API',
-    version: '1.46.0',
+    version: '1.47.0',
     description:
       'Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data.',
   },

@@ -87,6 +87,7 @@ const screenshots = [
   'lead-data-reset-mobile.jpg',
   'tasks-demo.jpg',
   'calendar-week-demo.jpg',
+  'calendar-subscription-demo.jpg',
   'calendar-day-mobile-demo.jpg',
   'profile-activity-desktop-demo.jpg',
   'profile-activity-mobile-demo.jpg',

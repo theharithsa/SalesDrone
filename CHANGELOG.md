@@ -5,6 +5,12 @@ API contract versions track compatibility independently.
 
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
+
+## [2.20.0] - 2026-12-18
+
+### Changed
+- Pre-production Calendar adds opt-in, read-only subscriptions for personal tasks. Private links can be replaced or revoked. Activation requires URL privacy verification and production remains disabled.
+
 ## [2.19.0] - 2026-12-18
 
 ### Added

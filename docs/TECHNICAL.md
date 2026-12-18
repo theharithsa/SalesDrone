@@ -350,3 +350,12 @@ Shared lead avatar storage and rollout use a pinned public catalog with a
 nullable lead field. The UI reads the same authorized projections as before,
 and the refreshed workspace revision carries the change across clients. See
 [Shared lead avatars](LEAD-AVATARS.md).
+
+### Calendar subscriptions in pre-production
+
+Google session management creates a 256-bit random credential. Only a second
+hash, member reference and version persist. Rotation atomically replaces the
+lookup. A provider goes directly to the dedicated ingress. Its proof is
+resolved in the same transaction that reads current membership, tasks and lead
+access. The response ETag binds the rendered content and current link. No feed
+is served from a shared cache. See the [activation procedure](observability.md#calendar-link-verification).

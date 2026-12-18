@@ -250,3 +250,22 @@
     min-block-size: 3rem;
   }
 }
+
+.calendar-links, .calendar-subscription .form-footer {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+.calendar-subscription {
+  display: grid;
+  gap: 1rem;
+  line-height: 1.5;
+}
+
+.calendar-subscription summary {
+  color: var(--md-sys-color-primary);
+  cursor: pointer;
+}
+
+.calendar-subscription details p { margin-block-start: .75rem; }

@@ -152,3 +152,12 @@ policy reads. One aggregate document per member retains up to 98 daily counts
 and historical streak totals. No new listener, scheduled job, index or
 backfill. Measure actual reads and transaction retries in pre-prod before
 promoting v2.19.0.
+
+### Calendar feed budget
+
+Per refresh, budget one lookup for an unknown well-formed link. Valid links
+read the gate, owner, membership and policy plus the existing indexed 30-day
+query (101 candidate limit, at most 100 distinct leads). A 304 saves bytes,
+not database reads. No fetch writes, scheduler or new worker. A shared limit
+of 60 requests per minute per API instance bounds bursts. Measure actual
+provider refresh intervals and reads before production approval.

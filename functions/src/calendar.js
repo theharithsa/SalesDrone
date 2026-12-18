@@ -47,41 +47,43 @@ export function serializeCalendar(entries) {
 }
 
 export async function personalCalendarEntries(store, identity, at) {
+  return store.run(tx => calendarEntriesInTransaction(tx, identity, at));
+}
+
+export async function calendarEntriesInTransaction(tx, identity, at) {
   const start = Date.parse(at);
   const end = start + calendarWindowDays * DAY_MS;
   // Accommodate old ISO timestamps expressed with an explicit UTC offset.
   const lower = new Date(start - DAY_MS).toISOString().slice(0, 19);
   const upper = new Date(end + DAY_MS).toISOString().slice(0, 19);
-  return store.run(async tx => {
-    const member = await requireMember(tx, identity, 'leads:read');
-    const records = await tx.query(path('tasks'), {
-      filters: [['recipientUid', '==', member.uid], ['state', '==', 'Pending'], ['dueAt', '>=', lower], ['dueAt', '<', upper]],
-      order: 'dueAt',
-      limit: maxCalendarCandidates + 1,
-      fields: ['id', 'leadId', 'creatorUid', 'dueAt', 'createdAt', 'updatedAt', 'version', 'kind', 'deleted'],
-    });
-    if (records.length > maxCalendarCandidates)
-      throw new AppError(413, 'CALENDAR_LIMIT', 'Too many pending tasks for one calendar download. Review your upcoming tasks and try again.');
-
-    const candidates = records.filter(task => {
-      const due = Date.parse(task.dueAt);
-      return !task.deleted && due >= start && due < end &&
-        (task.leadId || task.creatorUid === member.uid);
-    });
-    const ids = [...new Set(candidates.flatMap(task => task.leadId ? [task.leadId] : []))];
-    const leads = await tx.getAll(ids.map(id => path('leads', id)), ['assignedToUid', 'archived', 'doNotContact', 'needsReview']);
-    const byId = new Map(ids.map((id, index) => [id, leads[index]]));
-    return candidates.filter(task => {
-      if (!task.leadId) return true;
-      const lead = byId.get(task.leadId);
-      return canReadLead(member, lead) && !lead.archived &&
-        (task.kind !== 'outreach' || (!lead.doNotContact && !lead.needsReview));
-    }).map(task => ({
-      id: task.id,
-      dueAt: task.dueAt,
-      revisedAt: [task.updatedAt, task.createdAt, task.dueAt].find(value => Number.isFinite(Date.parse(value))),
-      sequence: Number.isSafeInteger(task.version) && task.version > 0 ? Math.min(task.version, 2_147_483_647) : 0,
-      summary: task.leadId ? 'SalesDrone task' : 'SalesDrone reminder',
-    })).sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt) || a.id.localeCompare(b.id));
+  const member = await requireMember(tx, identity, 'leads:read');
+  const records = await tx.query(path('tasks'), {
+    filters: [['recipientUid', '==', member.uid], ['state', '==', 'Pending'], ['dueAt', '>=', lower], ['dueAt', '<', upper]],
+    order: 'dueAt',
+    limit: maxCalendarCandidates + 1,
+    fields: ['id', 'leadId', 'creatorUid', 'dueAt', 'createdAt', 'updatedAt', 'version', 'kind', 'deleted'],
   });
+  if (records.length > maxCalendarCandidates)
+    throw new AppError(413, 'CALENDAR_LIMIT', 'Too many pending tasks for one calendar download. Review your upcoming tasks and try again.');
+
+  const candidates = records.filter(task => {
+    const due = Date.parse(task.dueAt);
+    return !task.deleted && due >= start && due < end &&
+      (task.leadId || task.creatorUid === member.uid);
+  });
+  const ids = [...new Set(candidates.flatMap(task => task.leadId ? [task.leadId] : []))];
+  const leads = await tx.getAll(ids.map(id => path('leads', id)), ['assignedToUid', 'archived', 'doNotContact', 'needsReview']);
+  const byId = new Map(ids.map((id, index) => [id, leads[index]]));
+  return candidates.filter(task => {
+    if (!task.leadId) return true;
+    const lead = byId.get(task.leadId);
+    return canReadLead(member, lead) && !lead.archived &&
+      (task.kind !== 'outreach' || (!lead.doNotContact && !lead.needsReview));
+  }).map(task => ({
+    id: task.id,
+    dueAt: task.dueAt,
+    revisedAt: [task.updatedAt, task.createdAt, task.dueAt].find(value => Number.isFinite(Date.parse(value))),
+    sequence: Number.isSafeInteger(task.version) && task.version > 0 ? Math.min(task.version, 2_147_483_647) : 0,
+    summary: task.leadId ? 'SalesDrone task' : 'SalesDrone reminder',
+  })).sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt) || a.id.localeCompare(b.id));
 }

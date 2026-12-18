@@ -95,3 +95,74 @@ test('Calendar event counts are safe telemetry and contents are dropped', () => 
   assert.deepEqual(fields, { 'operation.stage': 'calendar_snapshot', 'calendar.event_count': 3 });
   assert.equal(dropped, 1);
 });
+
+test('opt-in feed checks current scope before conditional reads and never replays secrets', async () => {
+  const now = '2026-12-17T00:00:00Z';
+  const owner = { uid:'owner', role:'SDR', scope:'assigned', active:true, capabilities:['leads:read'], version:1 };
+  const task = { id:'test', title:'confidential', recipientUid:'owner', leadId:'visible', kind:'outreach',
+    state:'Pending', dueAt:'2026-12-17T12:00:00Z', createdAt:now, version:1 };
+  const gate = path('operational','calendarFeed');
+  const store = memoryStore({
+    [path('members','owner')]:owner, [path('leads','visible')]:{ assignedToUid:'owner' },
+    [path('tasks','test')]:task, [path('tasks','other')]:{...task,id:'other',recipientUid:'other'},
+  });
+  const setup = { store, now:()=>now,
+    verifyToken:async uid=>({ uid, email:'test@example.org', email_verified:true, firebase:{sign_in_provider:'google.com'} }),
+    verifyAppCheck:async t=>{ if(t!=='valid') throw new AppError(403,'APP_CHECK','Denied'); } };
+  const app=createApp({...setup,calendarPreprod:true});
+  const route='/api/v1/calendar/subscription';
+  const session=q=>q.set('Authorization','Bearer owner').set('X-Firebase-AppCheck','valid');
+  const change=(action,expectedVersion,key=crypto.randomUUID())=>session(request(app).post(route))
+    .set('Idempotency-Key',key).send({action,expectedVersion});
+  const feed=async url=>{
+    const {hash}=await import('../src/policy.js');
+    const secret=new URL(url).pathname.split('/').pop().split('.')[0];
+    assert.equal(JSON.stringify(store.dump()).includes(secret),false);
+    return (method='get')=>request(app)[method]('/api/v1/calendar/feed').set('x-sdr-calendar-proof',hash(secret));
+  };
+  await session(request(createApp(setup)).get(route)).expect(404);
+  await request(app).get(route).expect(401);
+  await request(app).post(route).set('Authorization','Bearer owner').expect(403);
+  await change('create',0).expect(404);
+  store.set(gate,{privacyVerified:true});
+  await change('bogus',0).expect(400);
+  const key=crypto.randomUUID();
+  const first=await change('create',0,key).expect(200);
+  const get=await feed(first.body.url);
+  assert.equal((await change('create',0,key).expect(200)).body.url,undefined);
+  assert.equal((await session(request(app).get(route)).expect(200)).body.url,undefined);
+  await change('rotate',0).expect(409);
+  const before=await get().expect(200).expect('Cache-Control','private, no-store');
+  assert.equal(before.text.match(/BEGIN:VEVENT/g)?.length,1);
+  assert.doesNotMatch(before.text,/confidential|visible|owner/);
+  const tag=before.headers.etag;
+  await get('head').expect(200).expect('ETag',tag);
+  await get().set('If-None-Match',tag).expect(304);
+  const uid=before.text.match(/UID:.+/)[0];
+  store.set(path('tasks','test'),{...task,dueAt:'2026-12-18T13:30:00Z',version:2});
+  const moved=await get().set('If-None-Match',tag).expect(200);
+  assert.ok(moved.text.includes(uid) && moved.text.includes('SEQUENCE:2') && moved.text.includes('20261218T133000Z'));
+  for(const state of ['Completed','Cancelled']) {
+    store.set(path('tasks','test'),{...task,state});
+    assert.doesNotMatch((await get().set('If-None-Match',tag).expect(200)).text,/VEVENT/);
+    store.set(path('tasks','test'),{...task,version:4});
+    assert.ok((await get().expect(200)).text.includes(uid));
+  }
+  for(const edit of [{assignedToUid:'other'},{archived:true},{doNotContact:true}]) {
+    store.set(path('leads','visible'),{assignedToUid:'owner',...edit});
+    assert.doesNotMatch((await get().set('If-None-Match',tag).expect(200)).text,/VEVENT/);
+  }
+  store.set(path('members','owner'),{...owner,active:false});
+  await get().set('If-None-Match',tag).expect(404);
+  store.set(path('members','owner'),owner);
+  const rotated=await feed((await change('rotate',1).expect(200)).body.url);
+  await get().expect(404);
+  await rotated().expect(200);
+  store.set(gate,{privacyVerified:false});
+  await rotated().expect(404);
+  await change('revoke',2).expect(200);
+  store.set(gate,{privacyVerified:true});
+  await rotated().expect(404);
+  for(let i=0;i<60;i++) await request(app).get('/api/v1/calendar/feed');
+  await rotated().expect(429);
+});

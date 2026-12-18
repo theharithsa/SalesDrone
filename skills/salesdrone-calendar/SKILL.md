@@ -1,6 +1,6 @@
 ---
 name: salesdrone-calendar
-description: "Maintain the SalesDrone Calendar and private iCalendar snapshots. Use for date-range navigation, calendar exports and provider compatibility. Task editing and reminder delivery belong to Tasks."
+description: "Maintain the SalesDrone Calendar and private iCalendar snapshots and subscriptions. Use for date-range navigation, calendar exports and provider compatibility. Task editing and reminder delivery belong to Tasks."
 ---
 
 # SalesDrone CalendarService
@@ -12,6 +12,8 @@ CalendarService is part of the existing Firebase API and workspace, with no sepa
 ## Primary API ownership
 
 - GET /api/v1/calendar/snapshot
+- GET /api/v1/calendar/subscription
+- POST /api/v1/calendar/subscription
 
 The Calendar gets visible workspace work from the existing Tasks-owned
 GET /api/v1/tasks. The due range uses the saved display timezone, an inclusive
@@ -43,6 +45,16 @@ IDs or comments. The downloaded file is a snapshot. A client controls imports
 and alerts. Live subscriptions stay under [#273](https://github.com/theharithsa/SalesDrone/issues/273)
 until privacy and provider checks pass.
 
+## Subscription safety
+
+Pre-production only. Recheck the Log Router and successful and rejected
+probe markers in every sink and Dynatrace before setting the operational
+privacy flag. See [the runbook](../../docs/observability.md#calendar-link-verification).
+A URL is a credential. Never include one in a screenshot, receipt, test log
+or issue. Link management uses the member route and atomic version checks.
+Feed reads validate a double hash and repeat all task checks before 304.
+Keep the download independent. Verify revocation in every client.
+
 ## Verify and deliver
 
 Use [calendar.test.js](../../functions/test/calendar.test.js) and real Auth/
@@ -50,5 +62,5 @@ Firestore tests in [emulator.integration.js](../../functions/test/emulator.integ
 Check event serialization, scope, timing, completion, empty downloads and
 request limits. Confirm synthetic import samples in Google Calendar, Apple
 Calendar and Outlook. Record measured reads and browser evidence in the
-[release plan](../../releases/2.19.0.json) and follow
+[release plan](../../releases/2.20.0.json) and follow
 [release readiness](../salesdrone-release-readiness/SKILL.md) and [FinOps](../salesdrone-finops/SKILL.md).

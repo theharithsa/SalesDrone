@@ -298,3 +298,11 @@ pre-production verification and rollback.
 
 [Release announcement preview](site/assets/screenshots/email-release-announcement-demo.jpg) · [Weekly digest preview](site/assets/screenshots/email-weekly-branded-demo.jpg) · [Dark-mode preview](site/assets/screenshots/email-weekly-dark-demo.jpg)
 or [review the email preferences on a phone](site/assets/screenshots/email-preferences-demo.jpg).
+
+### Calendar subscriptions · pre-production preview
+
+Calendar → Subscribe connects a private schedule to another calendar app
+after the [privacy gate](docs/observability.md#calendar-link-verification)
+passes. Download .ics remains a separate one-time export. Never share a link.
+
+![Calendar subscription preview using fictional data](site/assets/screenshots/calendar-subscription-demo.jpg)
