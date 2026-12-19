@@ -33,11 +33,23 @@ async function grid(name) {
       const el=document.querySelector('.table-viewport');
       const rows=Array.from(el.querySelectorAll('tbody tr'));
       const header=Array.from(el.querySelectorAll('th'),cell=>cell.getBoundingClientRect().left);
-      return {overflow:el.scrollWidth-el.clientWidth, height:rows[0].offsetHeight,
+      const bottom=Math.min(innerHeight,el.getBoundingClientRect().bottom);
+      const top=el.querySelector('thead').getBoundingClientRect().bottom;
+      const visible=rows.filter(row=>{
+        const bounds=row.getBoundingClientRect();
+        return bounds.top>=top-1 && bounds.bottom<=bottom+1;
+      });
+      return {overflow:el.scrollWidth-el.clientWidth, complete:visible.length,
+        uniform:rows.every(row=>row.offsetHeight===37),
+        pageOverflow:document.documentElement.scrollHeight-innerHeight,
         aligned:rows.every(row=>Array.from(row.children).every((cell,i)=>Math.abs(header[i]-cell.getBoundingClientRect().left)<1))};
     })()`);
     console.log(name, width, info);
-    assert.ok(info.overflow <= 1 && info.aligned && info.height === 44, name+' at '+width);
+    assert.ok(info.overflow <= 1 && info.aligned && info.uniform, name+' at '+width);
+    if (name==='Leads' || name==='Companies') {
+      assert.ok(info.pageOverflow<=1, name+' has a second scrollbar at '+width);
+      assert.ok(info.complete>=(width===1280 ? 14 : 17), name+' hides full rows at '+width);
+    }
     if(width===1280) await capture('laptop'+name);
   }
   await capture(name);

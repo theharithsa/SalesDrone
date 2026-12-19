@@ -193,16 +193,23 @@ select:disabled {
 }
 
 @media (min-width: 900px) and (pointer: fine) {
-  .material-field { gap: 6px; }
-  .material-field > .field-label { font-size: .8125rem; font-weight: 550; }
+  .material-field { gap: 4px; }
+  .material-field > .field-label { font-size: var(--md-type-caption); line-height: 1rem; font-weight: 550; }
   .material-field > input:not([type=checkbox]):not([type=radio]),
   .material-field > select, .material-field > textarea, select, select option {
     min-height: var(--field-height);
-    padding-block: 6px;
+    padding-block: 5px;
     font-size: var(--md-type-body);
-    line-height: 1.4286;
+    line-height: 1.428571;
     border-color: color-mix(in srgb, var(--line) 90%, var(--text));
   }
-  .material-field > textarea { min-height: 84px; }
-  .form-grid { gap: 16px; }
+  .material-field > textarea { min-height: 72px; }
+  .form-grid { gap: 12px 16px; }
+  .dialog :is(.check, .custom-choice-list label) { min-height: var(--control-height); }
+  .dialog .field-hint { font-size: var(--md-type-caption); line-height: 1.4; }
+  .dialog .form-footer { gap: 8px; }
+  .dialog .dialog-heading h2 { font-size: 1.25rem; line-height: 1.4; }
+  .dialog .dialog-heading p { margin-top: 4px; line-height: 1.43; }
+  .dialog .dialog-heading { margin-bottom: 12px; }
+  .dialog .form-footer { margin-top: 12px; }
 }

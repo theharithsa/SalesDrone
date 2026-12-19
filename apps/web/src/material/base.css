@@ -675,7 +675,7 @@ h4 {
   .dialog[data-placement] { transform: none; top: auto; animation: md-fade 160ms both; }
   .dialog.wide[data-placement=editor] {
     inset: 0 0 auto auto;
-    width: min(34rem, 78vw);
+    width: min(36rem, 78vw);
     height: calc(100dvh / var(--interface-scale, 1));
     max-height: none;
     padding: 0 24px;
@@ -685,7 +685,7 @@ h4 {
   }
   .dialog[data-placement=editor] .dialog-heading,
   .dialog[data-placement=editor] .form-footer {
-    position: sticky; z-index: 3; background: var(--panel); padding-block: 16px;
+    position: sticky; z-index: 3; background: var(--panel); padding-block: 12px;
   }
   .dialog[data-placement=editor] .dialog-heading { top: 0; }
   .dialog[data-placement=editor] .form-footer { bottom: 0; }

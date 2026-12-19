@@ -712,14 +712,14 @@
   }
   .dashboard-kpis > div, .dashboard-kpis > div:first-child, .team-page .team-kpi {
     background: var(--panel); color: var(--text); border: 0; border-radius: 0;
-    padding: 16px 20px; gap: 8px;
+    padding: 12px 16px; gap: 6px;
   }
   .dashboard-kpis > div + div, .team-page .team-kpi + .team-kpi { border-inline-start: 1px solid var(--line); }
-  .dashboard-kpis > div { grid-template-columns: auto 1fr; align-items: baseline; gap: 10px 12px; }
+  .dashboard-kpis > div { grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; }
   .dashboard-kpis > div > div, .dashboard-kpis > div:first-child > div { grid-column: 1/-1; color: var(--muted); }
-  .dashboard-kpis strong, .team-page .team-kpi strong { font-size: 1.8125rem; font-weight: 600; }
+  .dashboard-kpis strong, .team-page .team-kpi strong { font-size: 1.5rem; font-weight: 600; }
   .dashboard-brief {
-    padding: 14px 20px; gap: 14px; align-items: center; border: 0;
+    padding: 10px 16px; gap: 12px; align-items: center; border: 0;
     background: color-mix(in srgb, var(--accent) 7%, var(--panel));
   }
   .brief-orbit { background: none; width: 24px; height: 24px; }
@@ -744,7 +744,7 @@
   .dashboard-page .funnel-label { min-height: 0; font-size: var(--md-type-body); }
   @media (min-width: 1150px) {
     section.dashboard-sheet:not([hidden]) {
-      display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px;
+      display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px;
     }
     section.dashboard-sheet > :not(.dashboard-distribution) { grid-column: 1/-1; }
     section.dashboard-sheet > .dashboard-sheet:first-child,
@@ -768,4 +768,26 @@
     section.dashboard-sheet > .dashboard-distribution { display: block; grid-column: 2; grid-row: 2; }
     section.dashboard-sheet .chart-panel:nth-child(2) { grid-column: 1; grid-row: 2; }
   }
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  .dashboard-page .panel, .team-page :is(.team-chart,.team-members) { padding: 14px 16px; }
+  .dashboard-page :is(.chart-heading,.funnel-heading) { align-items: start; }
+  .dashboard-page :is(.chart-switch button, .trend-day-picker select) {
+    font-size: var(--md-type-label); min-height: var(--control-height); padding-block: 4px;
+  }
+  .dashboard-page .chart-switch { border-radius: var(--control-radius); }
+  .dashboard-page .dashboard-task { padding-block: 8px; gap: 8px; }
+  .dashboard-page :is(.chart-note,.funnel-heading p,.chart-heading p) {
+    font-size: var(--md-type-caption); line-height: 1.4; margin-block: 6px 0;
+  }
+  .dashboard-page .pipeline-funnel .funnel-heading {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(10rem,36%); gap: 12px;
+  }
+  .dashboard-page .dashboard-category-control label { font-size: var(--md-type-caption); gap: 4px; }
+  .dashboard-page .dashboard-category-control select { max-width: 100%; }
+  .dashboard-page .dashboard-sheet .dashboard-bottom-grid { gap: 12px; }
+  .dashboard-page .dashboard-sheet > .dashboard-sheet:first-child { gap: 12px; }
+  .dashboard-page .dashboard-sheet .chart-heading { flex-wrap: wrap; gap: 8px; }
+  .dashboard-page .chart-panel .chart-note { margin-top: 8px; }
 }

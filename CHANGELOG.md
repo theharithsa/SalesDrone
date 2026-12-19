@@ -9,6 +9,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 ## [2.20.0] - 2026-12-18
 
 ### Changed
+- See more leads, companies and tasks at once on desktop. Search tasks beside the status tabs and view recent activity alongside lead details. The phone lead view keeps more room for activity and actions.
 - Account actions open beside the desktop sidebar or expand above your profile on phones. Workspace buttons use smaller icons and tighter spacing while keeping full phone tap areas.
 - Companies shows your accessible lead count, contact, latest call, owner and open shared tasks. Counts marked ≥ continue on the next page.
 - Review the pipeline beside outreach on Today. Use compact desktop tables, edit leads in a side panel, and find Settings directly in the sidebar. Existing column preferences are preserved.

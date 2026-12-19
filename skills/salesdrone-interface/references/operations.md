@@ -135,16 +135,20 @@ ImportReviewPanel shows paginated history and row candidate/current/incoming com
 
 ## Layout and typography recipes
 
-The v2 surface uses Material colour pairs, 16px body/forms, 14px labels/supporting,
-12px metadata and 32px page headlines (28px compact). Standard keeps self-hosted
+Use 14/20 desktop body and input text, 12px metadata, 16px section headings and
+20px page headlines. Phone form text stays at 16px. Standard keeps self-hosted
 Astryx Neutral Figtree; personal font choices remap the same roles.
 Caveat remains on sign-in conversation lettering. Phone identifiers stay monospace.
 Book mode remaps palette/type roles without changing geometry. No default global
 zoom reduction: retain the explicit personal scale setting with usable touch targets.
 
-Desktop uses a 232px drawer or 88px collapsed rail. Medium screens use the labelled
+Desktop uses a 216px drawer or 88px collapsed rail. Medium screens use the labelled
 rail; <600px uses a modal drawer and bottom navigation. Settings uses a section
-selector below 900px; table cards appear below 768px. Breakpoints serve content,
+selector below 900px. Phone tables keep their headers and scroll horizontally.
+Check whole screens at default scale. The synthetic demo should show 14 complete
+lead rows at 1280 × 800 and 17 at 1440 × 900 with no second vertical scrollbar.
+At 390 × 844 verify the activity tabs fit above bottom navigation on the sample
+lead. Keep taller rows possible with enlarged text and extra fields. Breakpoints serve content,
 not platform detection. Escape, focus restoration, skip link, reduced motion and
 local scrolling remain required. Keep SalesDrone and Avinya branding.
 

@@ -20,8 +20,14 @@ async function tap(selector) {
   // A drawer can still be moving after viewport/zoom changes. Hit its settled target.
   await js("Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect.getTiming().iterations)).map(a=>a.finished.catch(()=>{})))");
   if (selector.startsWith('.task-menu') || selector.startsWith('.task-reschedule')) {
-    await js("document.querySelector('.tasks-panel .table-viewport')?.scrollTo({left: 9999})");
-    await delay(180);
+    await js("document.querySelector('.tasks-panel .table-viewport')?.scrollTo({left: 9999, behavior: 'instant'})");
+    // Wait for the actual hit target after dismissing an editor or changing width.
+    await wait(`(() => {
+      const button = document.querySelector(${JSON.stringify(selector)});
+      if (!button) return false;
+      const r = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    })()`);
   }
   const box = await js(
     `(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing '+${JSON.stringify(selector)});let r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:'center',behavior:'instant'});r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`,
@@ -229,6 +235,16 @@ try {
   await wait('!!document.querySelector(".full-lead-page")');
   assert.equal(await js("document.querySelectorAll('.full-lead-page .detail-profile h1').length"), 1);
   evidence.push({case:'lead-record-heading', result:'passed'});
+  await js('window.scrollTo(0,0)');
+  await delay(300);
+  assert.ok(await js(`(() => {
+    const tabs=document.querySelector('.full-lead-page .lead-work-tabs');
+    const nav=document.querySelector('.bottom-nav');
+    return tabs.scrollWidth<=tabs.clientWidth+1 &&
+      tabs.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top &&
+      [...tabs.querySelectorAll('button')].every(b=>b.offsetHeight>=48 && b.offsetWidth>=44);
+  })()`), 'Lead activity tabs fit above navigation at 390px');
+  evidence.push({case:'lead-record-activity-tabs', width:390, result:'passed'});
   await wait('document.querySelectorAll(".combined-lead-timeline > li").length >= 4');
   assert.equal(await js('document.querySelector("#lead-tab-all").getAttribute("aria-selected")'), 'true');
   assert.deepEqual(

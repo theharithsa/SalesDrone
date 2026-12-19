@@ -1363,3 +1363,35 @@ button[role='switch'][aria-checked='true'] > span {
   .settings-page .field-layout-settings ol { gap: 0; }
   .settings-page .field-layout-settings li + li { border-top: 1px solid var(--line); }
 }
+
+@media (min-width: 900px) and (pointer: fine) {
+  .settings-page .settings-layout { gap: 16px; }
+  .settings-page .settings-section-header { margin-bottom: 12px; }
+  .settings-page .settings-content .panel { padding: 16px; }
+  .settings-page .settings-preference-fields { min-width: 0; }
+  .settings-page .settings-preference-fields :is(.field-hint, label:not(.checkbox-row) > small) {
+    margin-top: 4px; font-size: var(--md-type-caption); line-height: 1.4;
+  }
+  .settings-page .appearance-options { max-width: 28rem; margin: 8px 0 16px; gap: 4px; }
+  .settings-page .appearance-options button { padding: 5px 10px; gap: 6px; min-height: var(--control-height); border-radius: var(--control-radius); }
+  .settings-page .appearance-options button svg { width: 16px; height: 16px; }
+  .settings-page .accent-options { gap: 8px; }
+  .settings-page .accent-options .accent-option { min-height: 48px; padding: 6px 10px; border-radius: 6px; gap: 4px; }
+  .settings-page :is(.display-scale-settings,.interface-font-settings,.accent-settings) { padding-block: 12px; }
+  .settings-page .settings-save-actions { padding-top: 12px; margin-top: 12px; }
+  .settings-page .settings-layout .settings-subnav a { min-height: 32px; padding-block: 6px; }
+  .settings-page .settings-layout .settings-directory input[type=search] { min-height: 32px; }
+  @media (min-width: 1200px) {
+    .settings-page .settings-preference-fields:has(.appearance-options) {
+      display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 24px; align-items: start;
+    }
+    .settings-preference-fields :is(.display-scale-settings,.interface-font-settings) { grid-row: 3; margin: 0; }
+    .settings-preference-fields .display-scale-settings { grid-column: 1; }
+    .settings-preference-fields .interface-font-settings { grid-column: 2; }
+    .settings-preference-fields .accent-settings { grid-column: 1 / -1; grid-row: 2; }
+    .settings-preference-fields .lead-picture-switch { align-self: center; }
+    .settings-preference-fields .book-mode-control, .settings-preference-fields .timezone-field { margin-block: 12px 0; }
+    .settings-preference-fields #book-mode-help { grid-column: 1; }
+    .settings-preference-fields .timezone-field { grid-column: 2; grid-row: 4; }
+  }
+}

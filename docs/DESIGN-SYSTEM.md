@@ -37,11 +37,11 @@ Astryx Neutral uses Figtree for headings, body text and controls. Alternate font
 
 | Role | Size / line height | Use |
 | --- | --- | --- |
-| Headline | 24 / 32 | Page heading, one per view |
-| Title large | 20 / 28 | Dialog and section titles |
-| Title medium | 17 / 24 | Sub-sections and lead cards |
+| Headline | 20 / 28 | Page heading, one per view |
+| Title large | 18 / 25 | Dialog and section titles |
+| Title medium | 16 / 24 | Sub-sections and lead cards |
 | Body | 14 / 20 | Workspace and table rows |
-| Label | 14 / 20, medium | Actions, filters and field labels |
+| Label | 14 / 20, medium | Actions and filters |
 | Metadata | 12 / 20 | Dates and secondary identifiers |
 
 These are the default desktop sizes. Astryx adjusts them on compact touch screens. Use the [Astryx semantic type tokens](https://astryx.atmeta.com/docs/tokens) through the workspace roles. Keep the user’s root text size, font preferences and separate Book scale. On phones, replace navigation with account actions inside the same drawer. Close the drawer before opening a command or reminder dialog. Test touch targets with hit testing because a focusable control can still be obscured. Keep Send email accessible by name even where only the envelope fits.
@@ -59,7 +59,7 @@ Four palettes cover day/night and Book day/night. Text role pairs require >=4.5:
 Legacy variable names are aliases to these roles for functional component compatibility.
 
 Spacing uses a 4px grid. Field labels sit above the control and can wrap. Element and container radii use the Astryx theme tokens. Panels and dialogs use a visible neutral border. Filled primary, tonal, outlined and text buttons carry distinct emphasis.
-From 600px with a fine pointer, use 32px standard actions and 24px compact actions for repeated table commands and reorder controls. Use 14/20 medium labels, 16px icons and 6px corners. At desktop widths, use 36px minimum fields and 44px standard data rows. Let text scaling and long values increase the height. Keep touch actions at least 44px and preserve the existing 48px targets on phones.
+From 600px with a fine pointer, use 32px standard actions and 24px compact actions for repeated table commands and reorder controls. Use 14/20 medium labels, 16px icons and 6px corners. At 900px and above with a fine pointer, use 32px fields and 37px standard data rows including the divider. Use 12px horizontal cell padding. In the 100% demo, keep at least 14 complete leads at 1280 × 800 and 17 at 1440 × 900 with the footer visible. Check the complete view for a second scrollbar. Let text scaling and long values increase the height. Keep touch actions at least 44px and preserve the existing 48px targets on phones.
 
 Use the desktop rail to open Settings. Anchor account actions beside the expanded or collapsed sidebar without a backdrop or focus trap. In a phone drawer, expand actions directly above the profile. Escape closes the actions before the drawer. The lead editor opens against the right edge with a scrollable form and reachable save controls. The record keeps its saved card order. When the journey separates two cards, keep all three stacked.
 
@@ -76,7 +76,7 @@ JavaScript and yields as soon as the app or its recovery view is ready.
 
 ## Responsive composition
 
-- >=1200px: 220px drawer or user-collapsed 88px rail; lead conversation/details panes.
+- >=1200px: 216px pointer drawer or user-collapsed 88px rail; lead conversation/details panes.
 - 600–1199px: labelled 88px navigation rail. Lead inspection opens a dedicated record
   below 1001px; details stack after activity below that width.
 - <600px: modal navigation drawer, 64px bottom navigation (plus safe-area inset at 100% zoom) and full-width content.
@@ -125,11 +125,11 @@ rendering across browsers without inspecting them. References:
 The desktop lead table has its own focusable scroll region and native horizontal
 scrollbar. When columns overflow, a visible range control and previous/next buttons
 sit above the table; they reflect native wheel/trackpad scrolling and resize. These
-controls disappear when all columns fit and in the phone card layout. Do not rely
+controls disappear when all columns fit and stay reachable on narrow tables. Do not rely
 on macOS scrollbar visibility to make additional columns discoverable.
 
-The composer wrapper, not just the form's former parent, owns its inner spacing:
-24px on desktop and 16px inline on compact screens. All activity tabs keep aligned
+The inline comment form uses 14px horizontal padding on desktop and grows on
+focus or when populated. Keep the compact screen composer comfortable for touch. All activity tabs keep aligned
 section headings and content edges. Blade actions must stay on one line per button;
 wrap the action group onto another row when necessary.
 
@@ -236,7 +236,7 @@ Lead Hygiene shares the page-body wrapper: desktop 32px side gutters, intermedia
 
 ## Compact product navigation and Team
 
-The sidebar retains its 220px drawer / 88px rail but uses 36px pointer rows, 18px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently from branding and profile/utilities. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
+The sidebar uses a 216px desktop drawer / 88px rail with 32px pointer rows, 18px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently from branding and profile/utilities. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
 
 A lead opens as a dedicated page with the Comments tab active. Show Sales stage and Assigned to as read-only header values and keep their controls in Edit enquiry. Order the Journey, Details and Activity cards in the DOM so screen readers and keyboard navigation follow the same arrangement. Pointer dragging is confined to the grip, and move buttons offer an alternative. Use a brief Material easing on reposition and an immediate move under reduced motion.
 

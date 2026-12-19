@@ -184,15 +184,18 @@
   :root {
     --control-height: max(32px, 2rem);
     --compact-action: max(24px, 1.5rem);
-    --field-height: max(36px, 2.25rem);
+    --field-height: var(--control-height);
     --icon-size: var(--control-height);
     --control-radius: 6px;
   }
 }
 @media (min-width: 900px) and (pointer: fine) {
   :root {
-    --radius: var(--radius-element, 10px);
-    --workspace-gutter: clamp(20px, 2vw, 32px);
+    --workspace-gutter: 16px;
+    --md-type-headline: 1.25rem;
+    --md-type-title: 1.125rem;
+    --md-type-section: 1rem;
+    --radius: 8px;
   }
   :root:not([data-reading-mode="book"]):not([data-color-scheme="dark"]) {
     --md-sys-color-surface: #fff;
@@ -200,5 +203,12 @@
     --md-sys-color-on-surface: #19212c;
     --md-sys-color-on-surface-variant: #586373;
     --md-sys-color-outline-variant: #dfe4eb;
+  }
+}
+
+@media (max-width: 599px) {
+  :root:not([data-reading-mode=book]) {
+    --md-type-headline: 1.25rem;
+    --md-type-section: 1rem;
   }
 }

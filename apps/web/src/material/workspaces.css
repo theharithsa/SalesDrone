@@ -2780,3 +2780,49 @@ input[type='tel'] {
   .task-search:has(input:not(:placeholder-shown)) { display: flex; flex-basis: 100%; }
   .task-search input { min-width: 0; width: 100%; }
 }
+
+@media (min-width: 900px) and (pointer: fine) {
+  .leads-page .full-lead-page .lead-overview { margin-block: 8px 0; gap: 12px 24px; }
+  .leads-page .full-lead-page .detail-profile h1 { font-size: 1.25rem; line-height: 1.4; }
+  .leads-page .full-lead-page .lead-card-order { gap: 12px; }
+  .full-lead-page .lead-order-card .lead-card-heading { padding: 6px 14px; }
+  .full-lead-page .lead-order-card .lead-journey { padding: 0 14px 8px; }
+  .lead-order-card .lead-stage-path li { padding-bottom: 4px; }
+  .full-lead-page .lead-activity-area .lead-page-actions { padding: 4px 14px 8px; }
+  .full-lead-page .lead-work-panel .inline-comment-composer {
+    display: grid; grid-template-columns: minmax(0,1fr) auto;
+    align-items: center; gap: 6px 16px; padding: 12px 14px;
+  }
+  .inline-comment-composer > :is(label,textarea,.error,.composer-status) { grid-column: 1 / -1; }
+  .full-lead-page .inline-comment-composer #lead-inline-comment {
+    height: 3.5rem; min-height: 3.5rem; line-height: 1.43; resize: vertical;
+  }
+  .full-lead-page .inline-comment-composer #lead-inline-comment:is(:focus,:not(:placeholder-shown)) { min-height: 6rem; }
+  .full-lead-page .inline-comment-composer :is(label, .field-hint, .composer-footer) { margin: 0; font-size: .75rem; line-height: 1rem; }
+  .full-lead-page .inline-comment-composer .composer-footer { gap: 12px; }
+  .full-lead-page .lead-work-panel .lead-conversations { padding: 12px 14px; }
+  .full-lead-page .lead-work-panel .timeline { gap: 10px; margin-top: 8px; }
+  .full-lead-page .lead-work-panel .timeline-item { gap: 8px; }
+  .full-lead-page .lead-order-card .contact-info { padding: 4px 14px 12px; }
+  .full-lead-page .worksheet-details { gap: 4px; }
+  .full-lead-page .lead-score-panel { padding: 10px 14px; }
+}
+
+@media (max-width: 599px) {
+  .leads-page .full-lead-page .blade-header { padding: 6px 12px 10px; }
+  .leads-page .full-lead-page .lead-overview { margin-top: 4px; gap: 8px; }
+  .leads-page .full-lead-page .blade-workflow { padding-top: 6px; row-gap: 4px; }
+  .full-lead-page .blade-workflow .lead-header-score,
+  .full-lead-page .blade-workflow .lead-header-score .score-badge { min-height: 24px; }
+  .leads-page .full-lead-page .blade-body { margin-top: 8px; }
+  .full-lead-page .lead-card-order { gap: 8px; }
+  .full-lead-page .lead-order-card .lead-card-heading { padding: 0 12px; }
+  .full-lead-page .lead-order-card .lead-journey { padding: 0 12px 8px; }
+  .lead-order-card .lead-stage-path li { gap: 6px; padding-bottom: 6px; }
+  .full-lead-page .lead-activity-area .lead-page-actions { padding: 0 12px 8px; }
+  .full-lead-page .lead-activity-area .lead-work-tabs { padding-inline: 4px; }
+  .full-lead-page .lead-activity-area .lead-work-tabs button {
+    min-height: 48px; min-width: 44px; flex: 1 0 auto;
+    font-size: .875rem; padding: 8px 5px;
+  }
+}
