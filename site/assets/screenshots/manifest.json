@@ -442,12 +442,12 @@
   {
     "file": "journey-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "b0ac59a1ad45f6b2bb5fab8a56fca6453f6c646287eefe9a333c3e220a5b981f",
-    "capturedAt": "2026-11-28",
-    "viewport": "1920 x 1080 CSS pixels; isolated Chromium at 100% scale",
-    "capturePixels": "1920 x 1080",
-    "version": "2.15.0",
-    "review": "Wide lead detail with the stage path spanning the card and highlighting the current stage. Visually reviewed in the fictional demo. No customer data, credentials or live writes."
+    "sha256": "7618cbbef74f335abcb071e1b45f590c0f55f5b14567e60aba11d85cb5a1f91f",
+    "capturedAt": "2026-12-19T15:33:01.413Z",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1440 x 900",
+    "version": "2.20.0",
+    "review": "Reviewed the settled journey view with synthetic data in Chromium. Animation behavior is checked separately."
   },
   {
     "file": "import-fields-demo.jpg",
@@ -522,12 +522,12 @@
   {
     "file": "dashboard-stage-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "9b8e6e45a36c5d3e9e6ca350814f9c06ea13745574d2ef2ed9d21167c24cbfb9",
-    "capturedAt": "2026-11-07T20:39:23.891Z",
-    "viewport": "1440 x 800 CSS pixels; isolated Chromium at 100% scale",
-    "capturePixels": "1440 x 800",
-    "version": "2.10.3",
-    "review": "Reviewed fictional workspace capture. No customer records, credentials or server writes. Browser viewport, not physical-device certification."
+    "sha256": "a75e00ec83acb3d8e7330ca94e36e95846a410736e089801061e8ebf722b6e7f",
+    "capturedAt": "2026-12-19T15:32:42.005Z",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1440 x 900",
+    "version": "2.20.0",
+    "review": "Reviewed the settled dashboard-stage view with synthetic data in Chromium. Animation behavior is checked separately."
   },
   {
     "file": "dashboard-stage-mobile-demo.jpg",
@@ -1012,12 +1012,12 @@
   {
     "file": "workspace-tasks-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "fc8ec2e7cc376fa823462afdd1d049bd9f883d625a0efe4bc2bfe15245c35c42",
-    "capturedAt": "2026-12-19T15:13:33.778Z",
+    "sha256": "cac99f2799a2b928a36af59d6d7a9d1ac85e06bce7ec866a948ba6ca9bf62f2f",
+    "capturedAt": "2026-12-19T15:32:49.182Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Visually reviewed the synthetic Tasks table at desktop width in isolated Chromium."
+    "review": "Reviewed the settled workspace-tasks view with synthetic data in Chromium. Animation behavior is checked separately."
   },
   {
     "file": "mobile-tasks-table-demo.jpg",

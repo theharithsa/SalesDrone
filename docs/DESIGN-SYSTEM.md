@@ -67,6 +67,8 @@ Run `npm run review:desktop` with the isolated browser from `scripts/local-brows
 Focus rings are visible, 3px with offset. Reduced motion disables transitions; normal
 state changes use 160ms and entrances 240–260ms. Dragging follows the pointer directly.
 
+Use [Motion Mini](https://motion.dev/docs/animate) on the selected underline in lead activity and task status. Keep the labels and hit targets fixed. On fast keyboard changes, measure the current underline before cancelling its animation and adjust for display zoom. The selected button and focus change immediately. After a saved stage change, the destination dot briefly contracts to its normal size. Do not draw a path through unvisited stages. Pipeline bars scale from the left edge while exact counts stay visible. Respect reduced motion for all three and keep the same final state without animation support.
+
 On the signed-out homepage, a brief stagger introduces the hero and sign-in.
 Additional product screenshots enter once as they reach the viewport. Respect
 reduced motion for both these effects and anchor scrolling. Use paired screenshots
