@@ -103,7 +103,7 @@
         "On desktop, choose Edit lead to open a side panel. The lead stays visible while you edit. Save your changes or choose Cancel to return to the record.",
         "Your saved table layout takes priority. Use Reset to default in Columns and choose Apply to try the new layout. Your workspace controls which fields are available.",
         "Select Columns or the hidden column count above the table to choose your view. On phones, swipe across rows or use the arrows to reveal more fields.",
-        "Select the pencil beside a lead’s avatar to choose a shared icon. Choose Use default to restore the automatic icon, then save.",
+        "Select the picture or initials beside the lead name. Choose Upload photo or Replace photo, check the square preview and select Save photo. Without a photo you can also choose an illustration or Use default, then Save avatar.",
         "Open a lead, then choose Edit lead inside its details or full page to update an existing enquiry. Save against the current version; reload if another change caused a conflict. Separate enquiries may retain a shared contact while stage or other details change. Changing to another lead’s contact is still blocked."
       ],
       "details": [
@@ -112,7 +112,7 @@
         "Non-admin lead visibility follows workspace Reports & lead access policy and membership scope. Administrators can require assigned-only access. Filtering and exporting do not grant access to additional records.",
         "Do not contact pauses eligible outreach; a review flag means the contact should be checked before outreach. Archive removes a lead from ordinary active work and cancels pending outreach; it is not permanent deletion.",
         "On a phone, tap the funnel beside the title. Choose suggestions or type to narrow them. Tap Apply to update the list. Reset clears the draft, and Cancel keeps the current results. The magnifying glass opens a quick search.",
-        "Company name has its own optional column. You can hide lead photos and avatars in Settings → Appearance & time.",
+        "Company name has its own optional column. In Settings → Personal → Appearance & time, turn off Illustrated lead avatars to show name initials on leads without a photo. This saves immediately in this browser.",
         "To change Sales stage, select the current stage in the table, then choose a stage. The change saves immediately when you have edit access. Open the lead to edit its other details. If the customer-name column is hidden, press Enter or Space on the focused desktop row to open the lead.",
         "Infinite scrolling loads the next page automatically as you approach the bottom of the lead list. The initial live page requests up to 30 leads; sparse filtered scans may contain fewer results with another cursor. Loading continues until the API returns no cursor. Load more leads remains available as a keyboard/browser fallback; failures pause automatic loading and show Retry loading leads. Changing filters starts a fresh list. Demo mode uses 96 fictional leads, revealed 30 at a time.",
         "On mobile, New is the primary header action. Export Excel and permitted Import actions are under the three-dot More lead actions button. Search and Filters sit beside the title, so the lead list starts immediately below the header. Small screens shorten action labels, and large mobile counts use compact notation.",
@@ -239,8 +239,8 @@
         "Limits: 8 MiB per file and 50 active/pending files per lead. Supported: JPEG, PNG, GIF, WebP, PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, UTF-8 text and CSV. Executables, HTML and SVG are excluded. File extension, declared type, size and signature are checked. Files are stored, not malware-scanned or sent to AI.",
         "Pending reservations expire after one hour. Cleanup grants an additional hour before deleting expired pending bytes, protecting against late uploads. Explicit removal hides access immediately and waits an hour for physical deletion. Failed cleanup retries.",
         "Existing completed files follow the lead after reassignment. New/current authorized owners may download them; former assigned-only owners lose access. Only the reserving user can finish a pending upload, and assignment changes invalidate it.",
-        "Demo uploads stay in page memory and never go to Firebase. Leaving the Files tab clears demo files; demo upload success proves the interface only.",
-        "For a lead photo choose a JPEG, PNG or WebP. The browser uploads a square thumbnail. Remove the active photo to restore the selected icon. Older uploads remain in Files until removed."
+        "Demo uploads stay in page memory and never go to Firebase. Demo photos last until you exit the demo. Other demo attachments clear when you leave Files.",
+        "For a lead photo, select the picture beside the name and choose a JPEG, PNG or WebP. To remove it, open Files and confirm removal of the active lead photo. The lead returns to its illustration or initials. Older uploads remain in Files until removed."
       ],
       "faq": [
         [
@@ -714,7 +714,7 @@
         "Body and editable text use a 16px default, with 14px supporting text, 13px desktop table data and 12px metadata. Phone tables keep the identity visible while other fields scroll. Standard font families are unchanged. Book mode uses its own handwriting. Sizes scale with browser text preferences.",
         "A lead opens its dedicated page on desktop and mobile. The lead table, journey and activity tabs can scroll within their own sections.",
         "Dialogs and Settings forms select columns by their own available width. Dashboard labels remain readable independently of chart geometry. Keyboard focus, reduced motion and 44px control targets remain available.",
-        "Standard uses Astryx Neutral’s Figtree typeface for headings and text. Inter and Source Sans 3 offer sans-serif alternatives; Lora is an editorial serif. Book mode uses its own handwriting and restores your saved selection when turned off. Branding, phone numbers and technical code are protected. Unsupported characters use system fallbacks.",
+        "Standard uses Astryx Neutral’s Figtree typeface for headings and text. Inter, Source Sans 3 and Open Sans also style controls. Serif and handwritten options style notes and messages while navigation and controls keep Figtree. Book mode uses its own handwriting and restores your saved selection when turned off. Branding, phone numbers and technical code are protected. Unsupported characters use system fallbacks.",
         "Settings > Appearance & time > Display zoom offers 85%, 90%, 100%, 110% or 125%. Save changes applies it on phones, tablets and desktops. Touch targets stay usable when making the content smaller. Browser and pinch zoom remain available; choose 100% to reset. This is personal and does not change permissions or lead data.",
         "Phone screens use a compact 56px header and 64px bottom navigation at 100% zoom, plus device safe-area padding. The workspace header has no Avinya logo beside the theme control. The sign-in landing page shows SalesDrone branding and the theme control; sidebar attribution remains. Larger saved zoom can increase control size."
       ],

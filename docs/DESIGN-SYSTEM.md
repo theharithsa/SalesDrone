@@ -33,7 +33,7 @@ another global refresh/override file or mix the v1 cascade into this entry.
 ## Typography
 
 Default root is 16px, using rem roles so browser text preferences and zoom work.
-Astryx Neutral uses Figtree for headings, body text and controls. Alternate fonts change the same roles.
+Astryx Neutral uses Figtree for headings, body text and controls. Inter, Source Sans 3 and Open Sans can replace it across the workspace. Serif and handwriting choices apply to reading and editing content. Keep navigation, settings, labels, headers and buttons in Figtree with those choices. Book mode retains its own typography. Use filled primary buttons for main actions, tinted companions for related actions, outlined alternatives and error colors for removal.
 
 | Role | Size / line height | Use |
 | --- | --- | --- |

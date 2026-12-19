@@ -1632,6 +1632,7 @@ export default function App({ onReady }: { onReady: () => void }) {
   const accountName = demo ? 'Demo User' : session?.identity.name || 'My profile';
   const workspaceName = demo ? 'Demo workspace' : preproductionBuild ? 'SalesDrone pre-prod' : 'SalesDrone';
   const accountRole = compact ? undefined : 'menuitem';
+  const [demoReset, setDemoReset] = useState(0);
   const tableOwner=session?.identity.uid || 'demo';
   const tasksTable=useWorkspaceTable('tasks',taskColumns,'title',tableOwner);
   const loadedTasks = (
@@ -1690,7 +1691,7 @@ export default function App({ onReady }: { onReady: () => void }) {
       signIn={<section className="login-card" id="sign-in" aria-labelledby="sign-in-title" tabIndex={-1}>
         <h2 id="sign-in-title">Sign in to SalesDrone</h2>
         <p>Use the Google account approved by your workspace Admin.</p>
-        <button className="button google-button" type="button" disabled={sessionBusy} onClick={() => authAction()}>
+        <button className="button primary google-button" type="button" disabled={sessionBusy} onClick={() => authAction()}>
           {sessionBusy ? <LoaderCircle className="spin" size={18} /> : <GoogleIcon />}
           Continue with Google
         </button>
@@ -1698,7 +1699,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           Having trouble? Use redirect sign-in
         </button>
         <div className="login-divider">or try it with sample data</div>
-        <button className="button demo-button" type="button" onClick={openDemo}>
+        <button className="button tonal demo-button" type="button" onClick={openDemo}>
           Explore the demo <ArrowRight size={16} aria-hidden="true" />
         </button>
         <ErrorMessage error={error} />
@@ -1706,7 +1707,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     />;
   }
   return (
-    <TableOwner.Provider value={tableOwner}><LeadAppearanceProvider key={tableOwner} owner={tableOwner}>
+    <TableOwner.Provider value={tableOwner}><LeadAppearanceProvider key={demo ? 'demo:' + demoReset : tableOwner} owner={tableOwner}>
     <div
       className={'app-shell ' + (sidebarCollapsed ? 'sidebar-collapsed' : '')}
     >
@@ -1933,6 +1934,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                     demoRef.current.activities,
                   ),
                 );
+                setDemoReset(n => n + 1);
                 notify('Demo reset.');
               }}
             >
@@ -2273,7 +2275,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                         onBack={closeLead}
                         onEmail={canEmailBeta && can('leads:edit') && selected.email && !selected.doNotContact &&
                           !selected.needsReview && !selected.archived ? () => {
-                            setEmailTarget({ lead: { id: selected.id, name: selected.name || selected.company || 'Unnamed lead', avatarId: selected.avatarId } });
+                            setEmailTarget({ lead: { id: selected.id, name: selected.name || selected.company || 'Unnamed lead', avatarId: selected.avatarId, photoId: selected.photoId } });
                             go('email');
                           } : undefined}
                         onEdit={can('leads:edit') ? () => setModal('edit') : undefined}
@@ -2283,6 +2285,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                       <div className="detail-profile">
                         <LeadAvatarEditor key={selected.id} lead={selected}
                           editable={!!can('leads:edit') && !selected.archived}
+                          upload={{ demo, request, onPhotoChanged: () => void refresh() }}
                           onSave={change => saveLeadAvatar(selected, change)} />
                         <h1>
                           <LeadName name={selected.name} detail />
@@ -2426,7 +2429,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                                   </div>
                                 ))}
                               {!fieldOptions.hiddenFields.includes('email') ? (
-                                <div>
+                                <div className="lead-email-field">
                                   <dt>
                                     {labelFor(fieldOptions, 'email', 'Email')}
                                   </dt>
@@ -2489,7 +2492,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                               {can('activities:write') ? (
                                 <>
                                   <button
-                                    className="button"
+                                    className="button primary"
                                     disabled={
                                       selected.doNotContact ||
                                       selected.needsReview ||
@@ -2503,7 +2506,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                               ) : null}
                               {can('tasks:write') ? (
                                 <button
-                                  className="button"
+                                  className="button tonal"
                                   onClick={() => setModal('task')}
                                 >
                                   <Bell size={16} /> Remind me
@@ -2861,13 +2864,13 @@ export default function App({ onReady }: { onReady: () => void }) {
                           ) : null}
                           {routeLeadId && leadTab === 'files' ? (
                             <LeadFiles
-                              key={'files:' + selected.id}
+                              key={'files:' + selected.id + ':' + selected.photoId}
                               photoId={selected.photoId}
                               onPhotoChanged={()=>void refresh()}
                               leadId={selected.id}
                               request={request}
                               demo={demo}
-                              canEdit={!!can('leads:edit')}
+                              canEdit={!!can('leads:edit') && !selected.archived}
                             />
                           ) : null}
                           {routeLeadId && leadTab === 'tasks' ? (

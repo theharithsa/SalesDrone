@@ -427,6 +427,11 @@
   color: var(--muted);
   pointer-events: none;
 }
+.email-beta .lead-avatar {
+  width: 24px;
+  height: 24px;
+  margin-inline-end: 6px;
+}
 .email-beta .astryx-button, .email-beta-form .astryx-button {
   min-height: var(--control-height);
 }

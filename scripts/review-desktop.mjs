@@ -81,6 +81,17 @@ try {
   await js("localStorage.removeItem('salesdrone.sidebarCollapsed');localStorage.setItem('salesdrone.guestDisplayScale','100');localStorage.setItem('salesdrone.guestBookMode','false');localStorage.setItem('salesdrone.theme','light')");
   await nav('/');
   await capture('login');
+  const signInContrast = await js(`(() => {
+    const style = getComputedStyle(document.querySelector('.google-button'));
+    const luminance = color => color.match(/[0-9.]+/g).slice(0, 3).reduce((sum, channel, index) => {
+      const s = Number(channel) / 255;
+      const linear = s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+      return sum + linear * [.2126, .7152, .0722][index];
+    }, 0);
+    const values = [style.backgroundColor, style.color].map(luminance);
+    return (Math.max(...values) + .05) / (Math.min(...values) + .05);
+  })()`);
+  assert.ok(signInContrast >= 4.5, 'Google sign-in text contrast ' + signInContrast);
   await click('.demo-button');
   await wait('!!document.querySelector(".dashboard-kpis")');
   await capture('Today');
@@ -151,6 +162,26 @@ try {
   await click('.settings-directory a[href*="section=appearance"]');
   await wait('!!document.querySelector(".settings-subnav [aria-current=page]")');
   await capture('appearance');
+  const styleAudit = await js(`(() => {
+    const root = document.documentElement;
+    const original = root.dataset.fontStyle;
+    const failures = [];
+    const picker = document.querySelector('[aria-describedby=interface-font-help]');
+    for (const option of picker.options) {
+      root.dataset.fontStyle = option.value;
+      const nodes = document.querySelectorAll('.appearance-options button, .sidebar .nav-item, .settings-page h1, .settings-page select');
+      for (const node of nodes) {
+        const style = getComputedStyle(node);
+        if (/Serif|Hand|Caveat|Lora/.test(style.fontFamily) || parseFloat(style.fontSize) < 12)
+          failures.push([option.value, node.tagName, style.fontFamily, style.fontSize]);
+      }
+    }
+    if (original === undefined) delete root.dataset.fontStyle;
+    else root.dataset.fontStyle = original;
+    return { failures, fonts: picker.options.length };
+  })()`);
+  assert.equal(styleAudit.fonts, 8);
+  assert.deepEqual(styleAudit.failures, []);
   await page('Leads');
   await grid('Leads');
   await click('.lead-collection-actions .primary');

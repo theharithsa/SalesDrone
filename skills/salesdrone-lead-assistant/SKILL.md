@@ -9,7 +9,7 @@ Read [the shared contract](../SHARED.md) and [release readiness](../salesdrone-r
 
 ## Implementation status
 
-Implementation for enhancement #96; production readiness is gated by release evidence.
+Scoped result rows may include photoId. Keep images outside model input.
 Follow [the agent plan](../../docs/LEAD-ASSISTANT-AGENT-PLAN.md) before publication.
 Production availability is recorded by the verified PR and release workflow.
 The access, retention and analytics contract is in [the feature contract](../../docs/LEAD-RESEARCH-CONTRACT.md).

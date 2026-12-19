@@ -4,6 +4,12 @@ export const leadAvatarIds = Array.from({ length: 25 }, (_, index) =>
 
 export const leadAvatarId = lead => leadAvatarIds.includes(lead?.avatarId) ? lead.avatarId : null;
 
+// Include only a reference on authorized lead summaries. The content route
+// independently checks current lead access before returning private bytes.
+export function leadPicture(lead) {
+  return { avatarId: leadAvatarId(lead), ...(lead?.photoId ? { photoId: lead.photoId } : {}) };
+}
+
 export function publicLead(lead) {
   const { avatarEdit, ...record } = lead;
   return { ...record, avatarId: leadAvatarId(lead) };

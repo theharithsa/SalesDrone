@@ -825,9 +825,15 @@
       "automatedTests": [
         "functions/test/bulk-and-files.test.js",
         "functions/test/emulator.integration.js",
+        "apps/web/test/lead-picture.test.tsx",
         "tests/lead-workspace.test.ts"
       ],
       "manualCases": [
+        {
+          "id": "LEAD-PICTURE-01",
+          "fixture": "Synthetic lead and PNG in isolated demo",
+          "expected": "Disable illustrations. Click initials, preview a square crop and save. Verify the photo in the header and list with either preference. Remove the active file to restore initials when illustrations are off."
+        },
         {
           "id": "ATTACHMENTS-01",
           "fixture": "Fictional text/PDF/image only; guest memory or demo-salesdrone emulator",

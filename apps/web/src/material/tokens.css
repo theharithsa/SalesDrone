@@ -34,13 +34,15 @@
   --md-sys-motion-short: 160ms;
   --md-sys-motion-medium: 260ms;
   --heading-font: var(--body-font);
-  --body-font: 'Figtree Variable', system-ui, sans-serif;
+  --interface-font: 'Figtree Variable', system-ui, sans-serif;
+  --body-font: var(--interface-font);
+  --reading-font: var(--body-font);
   --mono-font: ui-monospace, SFMono-Regular, Consolas, monospace;
   /* Resolve Astryx's semantic scale once, keeping personal and Book mode overrides. */
   --md-type-headline: var(--text-heading-1-size, 1.5rem);
   --md-type-title: var(--text-heading-2-size, 1.25rem);
   --md-type-section: var(--text-heading-3-size, 1.0625rem);
-  --md-type-body: var(--text-body-size, 0.875rem);
+  --md-type-body: var(--font-size-sm, .875rem);
   --md-type-supporting: var(--text-supporting-size, 0.75rem);
   --md-type-label: var(--text-label-size, 0.875rem);
   --md-type-caption: var(--text-supporting-size, 0.75rem);
@@ -160,8 +162,7 @@
   --heading-font: var(--body-font);
 }
 :root:not([data-reading-mode='book'])[data-font-style='lora'] {
-  --body-font: 'Lora Variable', Georgia, serif;
-  --heading-font: var(--body-font);
+  --reading-font: 'Lora Variable', Georgia, serif;
 }
 @supports (zoom: 1) {
   :root {
@@ -198,7 +199,7 @@
 @media (min-width: 900px) and (pointer: fine) {
   :root {
     --workspace-gutter: 16px;
-    --md-type-headline: 1.125rem;
+    --md-type-headline: 1.25rem;
     --md-type-title: 1rem;
     --md-type-section: .875rem;
     --radius: 8px;

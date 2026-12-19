@@ -46,7 +46,7 @@ type Activity = {
   outcome: string | null;
   createdAt: string;
   revision: number;
-  lead: { id: string; name: string; avatarId?: string | null };
+  lead: { id: string; name: string; photoId?: string | null; avatarId?: string | null };
 };
 export default function TeamPage({
   request,
@@ -526,7 +526,7 @@ export default function TeamPage({
                       <li key={a.id}>
                         <div>
                           <a className="lead-avatar-inline" href={"/leads/" + encodeURIComponent(a.lead.id)}>
-                            <LeadAvatar leadId={a.lead.id} avatarId={a.lead.avatarId} />
+                            <LeadAvatar leadId={a.lead.id} name={a.lead.name} photoId={a.lead.photoId} avatarId={a.lead.avatarId} />
                             {a.lead.name}
                           </a>
                           <span>

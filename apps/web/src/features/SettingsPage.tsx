@@ -386,20 +386,14 @@ export default function SettingsPage({
           ) : null}
           {preferenceEditor ? (
             <section className="panel">
-              <div className="section-heading">
-                <div>
-                  <h2>
-                    {section === 'appearance'
-                      ? 'Display and regional settings'
-                      : 'Reminders from your notes'}
-                  </h2>
-                  <p>
-                    {section === 'appearance'
-                      ? 'Use your system preference or choose your own.'
-                      : 'Set defaults for automatic follow-ups.'}
-                  </p>
+              {section === 'reminders' && (
+                <div className="section-heading">
+                  <div>
+                    <h2>Reminders from your notes</h2>
+                    <p>Set defaults for automatic follow-ups.</p>
+                  </div>
                 </div>
-              </div>
+              )}
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -409,31 +403,34 @@ export default function SettingsPage({
                 <fieldset className="settings-preference-fields" disabled={submit.busy}>
                 {section === 'appearance' ? (
                   <>
-                    <LeadAppearanceSwitch/>
-                    <div className="appearance-options">
-                      {[
-                        ['system', Monitor, 'System'],
-                        ['light', Sun, 'Light'],
-                        ['dark', Moon, 'Dark'],
-                      ].map(([value, Icon, label]) => {
-                        const I = Icon as typeof Monitor;
-                        return (
-                          <button
-                            key={String(value)}
-                            type="button"
-                            aria-pressed={appearance === value}
-                            className={appearance === value ? 'selected' : ''}
-                            onClick={() =>
-                              setAppearance(value as typeof appearance)
-                            }
-                          >
-                            <I size={22} />
-                            {String(label)}
-                            {appearance === value ? <Check size={14} /> : null}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <section aria-label="Theme">
+                      <h3>Theme</h3>
+                      <div className="appearance-options">
+                        {[
+                          ['system', Monitor, 'System'],
+                          ['light', Sun, 'Light'],
+                          ['dark', Moon, 'Dark'],
+                        ].map(([value, Icon, label]) => {
+                          const I = Icon as typeof Monitor;
+                          return (
+                            <button
+                              key={String(value)}
+                              type="button"
+                              aria-pressed={appearance === value}
+                              className={appearance === value ? 'selected' : ''}
+                              onClick={() =>
+                                setAppearance(value as typeof appearance)
+                              }
+                            >
+                              <I size={22} />
+                              {String(label)}
+                              {appearance === value ? <Check size={14} /> : null}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                    <LeadAppearanceSwitch />
                     <section className="accent-settings" aria-labelledby="accent-heading">
                       <h3 id="accent-heading">Accent palette</h3>
                       <div className="accent-options">
@@ -457,7 +454,7 @@ export default function SettingsPage({
                     >
                       <h3 id="display-scale-heading">Display scale</h3>
                       <label>
-                        Display zoom
+                        <span className="sr-only">Display zoom</span>
                         <select
                           value={displayScale}
                           onChange={(e) =>
@@ -480,9 +477,7 @@ export default function SettingsPage({
                         </select>
                       </label>
                       <p className="field-hint" id="display-scale-help">
-                        Applies after saving on phones, tablets and desktops.
-                        Touch controls retain a usable minimum size. Browser and
-                        pinch zoom remain available. Choose 100% to reset.
+                        Choose 100% to reset. You can still use browser zoom.
                       </p>
                     </section>
                     <section
@@ -491,7 +486,7 @@ export default function SettingsPage({
                     >
                       <h3 id="interface-font-heading">Interface font</h3>
                       <label>
-                        Font style
+                        <span className="sr-only">Font style</span>
                         <select
                           value={fontStyle}
                           onChange={(e) =>
@@ -501,7 +496,7 @@ export default function SettingsPage({
                         >
                           {interfaceFonts.map((font) => (
                             <option key={font.id} value={font.id}>
-                              {font.label} — {font.description}
+                              {font.label}
                             </option>
                           ))}
                         </select>
@@ -518,10 +513,8 @@ export default function SettingsPage({
                         <small>Customer activity · 10:30 am · 0123456789</small>
                       </div>
                       <p id="interface-font-help" className="field-hint">
-                        Preview only until you save. Personal to your account.
-                        Branding and phone-number fonts stay consistent. Book
-                        mode uses its own handwriting fonts; your choice returns when
-                        Book mode is off.
+                        Serif and handwriting styles apply to comments, messages and notes.
+                        Controls stay in a clear sans serif. Book mode uses its own lettering.
                       </p>
                     </section>
                     <label className="book-mode-control">
@@ -531,7 +524,7 @@ export default function SettingsPage({
                       <span>
                         <strong>Book mode</strong>
                         <small>
-                          A handwritten notebook for your workspace, with section tabs, paper pages and a lead index.
+                          Use handwritten pages, section tabs and a lead index.
                         </small>
                       </span>
                       <input
@@ -544,8 +537,7 @@ export default function SettingsPage({
                       />
                     </label>
                     <p id="book-mode-help" className="field-hint">
-                      Personal to you. Choose Save changes to apply; turning it
-                      off restores your selected interface font.
+                      Turn off Book mode to restore your chosen font.
                     </p>
                     <label className="timezone-field">
                       Display timezone

@@ -1,4 +1,4 @@
-import { leadAvatarId, leadEvidenceVersion } from './lead-avatars.js';
+import { leadPicture, leadEvidenceVersion } from './lead-avatars.js';
 import { DAY_MS, MINUTE_MS } from './durations.js';
 import { isoNow } from './clock.js';
 import { dashboardGrouping } from './dashboard-grouping.js';
@@ -264,11 +264,11 @@ export async function dashboardSnapshot(
     trend,
     workload,
     scoreDistribution: config ? distribution : [],
-    priority: priority.map(item => ({ ...item, avatarId: leadAvatarId(map.get(item.leadId)) })),
+    priority: priority.map(item => ({ ...item, ...leadPicture(map.get(item.leadId)) })),
     tasks: taskContext.map((t) => ({
       ...t,
       leadName: map.get(t.leadId)?.name || null,
-      ...(t.leadId ? { avatarId: leadAvatarId(map.get(t.leadId)) } : {}),
+      ...(t.leadId ? leadPicture(map.get(t.leadId)) : {}),
     })),
     aiContext: {
       asOf: now,

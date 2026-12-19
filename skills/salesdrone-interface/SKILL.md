@@ -25,7 +25,7 @@ Read [SHARED.md](../SHARED.md), [design system](../../docs/DESIGN-SYSTEM.md) and
 
 ## Primary API ownership
 
-UI uses the owning modules’ versioned API through lib/api.ts. LeadAvatar uses authorized detail and confirmed saves. Staff photos remain separate.
+UI uses the owning modules’ versioned API through lib/api.ts. LeadAvatar prefers photos over icons or initials. Use sans controls with serif or handwritten notes outside Book mode.
 
 ## Data and invariants
 

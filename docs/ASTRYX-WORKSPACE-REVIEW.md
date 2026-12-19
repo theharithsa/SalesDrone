@@ -12,6 +12,14 @@ The workspace uses one neutral theme, surface hierarchy and control scale. The a
 | Lead Hygiene and Assistant | Shared page margins, panels and composer styling. Existing scope and loading behavior apply. |
 | Email Beta | Folder list, conversation preview and reading pane on wide layouts. Narrow layouts open the conversation separately. The composer keeps recipient and subject visible, with labelled icon buttons and keyboard send. |
 
+## Shared typography and action hierarchy
+
+Check the public sign-in contrast and signed-in controls with a saved serif font.
+Body controls use the interface typeface. Book mode keeps its handwriting.
+With illustrations off, verify centred initials in tables, the full clickable
+portrait in the header and an uploaded photo after navigating away and back.
+Use synthetic images only. Check the Files toolbar at 320px and desktop widths.
+
 ## Control sizes and navigation
 
 Issue #363 used the synthetic workspace in Chromium at standard scale. The measurements below use CSS pixels. Field height includes the border. Search height includes its wrapper.

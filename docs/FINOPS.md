@@ -166,7 +166,7 @@ provider refresh intervals and reads before production approval.
 
 ## Workspace tables and lead data
 
-The choice dictionary adds a settings read to independent choice-backed queries. Transactions share a snapshot. The tables only request another page near their last row. Photo downloads start on visibility and use private file reads. Hiding lead pictures suppresses these reads.
+The choice dictionary adds a settings read to independent choice-backed queries. Transactions share a snapshot. The tables only request another page near their last row. Photo downloads start on visibility and use private file reads. One authenticated content request starts per visible mounted photo, up to 128 KiB each. Toggling illustrations does not repeat that request. Shared summaries reuse authorized rows. Initials need no network reads. Previewing the crop is local. Saving uses the existing reservation and content requests followed by a workspace refresh.
 
 Table filter suggestions use the field catalog, permitted member directory and
 source values already in memory. Typing, arrow navigation and editing a draft

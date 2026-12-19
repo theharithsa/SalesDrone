@@ -842,7 +842,7 @@ export default function DashboardPage({
                           : 'due-marker'
                       }
                     >
-                      {t.leadId ? <LeadAvatar leadId={t.leadId} avatarId={t.avatarId} /> : <Clock size={16} />}
+                      {t.leadId ? <LeadAvatar leadId={t.leadId} name={t.leadName} photoId={t.photoId} avatarId={t.avatarId} /> : <Clock size={16} />}
                     </span>
                     <span>
                       <strong>{t.title}</strong>
@@ -878,7 +878,7 @@ export default function DashboardPage({
                   >
                     <span className="priority-score">{p.score}</span>
                     <span>
-                      <strong className="lead-avatar-inline"><LeadAvatar leadId={p.leadId} avatarId={p.avatarId} />{p.name}</strong>
+                      <strong className="lead-avatar-inline"><LeadAvatar leadId={p.leadId} name={p.name} photoId={p.photoId} avatarId={p.avatarId} />{p.name}</strong>
                       <small>
                         {p.band}
                         {p.hasRisk ? ' · Reported risk' : ''}

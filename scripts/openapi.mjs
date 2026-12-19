@@ -237,6 +237,7 @@ schemas.LeadScore = {
     band: { type: 'string' },
   },
 };
+const photoId = { type: ['string', 'null'], description: 'Private lead photo attachment. Retrieve through authenticated attachment content.' };
 const avatarId = {
   type: ['string', 'null'],
   enum: [...leadAvatarIds, null],
@@ -268,8 +269,8 @@ schemas.Dashboard = {
     coverage: { type: 'object' },
     trend: { type: 'array', items: { type: 'object' } },
     stages: { type: 'array', items: { type: 'object' } },
-    tasks: { type: 'array', items: { type: 'object', properties: { leadId: { type: ['string', 'null'] }, avatarId } } },
-    priority: { type: 'array', items: { type: 'object', properties: { leadId: { type: 'string' }, avatarId } } },
+    tasks: { type: 'array', items: { type: 'object', properties: { leadId: { type: ['string', 'null'] }, avatarId, photoId } } },
+    priority: { type: 'array', items: { type: 'object', properties: { leadId: { type: 'string' }, avatarId, photoId } } },
   },
 };
 schemas.DashboardBrief = {
@@ -431,7 +432,7 @@ schemas.Lead = object(
   {
     ...schemas.LeadInput.properties,
     avatarId,
-    photoId: {type:['string','null'], description:'Private lead photo attachment. Retrieve through authenticated attachment content.'},
+    photoId,
     id: string,
     version: integer,
     assignedToUid: { type: ['string', 'null'] },
@@ -798,9 +799,9 @@ const researchTheme={type:'object',required:['label','evidence'],properties:{lab
 schemas.ResearchScan={type:'object',required:['id','status','version'],properties:{id:{type:'string'},status:{type:'string',enum:['Pending','Running','Completed','Stale','Deleting']},version:{type:'integer'},scanned:{type:['integer','null']},findings:{type:['integer','null']},createdAt:{type:'string'},updatedAt:{type:'string'},summaryStatus:{type:['string','null'],enum:['Pending','Completed','Failed',null]},summary:{type:['object','null'],properties:{themes:{type:'array',items:researchTheme},sampledFindings:{type:'integer'},totalFindings:{type:'integer'}}}}};
 schemas.TeamMember={type:'object',required:['id','name','role','active','assigned','comments','calls','leadsWorked','stageChanges','pending','overdue','completed'],properties:{id:{type:'string'},name:{type:'string'},role:{type:'string'},active:{type:'boolean'},...Object.fromEntries(['assigned','comments','calls','connected','leadsWorked','stageChanges','pending','overdue','completed'].map(k=>[k,{type:'integer',minimum:0}])),lastActivityAt:{type:['string','null'],format:'date-time'},stages:{type:'array',items:{type:'object',properties:{label:{type:'string'},value:{type:'integer'}}}}}};
 schemas.TeamSnapshot={type:'object',required:['generatedAt','since','until','days','timezone','members','trend','unassigned','unlistedAssigned','limits'],properties:{generatedAt:{type:'string',format:'date-time'},since:{type:'string',format:'date-time'},until:{type:'string',format:'date-time'},days:{type:'integer',minimum:1,maximum:91},timezone:{type:'string',const:'UTC'},members:{type:'array',maxItems:200,items:{$ref:'#/components/schemas/TeamMember'}},unassigned:{type:'integer'},unlistedAssigned:{type:'integer'},trend:{type:'array',maxItems:91,items:{type:'object',properties:{date:{type:'string',format:'date'},comments:{type:'integer'},calls:{type:'integer'}}}},limits:{type:'object',additionalProperties:{type:'integer'}}}};
-schemas.TeamActivity={type:'object',required:['id','type','notes','createdAt','lead','revision'],properties:{id:{type:'string'},type:{type:'string',enum:['note','call']},notes:{type:'string',maxLength:4000},outcome:{type:['string','null']},createdAt:{type:'string',format:'date-time'},revision:{type:'integer'},lead:{type:'object',properties:{id:{type:'string'},name:{type:'string'},avatarId}}}};
+schemas.TeamActivity={type:'object',required:['id','type','notes','createdAt','lead','revision'],properties:{id:{type:'string'},type:{type:'string',enum:['note','call']},notes:{type:'string',maxLength:4000},outcome:{type:['string','null']},createdAt:{type:'string',format:'date-time'},revision:{type:'integer'},lead:{type:'object',properties:{id:{type:'string'},name:{type:'string'},avatarId,photoId}}}};
 schemas.LeadAssignee={type:'object',required:['id','name','active','leadAssignable'],properties:{id:{type:'string'},name:{type:'string'},active:{type:'boolean'},leadAssignable:{type:'boolean'}}};
-schemas.ResearchLead={type:'object',required:['id'],properties:{id:{type:'string'},avatarId,version:{type:'integer'},name:{type:'string'},company:{type:'string'}}};
+schemas.ResearchLead={type:'object',required:['id'],properties:{id:{type:'string'},avatarId,photoId,version:{type:'integer'},name:{type:'string'},company:{type:'string'}}};
 schemas.ResearchFinding={type:'object',required:['id','kind','count'],properties:{id:{type:'string'},kind:{type:'string',enum:['Review','SharedContact','IndexReview']},count:{type:'integer'},field:{type:'string'},value:{type:'string'},issues:{type:'array',items:{type:'string'}},leadIds:{type:'array',items:{type:'string'}},leads:{type:'array',items:{$ref:'#/components/schemas/ResearchLead'}}}};
 schemas.AssistantConversation={type:'object',required:['id','version','status'],properties:{id:{type:'string'},version:{type:'integer'},status:{type:'string',enum:['Active','Stale','Deleting']},createdAt:{type:'string'},updatedAt:{type:'string'}}};
 schemas.AssistantAnswer={type:'object',required:['state','text'],properties:{state:{type:'string',enum:['Grounded','Partial','Clarify','Insufficient','OutOfScope','Unavailable']},text:{type:'string'},count:{type:'integer'},hasResults:{type:'boolean'},resultType:{type:'string',enum:['leads','records']},groupOverflow:{type:'integer'},groups:{type:'object',additionalProperties:{type:'integer'}},fields:{type:'array',items:{type:'object',properties:{id:{type:'string'},label:{type:'string'},type:{type:'string'},options:{type:'array',items:{type:'string'}}}}},coverage:{type:'object',properties:{scanned:{type:'integer'},asOf:{type:'string'},timezone:{type:'string'},cohort:{type:'string'},window:{type:'object',properties:{startDate:{type:'string'},endDate:{type:'string'},timezone:{type:'string'}}}}},themes:{type:'array',items:researchTheme},sources:{type:'array',items:{type:'object',properties:{id:{type:'string'},leadId:{type:'string'},name:{type:'string'},text:{type:'string'}}}}}};
@@ -941,7 +942,7 @@ schemas.EmailDelivery = object({
   attempts: { type: 'integer', minimum: 0, maximum: 4 },
   reason: { type: ['string', 'null'] },
 }, ['id', 'event', 'createdAt', 'state', 'attempts', 'reason']);
-schemas.EmailBetaLead = object({ id: string, name: string, avatarId });
+schemas.EmailBetaLead = object({ id: string, name: string, avatarId, photoId });
 schemas.EmailBetaThread = object({
   id: string, subject: string, correspondent: string, updatedAt: string, latestMessageId: string,
   lastDirection: { type: 'string', enum: ['inbound','outbound'] },

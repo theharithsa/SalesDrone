@@ -1,4 +1,4 @@
-import { leadAvatarId } from './lead-avatars.js';
+import { leadPicture } from './lead-avatars.js';
 import { MAX_EMAIL_HTML, prepareEmailHtml, renderRichCorrespondenceV2 } from './email-html.js';
 import { renderCorrespondenceV1 } from './email-message-format.js';
 import { randomUUID } from 'node:crypto';
@@ -80,7 +80,7 @@ async function getThread(store, member, id) {
   if (!isAdmin(member)) throw notFound();
   return { thread, lead: null };
 }
-const leadLabel = lead => lead ? { id: lead.id, name: lead.name || lead.company || 'Unnamed lead', avatarId: leadAvatarId(lead) } : null;
+const leadLabel = lead => lead ? { id: lead.id, name: lead.name || lead.company || 'Unnamed lead', ...leadPicture(lead) } : null;
 const maySend = (member, lead) => lead ? member.capabilities.includes('leads:edit') &&
   !lead.archived && !lead.doNotContact && !lead.needsReview : isAdmin(member);
 const summary = (thread, lead, member) => ({
@@ -103,7 +103,7 @@ export async function betaList({ store, config, member, leadId, filter, cursor, 
     order: 'updatedAt', direction: 'desc', after, limit: 25,
   });
   const leadIds = [...new Set(rows.filter(row => row.leadId && !row.deleted).map(row => row.leadId))];
-  const leadRows = await store.getAll(leadIds.map(id => path('leads', id)), ['id','name','company','assignedToUid','archived','needsReview','doNotContact','avatarId']);
+  const leadRows = await store.getAll(leadIds.map(id => path('leads', id)), ['id','name','company','assignedToUid','archived','needsReview','doNotContact','avatarId','photoId']);
   const leadMap = new Map(leadIds.map((id, index) => [id, leadRows[index]]));
   const items = rows.flatMap(thread => {
     const lead = leadMap.get(thread.leadId);
