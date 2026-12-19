@@ -271,7 +271,7 @@ html[data-reading-mode='book'] .import-astryx {
 
 @media (min-width: 900px) and (pointer: fine) {
   .import-astryx { --import-radius: var(--radius); }
-  .import-astryx .astryx-button { min-block-size: var(--control-height); padding-block: 5px; font-size: var(--md-type-body); }
+  .import-astryx .astryx-button { min-block-size: var(--control-height); padding-block: 4px; font-size: var(--md-type-label); line-height: var(--control-leading); }
   .import-astryx.import-page { gap: 16px; }
   .import-astryx .import-steps > div { padding: 8px 12px; min-height: var(--field-height); }
   .import-astryx .panel { padding: 20px; }

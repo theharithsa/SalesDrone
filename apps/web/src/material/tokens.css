@@ -169,8 +169,12 @@
   }
 }
 
-@media (max-width: 599.99px), (pointer: coarse) {
+@media (width < 600px), (pointer: coarse) {
   :root {
+    --md-type-label: .875rem;
+    --md-type-caption: .8125rem;
+    --md-type-title: 1.125rem;
+    --md-type-section: 1rem;
     --interface-small-scale: min(1, var(--interface-scale, 1));
     --md-touch-target: max(48px, calc(48px / var(--interface-scale, 1)));
     --mobile-nav-height: calc(64px / var(--interface-small-scale));
@@ -182,7 +186,9 @@
 
 @media (min-width: 600px) and (pointer: fine) {
   :root {
-    --control-height: max(32px, 2rem);
+    --control-height: max(28px, 1.75rem);
+    --md-type-label: .8125rem;
+    --control-leading: 1.125rem;
     --compact-action: max(24px, 1.5rem);
     --field-height: var(--control-height);
     --icon-size: var(--control-height);
@@ -192,9 +198,9 @@
 @media (min-width: 900px) and (pointer: fine) {
   :root {
     --workspace-gutter: 16px;
-    --md-type-headline: 1.25rem;
-    --md-type-title: 1.125rem;
-    --md-type-section: 1rem;
+    --md-type-headline: 1.125rem;
+    --md-type-title: 1rem;
+    --md-type-section: .875rem;
     --radius: 8px;
   }
   :root:not([data-reading-mode="book"]):not([data-color-scheme="dark"]) {

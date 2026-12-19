@@ -24,6 +24,8 @@
     "CHANGELOG.md",
     "docs/TECHNICAL.md",
     "docs/FINOPS.md",
+    "docs/DESIGN-SYSTEM.md",
+    "docs/ASTRYX-WORKSPACE-REVIEW.md",
     "docs/PRODUCT-GUIDE.md"
   ],
   "settingsSections": [

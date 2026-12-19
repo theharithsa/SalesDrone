@@ -358,8 +358,8 @@
 @media (min-width: 900px) and (pointer: fine) {
   .lead-assistant .assistant-title h1 { font-size: var(--md-type-headline); font-weight: 600; }
   .assistant-topbar { min-height: var(--field-height); }
-  .lead-assistant .assistant-welcome h2 { font-size: 1.75rem; line-height: 1.25; }
-  .lead-assistant .assistant-suggestions button { min-height: 44px; padding: 10px 14px; border-radius: var(--radius); }
+  .lead-assistant .assistant-welcome h2 { font-size: 1.375rem; line-height: 1.3; }
+  .lead-assistant .assistant-suggestions button { min-height: var(--control-height); padding: 5px 10px; font-size: var(--md-type-label); line-height: 1.4; border-radius: var(--radius); }
   .lead-assistant .assistant-composer { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
   .lead-assistant .assistant-send { width: var(--field-height); height: var(--field-height); }
   .lead-assistant .assistant-composer textarea { min-height: 52px; font-size: var(--md-type-body); }

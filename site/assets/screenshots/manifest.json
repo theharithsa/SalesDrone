@@ -972,8 +972,8 @@
   {
     "file": "workspace-leads-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "8c69848738d6b139c8b2872257ad660dd5f92053ab1414ea36f80e651c502337",
-    "capturedAt": "2026-12-19T15:13:43.681Z",
+    "sha256": "0484dc136f1a10434baf6929fb23eed957ea74a8a34f17f1b1b56fff00ebd2d1",
+    "capturedAt": "2026-12-19T15:49:20.607Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
@@ -1002,8 +1002,8 @@
   {
     "file": "workspace-companies-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "e4e17205338a9080b6f75509955b10c0a4e3be2c27b723ca9c458cc8411fe10d",
-    "capturedAt": "2026-12-19T15:13:29.306Z",
+    "sha256": "10ebfdaba73033535d31faf9625b07c4cc56bf14b272707bb6bc2cfa1c78df28",
+    "capturedAt": "2026-12-19T15:49:06.128Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",

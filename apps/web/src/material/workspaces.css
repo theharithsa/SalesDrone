@@ -2765,13 +2765,13 @@ input[type='tel'] {
   .task-calendar-link.button { display: inline-flex; margin-inline-start: auto; }
   .task-state-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
   .task-state-tabs button {
-    border: none; padding: 4px 0 12px; color: var(--muted); background: none;
+    border: none; padding: 4px 0 8px; font-size: var(--md-type-label); color: var(--muted); background: none;
     border-bottom: 2px solid transparent; font-weight: 550;
   }
   .task-state-tabs button[aria-pressed=true] { border-color: currentColor; color: var(--accent); }
   .tasks-page .task-list-toolbar > .query-bar { display: none; }
   .task-search { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; }
-  .task-list-toolbar .task-search input[type=search] { min-height: var(--control-height); padding: 4px 10px 4px 34px; font-size: var(--md-type-body); }
+  .task-list-toolbar .task-search input[type=search] { min-height: var(--control-height); padding: 4px 10px 4px 32px; font-size: var(--md-type-label); }
   .task-search { position: relative; }
   .task-search > svg { pointer-events: none; position: absolute; left: 10px; color: var(--muted); }
 }
