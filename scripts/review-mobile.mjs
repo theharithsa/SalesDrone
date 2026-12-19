@@ -244,6 +244,22 @@ try {
     await geometry('lead-record', width);
   await viewport(390, 844);
   await screenshot('test-results/mobile/lead-record.jpg');
+  await viewport(320, 480);
+  await tap('.lead-avatar-pencil');
+  await wait('!!document.querySelector(".lead-avatar-picker")');
+  const avatarSheet = await js(`(() => {
+    const d = document.querySelector('.dialog');
+    const r = d.getBoundingClientRect();
+    const grid = d.querySelector('.lead-avatar-grid');
+    return {top:r.top, bottom:r.bottom, scroll:d.scrollTop, overflow:d.scrollWidth-d.clientWidth,
+      options:grid.querySelectorAll('input[type=radio]').length};
+  })()`);
+  assert.ok(avatarSheet.top >= 0 && avatarSheet.bottom <= 481 && avatarSheet.scroll < 1 &&
+    avatarSheet.overflow <= 1 && avatarSheet.options === 25, JSON.stringify(avatarSheet));
+  await tap('.lead-avatar-actions button:nth-child(2)');
+  await wait('document.activeElement.matches(".lead-avatar-pencil") && !document.querySelector(".dialog")');
+  evidence.push({case:'short-screen-avatar-cancel',width:320,height:480,passed:true});
+  await viewport(390,844);
   for (const tab of ['All', 'Comments', 'Calls', 'Tasks', 'Files', 'Review']) {
     await js(
       `[...document.querySelectorAll('.lead-work-tabs button')].find(e=>e.textContent.trim()===${JSON.stringify(tab)}).click()`,
