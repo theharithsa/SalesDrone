@@ -86,4 +86,4 @@ Use LeadPage for every lead at all breakpoints. All opens first. LeadCardOrder r
 
 Use [workspace structure](../../docs/DESIGN-SYSTEM.md#workspace-structure) to align headings and contextual controls.
 
-Check Companies on phone and desktop. Keep the name pinned, flag partial counts and verify prefill and exact-company navigation.
+Check Companies on phone and desktop. Verify one scroll area under the pre-prod banner on desktop Leads and Companies. Keep the name pinned, flag partial counts and verify prefill and exact-company navigation.

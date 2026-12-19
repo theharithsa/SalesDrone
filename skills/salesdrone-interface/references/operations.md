@@ -167,3 +167,5 @@ different lead starts All. Preserve keyboard tab wrapping and comment drafts.
 
 
 The real Assistant container renders independent grounded answer parts using the existing Material 3 conversation component and per-part result controls. Keep result state keyed by request plus part so one list/cursor cannot replace another. The development-only Admin preview accepts theme=dark and scale=125 for geometry review; its compound responses are fictional and excluded from production builds.
+
+Run scripts/review-desktop.mjs for Leads and Companies with the normal and wrapped environment banner. Reserve its intrinsic height above the workspace and check for a second vertical scrollbar on the hosted build.

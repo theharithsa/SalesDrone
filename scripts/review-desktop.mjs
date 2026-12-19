@@ -78,6 +78,24 @@ async function grid(name) {
     assert.ok(info.overflow <= 1 && info.aligned && info.uniform, name+' at '+width);
     if (name==='Leads' || name==='Companies') {
       assert.ok(info.pageOverflow<=1, name+' has a second scrollbar at '+width);
+      // Local builds lack the environment notice. Exercise both its normal and wrapped sizes.
+      const fitsBanner = await js(`(() => {
+        const shell = document.querySelector('.app-shell');
+        if (document.querySelector('.environment-banner')) return true;
+        const notice = document.createElement('aside');
+        notice.className = 'environment-banner';
+        shell.before(notice);
+        try {
+          return [30, 52].every(height => {
+            notice.style.height = height + 'px';
+            const table = document.querySelector('.table-viewport').getBoundingClientRect();
+            return document.documentElement.scrollHeight <= innerHeight + 1 &&
+              table.bottom <= innerHeight + 1 && table.height > 300 &&
+              Math.abs(shell.getBoundingClientRect().top - height) <= 1;
+          });
+        } finally { notice.remove(); }
+      })()`);
+      assert.ok(fitsBanner, name+' overflows below the environment notice at '+width);
       assert.ok(info.complete>=(width===1280 ? 14 : 17), name+' hides full rows at '+width);
     }
     if(width===1280) await capture('laptop'+name);

@@ -619,6 +619,17 @@
 }
 
 @media (min-width: 900px) and (pointer: fine) {
+  /* Give the banner its measured row. Its height varies with font and display scale. */
+  :root:not([data-reading-mode=book]) #root:has(> .environment-banner + .app-shell :is(.leads-main,.companies-page):not([hidden]) .table-viewport) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: calc(100dvh / var(--interface-scale, 1));
+    & > .app-shell {
+      min-height: 0;
+      grid-template-rows: minmax(0, 1fr);
+    }
+    & > .app-shell > :is(.sidebar,.main-shell) { height: 100%; }
+  }
   /* Pin the scroll boundary to the table. Let alerts, extra filter lines and large text grow naturally. */
   :root:not([data-reading-mode=book]) .main-shell:has(:is(.leads-main,.companies-page):not([hidden]) .table-viewport) {
     display: flex; flex-direction: column;
