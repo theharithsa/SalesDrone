@@ -1,3 +1,4 @@
+import {prepareLeadPhoto} from '../lib/lead-photo';
 import { errorMessage } from '../lib/error-message';
 import { useEffect, useRef, useState } from 'react';
 import { FileUp, FileText, Download, Trash2 } from 'lucide-react';
@@ -5,7 +6,9 @@ import { ErrorMessage, Loading } from '../components/UI';
 import { downloadFileBytes, uploadFileBytes } from '../lib/api';
 import FILE_TYPES from '../../../../functions/src/attachment-types.json';
 const MAX = 8 * 1024 * 1024;
+const categories={document:'Document',billing:'Billing',kyc:'KYC',photo:'Lead photo'};
 type Attachment = {
+  category?:keyof typeof categories;
   id: string;
   name: string;
   size: number;
@@ -19,16 +22,19 @@ const size = (n: number) =>
     ? `${Math.ceil(n / 1024)} KB`
     : `${(n / 1024 / 1024).toFixed(1)} MB`;
 export default function LeadFiles({
-  leadId,
+  leadId,photoId,onPhotoChanged,
   request,
   demo,
   canEdit,
 }: {
   leadId: string;
+  photoId?:string|null;
+  onPhotoChanged?:()=>void;
   request: (p: string, m?: string, b?: any, k?: string) => Promise<any>;
   demo: boolean;
   canEdit: boolean;
 }) {
+  const [category,setCategory]=useState<keyof typeof categories>('document');
   const [items, setItems] = useState<Attachment[]>([]),
     [cursor, setCursor] = useState<string | null>(null),
     [error, setError] = useState(''),
@@ -93,11 +99,13 @@ export default function LeadFiles({
     setStatus('Preparing upload…');
     let record = existing;
     try {
+      if (!record && category==='photo') file=await prepareLeadPhoto(file);
+      if (!alive.current) return;
       if (!record)
         record = demo
           ? {
               id: crypto.randomUUID(),
-              name: file.name,
+              name: file.name, category,
               size: file.size,
               contentType,
               version: 1,
@@ -107,7 +115,7 @@ export default function LeadFiles({
           : await request(
               base,
               'POST',
-              { name: file.name, size: file.size, contentType },
+              { name: file.name, size: file.size, category, contentType:category==='photo'?'image/jpeg':contentType },
               crypto.randomUUID(),
             );
       if (!alive.current) return;
@@ -131,6 +139,7 @@ export default function LeadFiles({
       if (!alive.current) return;
       setItems((old) => [ready, ...old.filter((x) => x.id !== ready.id)]);
       setPending(null);
+      if (ready.category==='photo' && !demo) onPhotoChanged?.();
       setStatus('File uploaded.');
     } catch (e) {
       if (alive.current) {
@@ -184,6 +193,7 @@ export default function LeadFiles({
       setItems((old) => old.filter((x) => x.id !== item.id));
       if (pending?.record.id === item.id) setPending(null);
       setConfirm(null);
+      if (item.id===photoId) onPhotoChanged?.();
       setStatus('File removed.');
     } catch (e) {
       if (alive.current) setError(errorMessage(e));
@@ -198,7 +208,8 @@ export default function LeadFiles({
           <h3>Files for this lead</h3>
           <p className="field-hint">
             Photos, PDFs, Office documents, text and CSV. Up to 8 MB per file
-            and 50 files per lead.
+            and 50 files per lead. Anyone with access to this lead can read these files.
+            {category==='photo' && ' The centre square becomes the lead photo. Delete the active photo to restore the icon.'}
           </p>
         </div>
         {!demo && (
@@ -206,6 +217,11 @@ export default function LeadFiles({
             Refresh files
           </button>
         )}
+        {canEdit && <label>File type
+          <select value={category} disabled={busy || !!pending} onChange={e=>setCategory(e.target.value as keyof typeof categories)}>
+            {Object.entries(categories).map(([id,label])=><option value={id} key={id}>{label}</option>)}
+          </select>
+        </label>}
         {canEdit && (
           <label className={'button ' + (busy || loading ? 'disabled' : '')}>
             <FileUp size={16} />
@@ -214,7 +230,7 @@ export default function LeadFiles({
               ref={input}
               type="file"
               aria-label="Upload lead attachment"
-              accept={Object.keys(FILE_TYPES)
+              accept={category==='photo'?'.jpg,.jpeg,.webp,.png':Object.keys(FILE_TYPES)
                 .map((x) => '.' + x)
                 .join(',')}
               disabled={busy || loading || !!pending}
@@ -275,7 +291,7 @@ export default function LeadFiles({
             <div className="file-description">
               <strong>{item.name}</strong>
               <span>
-                {size(item.size)} ·{' '}
+                {item.id===photoId?'Active lead photo':categories[item.category || 'document']} · {size(item.size)} ·{' '}
                 {new Date(item.createdAt).toLocaleDateString()}
               </span>
             </div>

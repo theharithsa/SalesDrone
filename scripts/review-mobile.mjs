@@ -19,6 +19,10 @@ const { version } = JSON.parse(
 async function tap(selector) {
   // A drawer can still be moving after viewport/zoom changes. Hit its settled target.
   await js("Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect.getTiming().iterations)).map(a=>a.finished.catch(()=>{})))");
+  if (selector.startsWith('.task-menu') || selector.startsWith('.task-reschedule')) {
+    await js("document.querySelector('.tasks-panel .table-viewport')?.scrollTo({left: 9999})");
+    await delay(180);
+  }
   const box = await js(
     `(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing '+${JSON.stringify(selector)});let r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:'center',behavior:'instant'});r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`,
   );
@@ -28,6 +32,15 @@ async function tap(selector) {
   });
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await delay(320);
+}
+async function chooseFilter(...labels) {
+  for (const label of labels) {
+    await tap('[role=option][aria-label="' + label + '"]');
+  }
+}
+async function taskStatus(status) {
+  await tap('.task-list-toolbar .query-token button');
+  await chooseFilter(status);
 }
 async function action(text) {
   const selector = await js(
@@ -79,7 +92,7 @@ try {
   await screenshot('test-results/mobile/login.jpg');
   await action('Explore the demo');
   await action('Leads');
-  await wait('!!document.querySelector(".worksheet-lead-card")');
+  await wait('!!document.querySelector(".leads-grid tbody tr")');
   for (const width of [320, 360, 390, 430, 600, 767, 768, 1000, 1280, 1440]) {
     await geometry('leads', width);
     const sizes = await js(
@@ -91,11 +104,28 @@ try {
         JSON.stringify({ width, ...sizes }),
     );
   }
+  // Select two suggestions without refreshing the list until Enter.
+  await js("document.querySelector('.lead-query input').focus()");
+  const filterKey = async key => {
+    for(const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key,code:key});
+    await delay(100);
+  };
+  await filterKey('ArrowDown');
+  await filterKey('Enter');
+  await chooseFilter('Equals', 'Working', 'Enquiry source', 'Equals', 'Website');
+  assert.equal(await js("document.querySelectorAll('.leads-grid tbody tr').length"), 30);
+  await filterKey('Enter');
+  await wait("document.querySelectorAll('.leads-grid tbody tr').length < 24 && !!document.querySelector('.leads-grid tbody tr')");
+  await tap('[aria-label="Remove Enquiry source = Website"]');
+  await wait("document.querySelectorAll('.leads-grid tbody tr').length === 24");
+  await tap('[aria-label="Remove Sales stage = Working"]');
+  await wait("document.querySelectorAll('.leads-grid tbody tr').length === 30");
+  evidence.push({case:'desktop-guided-filters-keyboard-and-removal',passed:true});
   assert.equal(await js('!!document.querySelector(".topbar .enterprise-brand")'), false);
   for (const width of [320, 390, 600, 767]) {
     await viewport(width, 844);
     await wait('!!document.querySelector(".mobile-lead-search-trigger")');
-    const boxes = await js(`([...document.querySelectorAll('.worksheet-lead-card')].slice(0,6).map(e=>{const n=e.querySelector('strong').getBoundingClientRect(),b=e.getBoundingClientRect();return {select:!!e.querySelector('.mobile-lead-select'),nameLeft:n.left,left:b.left}}))`);
+    const boxes = await js(`([...document.querySelectorAll('.leads-grid tbody tr')].slice(0,6).map(e=>{const n=e.querySelector('.worksheet-name-button').getBoundingClientRect(),b=e.getBoundingClientRect();return {select:!!e.querySelector('.mobile-lead-select'),nameLeft:n.left,left:b.left}}))`);
     assert.ok(boxes.every(r=>!r.select && r.nameLeft>=r.left && Math.abs(r.nameLeft-boxes[0].nameLeft)<1), JSON.stringify({width,boxes}));
     assert.equal(await js('!!document.querySelector(".batch-toolbar")'),false);
     evidence.push({case:'mobile-leads-without-batch-selection',width,result:'passed'});
@@ -112,12 +142,12 @@ try {
   await wait('!document.querySelector(".mobile-lead-search-trigger[data-active]")');
   await screenshot('test-results/mobile/leads.jpg');
   const header = await js(
-    "({subtitle:getComputedStyle(document.querySelector('.leads-main > .page-title p')).display,chips:getComputedStyle(document.querySelector('.stage-tabs')).display,toolbar:!!document.querySelector('.page-title .mobile-lead-filter-trigger + .mobile-lead-search-trigger'),inline:getComputedStyle(document.querySelector('.lead-search-row')).display,listTop:document.querySelector('.leads-table').getBoundingClientRect().top})",
+    "({subtitle:getComputedStyle(document.querySelector('.leads-main > .page-title p')).display,chips:!!document.querySelector('.stage-tabs'),toolbar:!!document.querySelector('.page-title .mobile-lead-filter-trigger + .mobile-lead-search-trigger'),inline:!!document.querySelector('.lead-query'),listTop:document.querySelector('.leads-table').getBoundingClientRect().top})",
   );
   assert.equal(header.subtitle, 'none');
-  assert.equal(header.chips, 'none');
+  assert.equal(header.chips, false);
   assert.ok(header.toolbar);
-  assert.equal(header.inline, 'none');
+  assert.equal(header.inline, false);
   assert.ok(header.listTop < 380, JSON.stringify(header));
   await action('More lead actions');
   await wait("!!document.querySelector('.lead-action-popover.open')");
@@ -141,14 +171,14 @@ try {
 
   // Edits stay drafts until Apply, cancel discards them, and dialog returns focus.
   const before = await js(
-    'document.querySelectorAll(".worksheet-lead-card").length',
+    'document.querySelectorAll(".leads-grid tbody tr").length',
   );
   await tap('.mobile-lead-filter-trigger');
   await wait('!!document.querySelector("[role=dialog]")');
-  await select('[role=dialog] [aria-label="Filter stage"]', 'Working');
+  await chooseFilter('Sales stage','Equals','Working');
   await action('Cancel');
   assert.equal(
-    await js('document.querySelectorAll(".worksheet-lead-card").length'),
+    await js('document.querySelectorAll(".leads-grid tbody tr").length'),
     before,
   );
   assert.equal(
@@ -158,24 +188,44 @@ try {
     true,
   );
   await tap('.mobile-lead-filter-trigger');
-  await select('[role=dialog] [aria-label="Filter stage"]', 'Working');
+  await chooseFilter('Sales stage','Equals','Working');
   await screenshot('test-results/mobile/filters.jpg');
   await action('Apply filters');
   await wait('!document.querySelector("[role=dialog]")');
   assert.equal(
-    await js('document.querySelectorAll(".worksheet-lead-card").length'),
+    await js('document.querySelectorAll(".leads-grid tbody tr").length'),
     24,
   );
   await tap('.mobile-lead-filter-trigger');
   await action('Reset');
   await action('Apply filters');
-  await wait('document.querySelectorAll(".worksheet-lead-card").length===30');
+  await wait('document.querySelectorAll(".leads-grid tbody tr").length===30');
   evidence.push({
     case: 'mobile-filter-apply-cancel-reset-focus',
     passed: true,
   });
+  // Simulate a soft keyboard that shrinks only the visual viewport.
+  await viewport(375,812);
+  await tap('.mobile-lead-filter-trigger');
+  await tap('.query-dialog input');
+  try {
+    await js("Object.defineProperty(visualViewport,'height',{configurable:true,value:380});visualViewport.dispatchEvent(new Event('resize'))");
+    await send('Input.insertText', {text:'Ananya'});
+    await wait("!!document.querySelector('.dialog[data-compact-filter]')");
+    const fit=await js(`(()=>{
+      const dialog=document.querySelector('.dialog');
+      const actions=dialog.querySelector('.query-actions').getBoundingClientRect();
+      return actions.bottom<=visualViewport.height && dialog.scrollHeight<=dialog.clientHeight+1;
+    })()`);
+    assert.ok(fit,'Filter actions should stay above the simulated keyboard');
+    evidence.push({case:'mobile-filter-visual-viewport',width:375,visibleHeight:380,passed:true});
+  } finally {
+    await js("delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'))");
+  }
+  await action('Cancel');
+  await viewport(390,844);
   // Open a full lead at phone size and verify each tab and its content bounds.
-  await tap('.worksheet-card-open');
+  await tap('.worksheet-name-button');
   await wait('!!document.querySelector(".full-lead-page")');
   assert.equal(await js("document.querySelectorAll('.full-lead-page .detail-profile h1').length"), 1);
   evidence.push({case:'lead-record-heading', result:'passed'});
@@ -233,19 +283,19 @@ try {
       const page=document.querySelector('.tasks-page');
       const panel=document.querySelector('.tasks-panel');
       const styles=getComputedStyle(page);
-      const rows=[...document.querySelectorAll('.task-row')];
-      const head=panel.querySelector('.task-list-head');
+      const rows=[...document.querySelectorAll('.tasks-grid tbody tr')];
+      const head=panel.querySelector('thead tr');
       const table=head.getClientRects().length>0;
       const edges=[...head.children].map(e=>e.getBoundingClientRect().left);
       return {compact:matchMedia('(max-width:767.99px)').matches, ratio:panel.getBoundingClientRect().width/(page.getBoundingClientRect().width-parseFloat(styles.paddingLeft)-parseFloat(styles.paddingRight)),
-        picker:getComputedStyle(document.querySelector('.task-status-picker')).display,
+        picker:getComputedStyle(document.querySelector('.task-list-toolbar .query-token')).display,
         subtitle:getComputedStyle(document.querySelector('.tasks-page .page-title p')).display,
         aligned:rows.every(e=>{
           const row=e.getBoundingClientRect();
           const bounds=s=>e.querySelector(s)?.getBoundingClientRect();
           const inside=s=>!bounds(s) || bounds(s).right<=row.right+1;
           return inside('.task-menu summary') && inside('.task-reschedule') &&
-            (table ? ['.task-body','.task-lead','.task-responsible','.task-time'].every((s,i)=>Math.abs(bounds(s).left-edges[i+1])<1) : bounds('.task-people').top>=bounds('.task-body').bottom);
+            table && [...e.children].every((cell,i)=>Math.abs(cell.getBoundingClientRect().left-edges[i])<1);
         }),
         symbol:document.querySelector('.task-check-symbol').getBoundingClientRect().width,
         target:document.querySelector('.task-check').getBoundingClientRect().width};
@@ -262,7 +312,7 @@ try {
   await viewport(390, 844);
   await screenshot('test-results/mobile/tasks.jpg');
   await js(
-    `(()=>{const menus=document.querySelectorAll('.task-menu');const e=menus[menus.length-1];e.setAttribute('data-edge-menu','true');const r=e.querySelector('summary').getBoundingClientRect();const n=document.querySelector('.bottom-nav').getBoundingClientRect();window.scrollBy(0,r.bottom-(n.top-8));})()`,
+    `(()=>{const menus=document.querySelectorAll('.task-menu');const e=menus[menus.length-1];e.closest('.table-viewport').scrollLeft=9999;e.setAttribute('data-edge-menu','true');const r=e.querySelector('summary').getBoundingClientRect();const n=document.querySelector('.bottom-nav').getBoundingClientRect();window.scrollBy(0,r.bottom-(n.top-8));})()`,
   );
   await tap('[data-edge-menu] summary');
   const menu = await js(
@@ -279,8 +329,10 @@ try {
   await js('window.scrollTo(0,0)');
   for (const name of ['Edit task', 'Reschedule', 'Delete task']) {
     if (name !== 'Reschedule') await tap('.task-menu summary');
-    await action(name);
-    await wait('!!document.querySelector("[role=dialog]")');
+    if(name==='Reschedule')await tap('.task-reschedule');else await action(name);
+    await wait('!!document.querySelector("[role=dialog]")').catch(error => {
+      throw new Error('Task action did not open its dialog: '+name,{cause:error});
+    });
     assert.equal(await js('!!document.querySelector(".task-menu[open]")'), false);
     await geometry('task-menu-' + name, 320);
     await action('Close dialog');
@@ -289,37 +341,37 @@ try {
   await tap('.task-menu summary');
   await tap('.tasks-page h1');
   assert.equal(await js('!!document.querySelector(".task-menu[open]")'), false, 'Outside tap dismisses');
-  await select('.task-status-picker select', 'Completed');
-  assert.equal(await js('document.querySelectorAll(".task-row").length'), 0);
-  await select('.task-status-picker select', 'Pending');
-  const pendingTaskCount = await js('document.querySelectorAll(".task-row").length');
-  await tap('.task-row .task-check');
+  await taskStatus('Completed');
+  assert.equal(await js('document.querySelectorAll(".tasks-grid tbody tr").length'), 0);
+  await taskStatus('Pending');
+  const pendingTaskCount = await js('document.querySelectorAll(".tasks-grid tbody tr").length');
+  await tap('.tasks-grid tbody tr .task-check');
   await wait('!!document.querySelector("[role=dialog] textarea[name=comment]")');
   assert.equal(await js('document.querySelector("[role=dialog] textarea[name=comment]").required'),true);
   await js('document.querySelector("[role=dialog] textarea[name=comment]").value="Fictional task completed";document.querySelector("[role=dialog] form").requestSubmit()');
-  await wait(`document.querySelectorAll(".task-row").length===${pendingTaskCount - 1}`);
-  await select('.task-status-picker select', 'Completed');
-  await wait('document.querySelectorAll(".task-row").length===1');
+  await wait(`document.querySelectorAll(".tasks-grid tbody tr").length===${pendingTaskCount - 1}`);
+  await taskStatus('Completed');
+  await wait('document.querySelectorAll(".tasks-grid tbody tr").length===1');
   assert.equal(await js('document.querySelector(".task-check").disabled'), true);
   await tap('.task-menu summary');
   assert.deepEqual(await js('[...document.querySelectorAll(".task-menu[open] button")].map(e=>e.textContent.trim())'), ['Edit task','Delete task']);
   await tap('.tasks-page h1');
-  await tap('.task-row .task-body');
+  await tap('.tasks-grid tbody tr .task-body');
   await action('Reopen task');
   await wait('!!document.querySelector("[role=dialog] textarea[name=comment]")');
   await js('document.querySelector("[role=dialog] textarea[name=comment]").value="Fictional task reopened";document.querySelector("[role=dialog] form").requestSubmit()');
   await wait('!document.querySelector("[role=dialog]")');
-  await select('.task-status-picker select', 'Pending');
+  await taskStatus('Pending');
   // The reopened fixture is the owned task. Menu hit testing is covered above.
-  await wait(`document.querySelectorAll(".task-row").length===${pendingTaskCount}`);
+  await wait(`document.querySelectorAll(".tasks-grid tbody tr").length===${pendingTaskCount}`);
   await js(`[...document.querySelectorAll('.task-menu button')].find(button => button.textContent.trim() === 'Cancel task').click()`);
-  await wait(`document.querySelectorAll(".task-row").length===${pendingTaskCount - 1}`);
-  await select('.task-status-picker select', 'Cancelled');
-  await wait('document.querySelectorAll(".task-row").length===1');
+  await wait(`document.querySelectorAll(".tasks-grid tbody tr").length===${pendingTaskCount - 1}`);
+  await taskStatus('Cancelled');
+  await wait('document.querySelectorAll(".tasks-grid tbody tr").length===1');
   await tap('.task-menu summary');
   assert.deepEqual(await js('[...document.querySelectorAll(".task-menu[open] button")].map(e=>e.textContent.trim())'), ['Edit task','Delete task']);
   await tap('.tasks-page h1');
-  await select('.task-status-picker select', 'Pending');
+  await taskStatus('Pending');
   evidence.push({case:'task-status-menu-actions', result:'passed', fixture:'synthetic in-memory only'});
 
   for (const [width, height] of [[320, 540], [390, 720], [599, 720]]) {
@@ -344,13 +396,12 @@ try {
     })()`);
     const end = await js(`(() => {
       const drawer = document.querySelector('.sidebar.mobile-open');
-      const last = drawer.querySelector('.sidebar-attribution').getBoundingClientRect();
-      const settings = drawer.querySelector('button[aria-label=Settings]').getBoundingClientRect();
       return {remaining: drawer.scrollHeight - drawer.clientHeight - drawer.scrollTop,
-        last: last.bottom, settings: settings.bottom, drawer: drawer.getBoundingClientRect().bottom};
+        last: drawer.querySelector('button.sidebar-profile').getBoundingClientRect().bottom, drawer: drawer.getBoundingClientRect().bottom};
     })()`);
-    assert.ok(end.remaining <= 1 && end.last <= end.drawer && end.settings <= end.drawer, JSON.stringify(end));
-    await tap('.sidebar button[aria-label=Settings]');
+    assert.ok(end.remaining <= 1 && end.last <= end.drawer, JSON.stringify(end));
+    await tap('.sidebar button.sidebar-profile');
+    await action('Settings');
     await wait('!!document.querySelector(".settings-page") && !document.querySelector(".sidebar.mobile-open")');
     evidence.push({case:'mobile-drawer-scrolls-to-footer',width,height,result:'passed'});
   }
@@ -395,10 +446,10 @@ try {
     await action('Tasks');
     for (const width of [320, 390, 768]) await geometry('tasks-scale-' + scale, width);
     await viewport(390, 844);
-    const taskBounds = await js(`(()=>{const r=document.querySelector('.task-row');const b=r.getBoundingClientRect();const m=r.querySelector('.task-menu summary').getBoundingClientRect();const c=r.querySelector('.task-check').getBoundingClientRect();return {left:b.left,right:b.right,menuRight:m.right,target:c.width};})()`);
+    const taskBounds = await js(`(()=>{const r=document.querySelector('.tasks-grid tbody tr');const v=r.closest('.table-viewport');v.scrollLeft=v.scrollWidth;const b=v.getBoundingClientRect();const m=r.querySelector('.task-menu summary').getBoundingClientRect();const c=r.querySelector('.task-check').getBoundingClientRect();return {left:b.left,right:b.right,menuRight:m.right,target:c.width};})()`);
     assert.ok(taskBounds.left >= 0 && taskBounds.right <= 390 && taskBounds.menuRight <= 390 && taskBounds.target >= 44, JSON.stringify({scale,...taskBounds}));
     // Return navigation is programmatic; the saved preference form and task geometry are real.
-    await js("document.querySelector('.sidebar button[aria-label=Settings]').click()");
+    await js("document.querySelector('.sidebar button.sidebar-profile').click()");await action('Settings');
     await settingsSection('appearance');
 
   }
@@ -408,7 +459,7 @@ try {
   // Real admin components stay isolated: no token/device/membership or backend writes.
   await nav('/design-admin.html');
   for (const name of ['New enquiry', 'Log call', 'Reminder', 'Edit task']) {
-    await action(name);
+    if(name==='Reschedule')await tap('.task-reschedule');else await action(name);
     await wait('!!document.querySelector("[role=dialog]")');
     for (const width of [320, 390, 600]) await geometry('form-' + name, width);
     await viewport(390, 844);

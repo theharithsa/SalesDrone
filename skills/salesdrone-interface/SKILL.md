@@ -38,7 +38,7 @@ Use Astryx Neutral Figtree by default, with saved font choices and monospace pho
 
 For domain controls, also load [leads](../salesdrone-leads/SKILL.md), [tasks](../salesdrone-tasks-reminders/SKILL.md), [workspace settings](../salesdrone-workspace-settings/SKILL.md) or [Book mode](../salesdrone-book-mode/SKILL.md) as applicable. [Product guide](../salesdrone-product-guide/SKILL.md) owns public captures.
 
-Shared desktop/mobile column filters expose Exact match only for source, stage and active custom dropdowns. Keep Equals available and explain literal case/spacing/Unicode matching. Changing columns resets comparison. Mobile search and filters open from the title with focus return. Align Tasks by panel width.
+Use TableFilter for guided field, operator and value suggestions. Keep drafts local, mask terms, support arrows, Enter and Escape. LeadFilters maps chips to search and scoped API criteria. Phone dialogs restore trigger focus. Align Tasks by panel width.
 
 The workspace uses Astryx Neutral tokens. Import and Email load component CSS on demand. Keep native mapping controls and labelled comment choices with column positions. Popup selects keep one-line labels and bounded pickers. In dialogs use native pickers for Escape and focus, and review opened pickers in a browser.
 
@@ -70,7 +70,7 @@ Homepage chapters use deep links, contained previews and an actual-size viewer. 
 
 ResearchPage uses page-body for the same responsive padding/max-width as other workspace pages. Assistant compound answers render one conversational message, with supporting context in a collapsed native details element and independent result controls beneath it. Preserve visible partial/setup warnings and use returned counts only; no additional model call is required for presentation.
 
-Tasks uses components/TaskRow.tsx with matching header/row grid columns, a minimal current lead summary and a direct Reschedule action. A container query stacks the same information below 900px of panel width; review actual row overflow, keyboard Escape and large-text dialogs. Keep pending-only scheduling and link semantics, including opening the full lead page.
+Use WorkspaceTable and TaskRow with aligned semantic columns at phone and desktop widths. Verify sticky identity, sorting, resizing, dialog focus, phone overflow, task completion and rescheduling.
 
 LeadHeaderContext wraps company and masked monospace phone links without changing first-name typography. LeadTaskTab shows shared responsibility and direct Complete task; its card opens existing rescheduling details. Review narrow/large-text/dark layouts and keyboard focus with fictional data.
 

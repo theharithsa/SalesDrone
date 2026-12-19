@@ -11,9 +11,8 @@ import {
 } from '../lib/field-options';
 import { Children, isValidElement, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
 import { localInstant } from '../lib/dates';
-import {Lead, dateOnly} from '../lib/types';
+import {type Assignee, Lead, dateOnly} from '../lib/types';
 import { ErrorMessage, SaveButton, useSubmit } from './UI';
-import type { Assignee } from './AssigneeFilter';
 const inputData = (e: FormEvent<HTMLFormElement>) =>
   Object.fromEntries(new FormData(e.currentTarget));
 function arrangeFormFields(

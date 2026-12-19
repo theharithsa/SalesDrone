@@ -40,6 +40,7 @@ import { Session, Entity, Lead } from '../lib/types';
 import { Avatar, ErrorMessage, Modal, SaveButton, useSubmit } from '../components/UI';
 import { enablePush, revokeThisDevice } from '../lib/api';
 const cleanDraft = { dirty: false, busy: false };
+import {LeadAppearanceSwitch} from '../components/LeadAppearance';
 function readSettingsLocation(): SettingsLocation {
   const params = new URLSearchParams(window.location.search);
   return { section: params.get('section') || undefined, group: params.get('group') || undefined };
@@ -405,6 +406,7 @@ export default function SettingsPage({
                 <fieldset className="settings-preference-fields" disabled={submit.busy}>
                 {section === 'appearance' ? (
                   <>
+                    <LeadAppearanceSwitch/>
                     <div className="appearance-options">
                       {[
                         ['system', Monitor, 'System'],

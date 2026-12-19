@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import {LeadAppearance} from './LeadAppearance';
+import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Pencil } from 'lucide-react';
 import { avatarCatalog, avatarCatalogVersion, avatarForLead } from '../lib/lead-avatars';
 import type { AvatarChange } from '../lib/lead-avatar-mutation';
@@ -27,12 +28,33 @@ function loadImage(key: string, url: string) {
   return load;
 }
 
-export function LeadAvatar({ leadId, avatarId, size = 40 }: {
+export function LeadAvatar({ leadId, avatarId, photoId, size = 40 }: {
   leadId?: string | null;
   avatarId?: string | null;
+  photoId?:string|null;
   size?: number;
 }) {
-  const entry = avatarForLead(leadId, avatarId);
+  const {visible}=useContext(LeadAppearance);
+  const entry = visible ? avatarForLead(leadId, avatarId) : null;
+  const element=useRef<HTMLImageElement>(null);
+  const [photo,setPhoto]=useState<{path:string;url:string}>();
+  const path=entry && photoId && leadId ? '/leads/'+encodeURIComponent(leadId)+'/attachments/'+encodeURIComponent(photoId)+'/content' : '';
+  useEffect(()=>{
+    if (!path || !element.current) return;
+    const controller=new AbortController();
+    let url='';
+    const observer=new IntersectionObserver(entries=>{
+      if(!entries.some(x=>x.isIntersecting)) return;
+      observer.disconnect();
+      void import('../lib/api').then(api=>api.downloadFileBytes(path,controller.signal)).then(blob=>{
+        if(controller.signal.aborted)return;
+        url=URL.createObjectURL(blob.slice(0,blob.size,'image/jpeg'));
+        setPhoto({path,url});
+      }).catch(()=>{ if(!controller.signal.aborted) setPhoto(undefined); });
+    });
+    observer.observe(element.current);
+    return ()=>{ observer.disconnect();controller.abort();if(url)URL.revokeObjectURL(url); };
+  },[path]);
   const key = entry ? avatarCatalogVersion + ':' + entry.id : undefined;
   const url = entry?.url;
   const [ready, setReady] = useState<string>();
@@ -52,15 +74,16 @@ export function LeadAvatar({ leadId, avatarId, size = 40 }: {
   if (!entry) return null;
   const preview = previews['../assets/lead-avatars/previews/' + entry.id + '.webp'];
   const remote = ready === key;
+  const displayPhoto=photo?.path===path ? photo.url : null;
   return (
-    <img className="lead-avatar" src={remote ? url : preview} alt=""
+    <img ref={element} className="lead-avatar" src={displayPhoto || (remote ? url : preview)} alt=""
       width={size} height={size} decoding="async" referrerPolicy="no-referrer"
-      onError={remote ? () => { if (key) images.delete(key); setReady(undefined); } : undefined} />
+      onError={displayPhoto ? ()=>setPhoto(undefined) : remote ? () => { if (key) images.delete(key); setReady(undefined); } : undefined} />
   );
 }
 
 export function LeadAvatarEditor({ lead, editable, onSave }: {
-  lead: Pick<Lead, 'id' | 'avatarId' | 'version'>;
+  lead: Pick<Lead, 'id' | 'avatarId' | 'photoId' | 'version'>;
   editable: boolean;
   onSave: (change: AvatarChange) => Promise<'confirmed' | 'conflict'>;
 }) {
@@ -74,7 +97,9 @@ export function LeadAvatarEditor({ lead, editable, onSave }: {
   const initialFocus = useRef<HTMLButtonElement>(null);
   const attempt = useRef<AvatarChange | null>(null);
   const saving = useRef(false);
-  const canEdit = editable && lead.avatarId !== undefined && !!lead.id?.trim();
+  const {visible}=useContext(LeadAppearance);
+  if (!visible) return null;
+  const canEdit = !lead.photoId && editable && lead.avatarId !== undefined && !!lead.id?.trim();
   function choose(next: string | null) {
     if (needsChoice) setVersion(lead.version);
     setChoice(next);
@@ -112,7 +137,7 @@ export function LeadAvatarEditor({ lead, editable, onSave }: {
   }
   return (
     <span className="lead-avatar-editor">
-      <LeadAvatar leadId={lead.id} avatarId={lead.avatarId} size={60} />
+      <LeadAvatar leadId={lead.id} avatarId={lead.avatarId} photoId={lead.photoId} size={60} />
       {canEdit && <button ref={trigger} type="button" className="icon-button lead-avatar-pencil"
         aria-label="Edit lead avatar" onClick={() => {
           setChoice(lead.avatarId ?? null);

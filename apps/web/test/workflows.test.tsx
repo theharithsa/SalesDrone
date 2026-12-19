@@ -8,8 +8,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import LeadBlade from "../src/components/LeadBlade";
 import LeadFilters from "../src/components/LeadFilters";
-import MobileLeadFilters from "../src/components/MobileLeadFilters";
-import LeadBatchEditor from "../src/features/LeadBatchEditor";
+import { emptyFilters } from "../src/components/LeadFilters";
+import WorksheetLeads from "../src/components/WorksheetLeads";
 import ImportPage from "../src/features/ImportPage";
 import { defaultFieldOptions as config } from "../src/lib/field-options";
 import type { Lead } from "../src/lib/types";
@@ -106,22 +106,20 @@ describe("lead filters", () => {
   it("keeps desktop draft changes private until Apply", async () => {
     const user = userEvent.setup(),
       apply = vi.fn();
-    render(<LeadFilters applied={[]} onApply={apply} />);
-    await user.click(screen.getByRole("button", { name: /Filter any column/ }));
-    await user.click(screen.getByRole("button", { name: /Add condition/ }));
-    await user.type(screen.getByLabelText("Filter 1 value"), "Example");
+    render(<LeadFilters config={config} sources={[]} applied={emptyFilters} onApply={apply} />);
+    await user.click(screen.getByRole("combobox"));
+    for(const name of ["Enquiry source","Contains"])await user.click(screen.getByRole('option',{name}));
+    await user.type(screen.getByRole('combobox'),"Example");
     expect(apply).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: /Apply/ }));
-    expect(apply).toHaveBeenCalledWith([
-      { field: "source", op: "contains", value: "Example" },
-    ]);
+    expect(apply).toHaveBeenCalledWith({...emptyFilters, filters:[{ field: "source", op: "contains", value: "Example" }]});
   });
   it("cancels mobile drafts, restores focus and applies Reset only on confirmation", async () => {
     const user = userEvent.setup(),
       apply = vi.fn(),
-      applied = { searchField: "name", stage: "New", source: "", filters: [] };
+      applied = {...emptyFilters,stage:"New"};
     render(
-      <MobileLeadFilters
+      <LeadFilters mobile
         config={config}
         sources={["Website"]}
         applied={applied}
@@ -132,73 +130,55 @@ describe("lead filters", () => {
       name: "Filter leads, 1 active",
     });
     await user.click(trigger);
-    await user.selectOptions(screen.getByLabelText("Filter stage"), "Won");
+    await user.click(screen.getByRole("button",{name:"Edit Sales stage = New"}));
+    await user.click(screen.getByRole("option",{name:"Won"}));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(apply).not.toHaveBeenCalled();
     await waitFor(() => expect(trigger).toHaveFocus());
     await user.click(trigger);
-    expect(screen.getByLabelText("Filter stage")).toHaveValue("New");
+    expect(screen.getByRole("button",{name:"Edit Sales stage = New"})).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Reset" }));
     expect(apply).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Apply filters" }));
-    expect(apply).toHaveBeenCalledWith({ ...applied, searchField: "all", stage: "" });
+    expect(apply).toHaveBeenCalledWith(emptyFilters);
   });
 });
-describe("batch editor", () => {
-  it("requires reviewed changes and invalidates review when the edit changes", async () => {
-    const user = userEvent.setup();
-    const request = vi.fn(async () => ({
-      count: 1,
-      changedCount: 1,
-      items: [
-        {
-          id: lead.id,
-          name: lead.name,
-          changed: true,
-          before: { stage: "New" },
-          after: { stage: "Won" },
-        },
-      ],
-    }));
-    render(
-      <LeadBatchEditor
-        leads={[lead]}
-        config={config}
-        scores={{}}
-        selectedId={null}
-        onSelect={vi.fn()}
-        request={request}
-        onDone={vi.fn()}
-        canEdit
-        canAssign={false}
-      />,
-    );
-    await user.click(screen.getByLabelText("Select loaded leads"));
-    await user.click(screen.getByRole("button", { name: "Batch edit" }));
-    const dialog = screen.getByRole("dialog");
-    const apply = within(dialog).getByRole("button", {
-      name: "Apply reviewed changes",
-    });
-    expect(apply).toBeDisabled();
-    await user.selectOptions(
-      within(dialog).getByLabelText("New Sales stage"),
-      "Won",
-    );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Preview changes" }),
-    );
-    await waitFor(() => expect(apply).toBeEnabled());
-    expect(request).toHaveBeenCalledWith("/leads/batch/preview", "POST", {
-      items: [{ id: lead.id, expectedVersion: 3 }],
-      changes: { stage: "Won" },
-    });
-    await user.selectOptions(
-      within(dialog).getByLabelText("New Sales stage"),
-      "Working",
-    );
-    expect(apply).toBeDisabled();
+describe('workspace columns',()=>{
+  it('sorts loaded rows, resizes from the keyboard and discards cancelled changes', async ()=>{
+    const user=userEvent.setup();
+    const {container}=render(<WorksheetLeads leads={[{...lead,id:'z',name:'Zara'},{...lead,id:'a',name:'Ari'}]} config={config} selectedId={null} onSelect={vi.fn()}/>);
+    const name=container.querySelector('th[data-field=name]')!;
+    await user.click(name.querySelector('button')!);
+    expect(container.querySelector('tbody tr')?.textContent).toContain('Ari');
+    const handle=name.querySelector<HTMLElement>('[role=slider]')!;
+    const first=Number(handle.getAttribute('aria-valuenow'));
+    handle.focus(); await user.keyboard('{ArrowRight}');
+    expect(Number(handle.getAttribute('aria-valuenow'))).toBe(first+16);
+    await user.keyboard('{Enter}');
+    expect(Number(handle.getAttribute('aria-valuenow'))).toBe(first);
+    const trigger=screen.getByRole('button',{name:/hidden columns/});
+    await user.click(trigger);
+    await user.click(screen.getByRole('button',{name:'Hide all'}));
+    await user.keyboard('{Escape}');
+    expect(container.querySelector('th[data-field=stage]')).toBeTruthy();
+    expect(document.activeElement).toBe(trigger);
+  });
+  it('can hide, reorder and restore columns without enabling batch changes', async ()=>{
+    const user=userEvent.setup();
+    const {container}=render(<WorksheetLeads leads={[lead]} config={config} selectedId={null} onSelect={vi.fn()}/>);
+    expect(screen.queryByText('Batch edit')).toBeNull();
+    await user.click(screen.getByRole('button',{name:/hidden columns/}));
+    await user.click(screen.getByRole('button',{name:/Show Company/i}));
+    await user.click(screen.getByRole('button',{name:/Move Company.* up/i}));
+    await user.click(screen.getByRole('button',{name:'Apply'}));
+    expect(container.querySelector('th[data-field="company"]')).toBeTruthy();
+    await user.click(screen.getByRole('button',{name:/hidden columns/}));
+    await user.click(screen.getByRole('button',{name:'Reset to default'}));
+    await user.click(screen.getByRole('button',{name:'Apply'}));
+    expect(container.querySelector('th[data-field="company"]')).toBeNull();
   });
 });
+
 describe("import mapping", () => {
   it("maps CSV columns and requires validation before committing", async () => {
     const user = userEvent.setup(),
@@ -269,15 +249,14 @@ describe("import mapping", () => {
 });
 
 describe('Exact match filters',()=>{
- it('offers Exact match for source/stage/custom dropdowns and preserves the entered text',async()=>{
-  const user=userEvent.setup(),apply=vi.fn();render(<LeadFilters applied={[]} onApply={apply}/>);
-  await user.click(screen.getByRole('button',{name:/Filter any column/}));await user.click(screen.getByRole('button',{name:/Add condition/}));
-  await user.selectOptions(screen.getByLabelText('Filter 1 comparison'),'exact');await user.type(screen.getByLabelText('Filter 1 value'),'Website');await user.click(screen.getByRole('button',{name:'Apply filters'}));
-  expect(apply).toHaveBeenCalledWith([{field:'source',op:'exact',value:'Website'}]);
- });
- it('applies Exact match in the mobile dialog without changing Equals',async()=>{
-  const user=userEvent.setup(),apply=vi.fn();render(<MobileLeadFilters config={config} sources={['Website']} applied={{searchField:'name',stage:'',source:'',filters:[]}} onApply={apply}/>);
-  await user.click(screen.getByRole('button',{name:'Filter leads'}));await user.click(screen.getByRole('button',{name:/Add condition/}));await user.selectOptions(screen.getByLabelText('Filter 1 comparison'),'exact');await user.type(screen.getByLabelText('Filter 1 value'),'Website');await user.click(screen.getByRole('button',{name:'Apply filters'}));expect(apply).toHaveBeenCalledWith(expect.objectContaining({filters:[{field:'source',op:'exact',value:'Website'}]}));
+ it.each([true,false])('preserves exact spelling on mobile=%s',async mobile=>{
+  const user=userEvent.setup(),apply=vi.fn();
+  render(<LeadFilters mobile={mobile} config={config} sources={['Website']} applied={emptyFilters} onApply={apply}/>);
+  await user.click(mobile ? screen.getByRole('button',{name:'Filter leads'}) : screen.getByRole('combobox'));
+  for(const name of ['Enquiry source','Exact match','Website'])await user.click(screen.getByRole('option',{name}));
+  expect(apply).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button',{name:'Apply filters'}));
+  expect(apply).toHaveBeenCalledWith({...emptyFilters,filters:[{field:'source',op:'exact',value:'Website'}]});
  });
 });
 

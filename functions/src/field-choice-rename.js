@@ -41,20 +41,17 @@ async function migratePage(tx, job, at) {
 
 const normalized = value => value.normalize('NFKC').toLowerCase();
 
-export async function startChoiceRename(tx, current, updated, rename, id, at) {
-  const oldField = current.customFields.find(field => field.id === rename.fieldId);
-  const field = updated.customFields.find(field => field.id === rename.fieldId);
-  if (!oldField || !field || oldField.deleted || field.deleted ||
-      !['select', 'multiSelect'].includes(field.type) ||
-      !oldField.options.includes(rename.from) || !field.options.includes(rename.from))
-    throw new AppError(400, 'CHOICE_RENAME', 'Select an existing saved choice to rename.');
-  if (rename.from === rename.to || field.options.some(option =>
-    option !== rename.from && normalized(option) === normalized(rename.to)))
-    throw new AppError(400, 'CHOICE_RENAME', 'Enter a different name that is not already a choice.');
-  updated.customFields = updated.customFields.map(item => item.id === field.id ? {
-    ...field, options: field.options.map(option => option === rename.from ? rename.to : option),
-  } : item);
-  return migratePage(tx, { ...rename, id, status: 'Pending', updatedLeads: 0 }, at);
+// Old pending jobs may drain after upgrade. New changes never rewrite leads.
+export function startChoiceRename(current, updated, rename) {
+  const choices = config => config.values[rename.fieldId] ?? config.customFields.find(f =>
+    f.id === rename.fieldId && !f.deleted && ['select','multiSelect'].includes(f.type))?.options;
+  const list = choices(updated);
+  if (!choices(current)?.includes(rename.from) || !list?.includes(rename.from) ||
+      ({stage:['New'], outcome:['Connected','No answer'], disposition:['None','Do not contact']})[rename.fieldId]?.includes(rename.from))
+    throw new AppError(400,'CHOICE_RENAME','Choose an editable saved value.');
+  if (rename.from === rename.to || list.some(v=>v !== rename.from && normalized(v)===normalized(rename.to)))
+    throw new AppError(400,'CHOICE_RENAME','Use a different, unique name.');
+  list[list.indexOf(rename.from)] = rename.to;
 }
 
 export async function advanceChoiceRename(store, at) {

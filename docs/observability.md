@@ -457,3 +457,7 @@ Only after all checks pass may an operator set privacyVerified to true on
 workspaces/avinyatech/operational/calendarFeed in the preprod database.
 Delete that flag immediately on drift or uncertainty. Production has no
 activation path. Run node scripts/calendar-log-privacy.mjs --probe for the Cloud Logging checks. Repeat after routing, instrumentation or infrastructure changes.
+
+## Workspace tables and lead data
+
+Use settings.choice_renamed for shared dropdown changes. The physical update count can be zero. Keep choice labels, workbook rows, file content, names, customer identifiers and phone numbers out of telemetry.

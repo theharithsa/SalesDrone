@@ -44,3 +44,4 @@ For detailed UI, recovery and integration recipes, read [operations](references/
 ## Known gaps
 
 These are tracked follow-ups, not implemented behavior: [#4](https://github.com/theharithsa/SalesDrone/issues/4), [#54](https://github.com/theharithsa/SalesDrone/issues/54). Check their current status before changing the contract.
+Photo, KYC and billing use lead file access. Render authorized photo blobs only after completion. Revoke URLs on unmount.

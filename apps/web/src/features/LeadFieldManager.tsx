@@ -61,10 +61,10 @@ export default function LeadFieldManager({
       });
       onChanged(next);
       if (change.renameChoice) {
-        const count = next.choiceRename?.updatedLeads ?? 0;
+
         setMessage(next.choiceRename?.status === 'Pending'
           ? 'Choice renamed. Remaining leads are updating in the background.'
-          : `Choice renamed. ${count} ${count === 1 ? 'lead' : 'leads'} updated.`);
+          : 'Choice renamed across all leads, including archived leads.');
       } else {
         setMessage('Lead fields saved.');
       }
@@ -292,7 +292,7 @@ export default function LeadFieldManager({
           {savedField?.options.length && ['select', 'multiSelect'].includes(editing.type) ? (
             <details>
               <summary>Rename a saved choice</summary>
-              <p className="field-hint">Renaming updates active and archived leads. Adding or removing lines in Choices changes the list of available options.</p>
+              <p className="field-hint">Renaming updates active and archived leads. Replace one choice at a time. Save additions and removals separately.</p>
               <div className="form-grid">
                 <label className="material-field">
                   <span className="field-label">Current choice</span>

@@ -1,3 +1,4 @@
+import {choiceReader} from './choice-references.js';
 import { FieldPath, FieldValue } from 'firebase-admin/firestore';
 const DOCUMENT_KEY = Symbol('document-key');
 export const documentKey = value => value[DOCUMENT_KEY] ?? value.id;
@@ -62,7 +63,7 @@ function firestoreReader(db, transaction) {
   };
 }
 export function firestoreStore(db) {
-  const reader = firestoreReader(db);
+  const reader = choiceReader(firestoreReader(db));
   return {
     ...reader,
     nearest: async (path, {filters = [], vector, limit = 12}) => {
@@ -73,8 +74,9 @@ export function firestoreStore(db) {
     },
     run: (fn) =>
       db.runTransaction(async (tx) => {
-        const r = firestoreReader(db, tx);
+        const r = choiceReader(firestoreReader(db, tx), true);
         const value = await fn(r);
+        await r.commitChoices();
         r.flush();
         return value;
       }),
@@ -164,7 +166,7 @@ export function memoryStore(seed = {}) {
       ).length,
   });
   return {
-    ...reader(data),
+    ...choiceReader(reader(data)),
     nearest: async (p, {filters = [], vector, limit = 12}) => {
       const rows = await reader(data).query(p,{filters,limit:Number.MAX_SAFE_INTEGER});
       const norm = v => Math.sqrt(v.reduce((n,x)=>n+x*x,0));
@@ -175,7 +177,9 @@ export function memoryStore(seed = {}) {
     run: (fn) => {
       const result = tail.then(async () => {
         const next = new Map(data);
-        const r = await fn(reader(next));
+        const tx=choiceReader(reader(next),true);
+        const r = await fn(tx);
+        await tx.commitChoices();
         data.clear();
         for (const [k, v] of next) data.set(k, v);
         return r;

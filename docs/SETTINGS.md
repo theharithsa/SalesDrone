@@ -112,6 +112,16 @@ Personal account preference through GET/PATCH /me and GET /dashboard. Changes ap
 
 **Example:** Hide Sales stage in Manage fields, then leave Automatic or choose Enquiry status on Today. A field that later disappears falls back with a notice; choose another field to replace the saved selection.
 
+### Show lead photos and avatars in this browser
+
+**Default:** On.
+
+Choose whether to display shared lead pictures on this browser for your account.
+
+The preference takes effect immediately. Staff photos and stored files stay unchanged.
+
+**Example:** Turn pictures off to compare names in narrow columns.
+
 ## Personal → Notifications & devices
 
 **Who/where:** Personal browser/device.
@@ -266,7 +276,7 @@ Removing a choice preserves unchanged historical values but prevents new use of 
 
 Admins select the exact saved value, enter a unique new name, and choose Rename across leads. This uses the versioned field-options PATCH.
 
-Updates matching choices on active and archived leads. Other selections remain. Large updates continue in the background. Check progress to confirm completion before saving further field settings.
+Changes the shared label on active and archived leads. Other saved selections stay intact. Save one replacement at a time.
 
 **Example:** Rename Sample board to Sample board plus. Leads that selected Sample board adopt the new name.
 
@@ -328,7 +338,7 @@ Use the arrows to order the selected fields independently from the general field
 
 Maintain where enquiries originate.
 
-Used in lead capture, filters and imports. Existing historical values remain readable.
+Used in lead capture, filters and imports. Existing historical values remain readable. Replace one choice per save to rename it across existing records.
 
 ### Cities / locations
 
@@ -336,7 +346,7 @@ Used in lead capture, filters and imports. Existing historical values remain rea
 
 Add city/location suggestions appropriate to the business.
 
-The same configured options are reused by shared controls; old records are preserved.
+The same configured options are reused by shared controls; old records are preserved. Replace one choice per save to rename it across existing records.
 
 ### Sectors
 
@@ -344,7 +354,7 @@ The same configured options are reused by shared controls; old records are prese
 
 Add industry, territory or sector choices matching your sales process.
 
-The underlying key remains zone even if you rename its label in Lead fields.
+The underlying key remains zone even if you rename its label in Lead fields. Replace one choice per save to rename it across existing records.
 
 ### Enquiry statuses
 
@@ -352,7 +362,7 @@ The underlying key remains zone even if you rename its label in Lead fields.
 
 Maintain spreadsheet enquiry status choices separately from sales stages and call outcomes.
 
-Historical enquiry status is not automatically treated as a stage transition.
+Historical enquiry status is not automatically treated as a stage transition. Replace one choice per save to rename it across existing records.
 
 ### Sales stages
 
@@ -360,7 +370,7 @@ Historical enquiry status is not automatically treated as a stage transition.
 
 Add sales stages and arrange the sequence used by forms, journeys and dashboard funnel.
 
-Protected baseline workflow values are retained. A current-stage funnel is not a historic conversion rate.
+Protected baseline workflow values are retained. A current-stage funnel is not a historic conversion rate. Replace one choice per save to rename it across existing records.
 
 ### Call outcomes
 
@@ -368,7 +378,7 @@ Protected baseline workflow values are retained. A current-stage funnel is not a
 
 Customize the available results of a phone call while retaining protected workflow outcomes.
 
-Changing choices does not rewrite old call records.
+Changing choices does not rewrite old call records. Replace one choice per save to rename it across existing records.
 
 ### Call dispositions
 
@@ -376,7 +386,7 @@ Changing choices does not rewrite old call records.
 
 Describe the contact’s response separately from the technical call outcome.
 
-Do not contact is protected and suppresses outreach; renaming a field does not remove suppression rules.
+Do not contact is protected and suppresses outreach; renaming a field does not remove suppression rules. Replace one choice per save to rename it across existing records.
 
 ### Phone country codes
 

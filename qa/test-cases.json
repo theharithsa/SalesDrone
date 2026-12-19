@@ -329,6 +329,11 @@
           "fixture": "development-only fictional admin form preview; no record writes; light/dark/Book and long fields"
         },
         {
+          "id": "WORKSPACE-TABLE-FILTERS",
+          "fixture": "Synthetic Leads, Companies and Tasks. Run scripts/review-mobile.mjs and apps/web/test/table-filter.test.tsx.",
+          "expected": "Use arrows and Enter to choose Sales stage = Working and Enquiry source = Website. Check the list stays unchanged until Apply. Remove one condition and then both. On phones confirm Cancel returns focus without submitting. Check company prefixes and a single task status. No lead or task writes."
+        },
+        {
           "id": "MOBILE-2.0.1-01",
           "fixture": "npm run review:mobile; isolated local synthetic Chromium and labelled admin preview, no customer records",
           "expected": "All primary modules fit mobile widths; lead section fills grid content box; filter Apply closes while Cancel/Escape retains criteria and restores focus; 12px control curves; compact logo/nav; five saved zoom levels apply without overflow or undersized tap targets."

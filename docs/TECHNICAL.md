@@ -1,6 +1,6 @@
 # SalesDrone technical guide
 
-This guide describes the **v2.16.1** source and **OpenAPI 1.41.0**. Check the
+This guide describes the **v2.20.0** candidate and **OpenAPI 1.48.0**. Check the
 [published app version](https://salesdrone.in/version.json) and
 [pre-production build](https://sales-drone-avinya-preprod.web.app/version.json)
 separately. SalesDrone by AvinyaTech is part of Avinya Enterprises. The code
@@ -359,3 +359,7 @@ lookup. A provider goes directly to the dedicated ingress. Its proof is
 resolved in the same transaction that reads current membership, tasks and lead
 access. The response ETag binds the rendered content and current link. No feed
 is served from a shared cache. See the [activation procedure](observability.md#calendar-link-verification).
+
+## Workspace tables and lead data
+
+The store translates choice labels at the read and write boundary. Existing indexed selections retain their original keys. New choices get stable keys in settings/fields.choiceRefs. Query filters use the same dictionary. Rename changes a settings document and its revision. No lead copy job is needed. During rollback, keep a reader that understands keys before accepting further writes.

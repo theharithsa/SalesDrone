@@ -22,9 +22,7 @@ SalesDrone by AvinyaTech, part of Avinya Enterprises, helps small teams move fro
 
 Navigation includes Today, Leads, Tasks, Notifications, Documentation and Settings. Members with import access also see Imports and history. The bell opens an inbox overlay; it does not replace your current working page. Documentation opens this handbook in another browser tab.
 
-Use the bottom sidebar control to collapse or expand desktop navigation. Icons retain the same alignment and accessible labels. On narrow screens, use the menu or bottom navigation. The top-right appearance control switches theme; Settings also offers system appearance. Reduced-motion preferences reduce movement.
-
-Set a reminder is a regular sidebar menu shortcut when you have task-writing permission. It opens the manual reminder form without a promotional banner; on phones it is available in the navigation menu.
+Select your account at the bottom of the sidebar for Settings, Documentation and other shortcuts. On phones, open the navigation drawer first. Escape closes the overlay.
 
 The compact sidebar groups Workspace, Insights and Manage. Group headings collapse sections on desktop or in the phone drawer; the rail keeps destinations reachable. The product list scrolls independently from the profile and utilities, and Quick navigation uses the same registered modules. Team is Admin-only; unavailable modules stay hidden. Coarse-pointer targets remain at least 48px.
 
@@ -114,11 +112,11 @@ Members; actions depend on capability
 
 1. Open Leads and select New enquiry. Enter the required phone number, enquiry date and any workspace-specific fields. Admins with assignment access can use Assign to to choose an eligible teammate. Leave Assign to me selected to keep the lead. Save once and wait for confirmation.
 
-2. Enter text and run search. Open Filters to choose the search field, stage or source; choose Filter any column for company, city, sector, name, dates or supported custom fields.
+2. Type a name, number or comment in the filter bar and press Enter. To narrow the list, choose a field, a comparison and a value. For example, choose Sales stage → Equals → Working, then Enquiry source → Equals → Website. Choose Apply to see leads that match both.
 
 3. Select a customer name to open the full lead page. Use Back to leads to return to your list.
 
-4. Drag the overlay’s left edge to change its width. Arrow Left/Right resize the focused separator; Shift doubles the step, Home/End select the limits, and double-click resets it. Width is remembered in this browser.
+4. Select Columns or the hidden column count above the table to choose your view. On phones, swipe across rows or use the arrows to reveal more fields.
 
 5. Select the pencil beside a lead’s avatar to choose a shared icon. Choose Use default to restore the automatic icon, then save.
 
@@ -132,15 +130,17 @@ Non-admin lead visibility follows workspace Reports & lead access policy and mem
 
 Do not contact pauses eligible outreach; a review flag means the contact should be checked before outreach. Archive removes a lead from ordinary active work and cancels pending outreach; it is not permanent deletion.
 
-On mobile, tap the magnifying glass in the top-right corner to search. Clear search restores the unsearched list. The adjacent filter icon opens search field, stage, source, assignment and column conditions. Apply filters commits the draft; Cancel or Escape keeps the existing filters. Reset clears the draft until applied. Desktop keeps inline search, the filter disclosure and stage shortcuts.
+On a phone, tap the funnel beside the title. Choose suggestions or type to narrow them. Tap Apply to update the list. Reset clears the draft, and Cancel keeps the current results. The magnifying glass opens a quick search.
 
-Customer names in the table align to the same column edge, including names that wrap. The table scrolls locally when columns need more room; reducing the whole application zoom is not required for alignment.
+Company name has its own optional column. You can hide lead photos and avatars in Settings → Appearance & time.
 
-To change Sales stage, select the current stage in the table or on a mobile lead card, then choose a stage. The change saves immediately when you have edit access. Open the lead to edit its other details. If the customer-name column is hidden, press Enter or Space on the focused desktop row to open the lead.
+To change Sales stage, select the current stage in the table, then choose a stage. The change saves immediately when you have edit access. Open the lead to edit its other details. If the customer-name column is hidden, press Enter or Space on the focused desktop row to open the lead.
 
 Infinite scrolling loads the next page automatically as you approach the bottom of the lead list. The initial live page requests up to 30 leads; sparse filtered scans may contain fewer results with another cursor. Loading continues until the API returns no cursor. Load more leads remains available as a keyboard/browser fallback; failures pause automatic loading and show Retry loading leads. Changing filters starts a fresh list. Demo mode uses 96 fictional leads, revealed 30 at a time.
 
 On mobile, New is the primary header action. Export Excel and permitted Import actions are under the three-dot More lead actions button. Search and Filters sit beside the title, so the lead list starts immediately below the header. Small screens shorten action labels, and large mobile counts use compact notation.
+
+Select a filter to edit it. Use × beside a condition to remove it. On desktop, use the arrow keys to highlight a suggestion, Enter to choose it and Escape to discard changes. Type dates as YYYY-MM-DD for Before and After. A search covers lead fields and comments. Choose a column and Contains to search only that field.
 
 Choose Exact match for Enquiry source, Sales stage or an available custom choice field to match a saved choice exactly, including case, spacing and Unicode. Equals continues to ignore case and surrounding spaces. All conditions narrow the accessible list together; filters never expand assignment access.
 
@@ -150,17 +150,17 @@ The lead header shows the company or Individual Customer, phone and any extra va
 
 Header phone numbers use the same monospace identifier font as phone fields and remain tappable dial links across personal font choices.
 
-Admins can choose Assigned to in desktop Filters or the phone filter dialog. Choose All assignees, Unassigned or a named member, including inactive members whose leads remain assigned. It composes with other conditions and applies to exports. Apply commits a phone draft; Cancel preserves current filters; Reset clears the assignee. Team workload links open Leads with that assignee and clear unrelated conditions.
+Admins can choose Assigned to and then Unassigned or a named member, including inactive members with assigned leads. Remove the condition to include all permitted assignees. Exports use the applied conditions. Team workload links start with just that member selected.
 
 Visible empty lead fields show N/A. The display preserves numeric zero and an explicit No. A blank Excel cell keeps the saved value on update. For multi-select fields, keep the exported list of quoted choices inside brackets. Enter [] to clear an optional selection.
 
-![Leads: capture, search, filters and editing — synthetic demo only](../site/assets/screenshots/leads-demo.jpg)
+![Leads: capture, search, filters and editing — synthetic demo only](../site/assets/screenshots/workspace-filters-demo.jpg)
 
 ### Questions
 
 **Why does a filter show no results?**
 
-Clear other filters, check spelling and the selected search field, then confirm the record is within your current assignment scope. Multiple filters narrow the result together.
+Clear other filters, check spelling and the selected comparison, then confirm the record is within your current assignment scope. Multiple filters narrow the result together.
 
 **Why did my edit fail?**
 
@@ -176,7 +176,7 @@ Members with permission to read leads
 
 1. Open Companies in the Workspace menu. A company appears when an active lead you can access has a company name.
 
-2. Enter the start of a company name and choose Search. Select a company to open Leads filtered to that organization.
+2. Type the start of a company name and press Enter. Use × to remove the prefix. Select a company to open Leads filtered to that organization.
 
 3. Choose Add lead beside a company to open a new enquiry with the company filled in. Enter the enquiry details and save.
 
@@ -184,7 +184,7 @@ Names that differ only in capitalization or surrounding spaces group together. A
 
 The directory follows assigned or all-lead access. Add lead requires permission to create leads. Hiding Company name in Settings hides the directory entries.
 
-![Companies — synthetic demo only](../site/assets/screenshots/companies-demo.jpg)
+![Companies — synthetic demo only](../site/assets/screenshots/workspace-companies-demo.jpg)
 
 ### Questions
 
@@ -192,33 +192,33 @@ The directory follows assigned or all-lead access. Add lead requires permission 
 
 Enter its name on a new or existing lead. The company appears in the directory when that lead is active and within your access.
 
-## Batch edit existing leads
+## Choose and arrange table columns
 
-Members with lead-edit access; assignment permission for reassignment
+Everyone with access to the corresponding page
 
-1. On desktop, filter Leads to the records you need, then tick individual selection boxes or Select first 25 leads. A batch contains at most 25 explicitly selected loaded records; this does not select every record matching server filters.
+1. Open Leads, Companies or Tasks and select Columns or the hidden column count above the table.
 
-2. Choose Batch edit. Pick shared fields and values; Add another field for additional changes. Leave unchanged retains each lead value. Clear value removes an optional value; required-field validation still applies.
+2. Search for a field. Use the eye beside it to show or hide it. Hide all keeps the identity column. Use Show all to restore available fields.
 
-3. Choose an assignee only when permitted. Reassignment cancels pending outreach tasks and alerts the new owner. Names, phone/email and discussion history are edited individually inside a lead.
+3. Drag a field or use its arrows to reorder it. Turn off Keep visible if you want to move the first column. Apply saves this view in your browser. Cancel discards the draft.
 
-4. Select Preview changes and inspect the before/after rows. Apply reviewed changes commits all selected updates together. A stale, archived or inaccessible lead rejects the whole batch; refresh and preview again.
+4. Select a heading to sort loaded rows. Drag a divider to resize a column or focus it and use the arrow keys. Double-click or press Enter on the divider to restore its width.
 
-Loading another page keeps your existing selection; new rows are not automatically selected. Changed or removed records leave the selection, and changing the lead filters resets it. At most 25 leads are written per atomic transaction. No-op rows retain their versions.
+On a small screen, swipe inside the table or use the column arrows. Names stay visible by default.
 
-After a connection failure, the outcome can be uncertain. Retry the same reviewed action safely or refresh to inspect the result; the API reuses the same idempotency key. Never assume the batch failed solely because a response was lost.
+Reset to default and Apply restores the original layout. Table preferences do not change form fields, exports or anyone else’s view.
 
-![Batch edit existing leads — synthetic demo only](../site/assets/screenshots/batch-edit-demo.jpg)
+![Choose and arrange table columns — synthetic demo only](../site/assets/screenshots/workspace-columns-demo.jpg)
 
 ### Questions
 
-**Can I batch replace phone numbers or old comments?**
+**Why is a field missing?**
 
-No. Shared contact values would create duplicate identities, and conversations need their own timelines. Open the individual lead to edit contact details or add/correct a conversation.
+Check List hidden columns. An administrator may have hidden the field for the entire workspace.
 
-**Why did nothing update?**
+**Does sorting include all matches?**
 
-One selected record may have changed, been archived or moved out of your scope, or a value may not match current field definitions. The API applies no partial batch. Refresh and preview using current versions.
+Sorting applies to loaded rows. Use filters to narrow the results first.
 
 ## Full lead page and activity tabs
 
@@ -252,7 +252,7 @@ The lead header groups the person, a small score ring, current sales stage and a
 
 Files is a separate tab for private lead attachments. It is not part of All activity; the Comments, Calls and Tasks tabs provide focused views. Existing Ready files stay with a lead when it is reassigned, while pending uploads are invalidated by assignment changes.
 
-On phones, tap a lead card to open it. Use a wider window for batch selection and editing.
+On phones, tap a lead name to open the full record. Swipe within the table to compare other columns.
 
 ### Questions
 
@@ -268,7 +268,7 @@ The tab shows tasks linked to this lead within your current access, including wo
 
 Lead readers; editors for upload and removal
 
-1. Open a lead and select Files. Choose Upload file, then select a supported photo or document. Files are private to people who currently have access to this lead.
+1. Open a lead, choose Files, then select Document, KYC, Billing or Lead photo under File type. Choose Upload file. Everyone who can read the lead and its files can read every category. Only upload records appropriate for that audience.
 
 2. Wait for upload progress and File uploaded. A failed upload offers Retry upload or Discard pending upload; Cancel upload stops the transfer. Keep the tab open until completion.
 
@@ -283,6 +283,8 @@ Pending reservations expire after one hour. Cleanup grants an additional hour be
 Existing completed files follow the lead after reassignment. New/current authorized owners may download them; former assigned-only owners lose access. Only the reserving user can finish a pending upload, and assignment changes invalidate it.
 
 Demo uploads stay in page memory and never go to Firebase. Leaving the Files tab clears demo files; demo upload success proves the interface only.
+
+For a lead photo choose a JPEG, PNG or WebP. The browser uploads a square thumbnail. Remove the active photo to restore the selected icon. Older uploads remain in Files until removed.
 
 ![Lead files and attachments — synthetic demo only](../site/assets/screenshots/lead-files-demo.jpg)
 
@@ -374,7 +376,7 @@ Members with current lead access; personal reminder recipients
 
 5. Delete only when the task is no longer needed. The application uses soft deletion and prevents old scheduled jobs from reviving the task.
 
-6. Choose Pending, Completed or Cancelled using the phone status picker or desktop status buttons. The loaded count describes the rows currently loaded, and the list header shows the display timezone. On the full lead page the Tasks tab narrows shared work to that lead.
+6. Select the Status chip and choose Pending, Completed or Cancelled. The list updates immediately. This leaves the tasks themselves unchanged. The loaded count describes the rows currently loaded, and the list header shows the display timezone. On the full lead page the Tasks tab narrows shared work to that lead.
 
 Times are stored as instants with IANA timezone context. Invalid or ambiguous local times, including daylight-saving edge cases, may need correction. The form tells you which timezone it uses.
 
@@ -384,7 +386,7 @@ Lead-linked outreach can be cancelled or suppressed by reassignment, review, do-
 
 Rows show the responsible member and linked lead. Current lead editors can complete or reschedule another member’s Pending lead task. Readers see the work without those controls. Editing titles, deleting or cancelling work remains recipient-only with task-write access. Notification delivery stays with the original responsible member. An empty page can still offer Load more because inaccessible work is filtered server-side.
 
-![Tasks, reminders and completion — synthetic demo only](../site/assets/screenshots/tasks-demo.jpg)
+![Tasks, reminders and completion — synthetic demo only](../site/assets/screenshots/workspace-tasks-demo.jpg)
 
 ### Questions
 
@@ -492,7 +494,7 @@ Members with optional import permissions and import-capable administrators
 
 5. In Map existing statuses, Enquiry status is the default destination. Map statuses to lists all compatible active category and custom text/dropdown fields, including fields already mapped to workbook columns. Hidden or retired fields are excluded. Keep original text only applies no extra mapping.
 
-6. Validate records to prepare a row-by-row comparison. Inspect existing matches, current versus workbook values, worksheet row numbers and proposed actions. Exact name and phone matches are candidates; ambiguous matches require a decision.
+6. Validate records. Inspect the worksheet row, field and reason for each problem. Fix the source cells before retrying. A normalized phone match takes priority over a name or email. A different phone can identify a new enquiry. Keep the exported ID and version to update an existing number.
 
 7. Choose Approve clear proposals for unambiguous changes. Compare selected lead resolves a match first; then review its fields. Conflict fields start unchecked, keeping the database value unless you explicitly choose the workbook value.
 
@@ -624,7 +626,7 @@ Personal controls for members; workspace controls for administrators
 
 Profile and appearance cover identity display, theme and timezone. Follow-up preferences control automatic reminder behavior, default time, next-week interpretation and weekend movement. Notifications manages browser device registration and tests.
 
-Field definitions includes editable built-in labels, delete/restore icons for standard-field visibility, adding custom fields with stable IDs and types, and editing/retiring existing definitions. New manual enquiries require a phone number and enquiry date. Customer name is optional. Product allows several choices when you create or edit a lead. Existing choices carry over. To rename a product, open Settings > Leads Management > Field definitions, edit Product, and open Rename a saved choice. Pick the current name, enter the new one, and choose Rename across leads. Both active and archived leads are updated. For large changes, Check progress shows how many leads have been updated. New custom fields can also start as Multi-select. Use Phone number for a secondary contact field to make valid values tappable. Admins can change an active custom field type and retain its saved values. Up to 30 choices can be selected per lead. Filter by an individual choice in Leads or Lead Assistant. Dashboard grouping uses single-valued fields. Retirement preserves stored values.
+Field definitions includes editable built-in labels, delete/restore icons for standard-field visibility, adding custom fields with stable IDs and types, and editing/retiring existing definitions. New manual enquiries require a phone number and enquiry date. Customer name is optional. Product allows several choices when you create or edit a lead. Existing choices carry over. Replace one dropdown choice per save to rename it across current and archived records. For Product you can also use Rename a saved choice. Retire a choice separately if you just want to stop offering it.
 
 Reports & lead access controls exports and assigned-only visibility for non-admins. People & access manages members, invitations, role/capability and assignment scope. Developer settings manages scoped Personal Access Tokens. About describes the product and version.
 
@@ -766,7 +768,7 @@ When offline, treat data as potentially stale. This app is not an offline-first 
 
 **Where do I find the current app version?**
 
-Check the sidebar attribution and About SalesDrone. The API contract has its own version shown in Swagger.
+Open your account menu or About SalesDrone. The API contract has its own version shown in Swagger.
 
 **Does a successful push test prove every reminder will arrive?**
 
@@ -816,7 +818,7 @@ Everyone
 
 4. To choose your own font, open Settings > Appearance & time > Interface font. Select Standard, Inter, Source Sans 3 or Lora, inspect the sample and save. This changes only your own interface.
 
-Body and editable text use a 16px default, with 14px supporting text, 13px desktop table data and 12px metadata. Phone lead cards use 16px names with secondary details grouped below. Standard font families are unchanged. Book mode uses its own handwriting. Sizes scale with browser text preferences.
+Body and editable text use a 16px default, with 14px supporting text, 13px desktop table data and 12px metadata. Phone tables keep the identity visible while other fields scroll. Standard font families are unchanged. Book mode uses its own handwriting. Sizes scale with browser text preferences.
 
 A lead opens its dedicated page on desktop and mobile. The lead table, journey and activity tabs can scroll within their own sections.
 

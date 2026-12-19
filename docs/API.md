@@ -55,9 +55,9 @@ native client releases are managed independently.
 Admins can send `renameChoice: { fieldId, from, to }` on the existing
 `PATCH /api/v1/field-options` with the current `expectedVersion` and `values`.
 A successful rename updates matching saved selections, including archived leads.
-The Admin response includes `choiceRename` progress. If `Pending`, recheck
-with GET before submitting another field edit. Duplicate names and unavailable
-choices return 400. Stale versions and pending renames return 409.
+Contract 1.48.0 resolves indexed choice keys to current labels on read, including custom multi-selects. Replacing one value in a list also renames that choice. Save removals separately. A completed rename can report zero physical lead rewrites. Earlier pending jobs must drain before editing. Duplicate or invalid values return 400 and stale settings return 409.
+
+File reservations optionally accept `category` (document, billing, kyc or photo). An active photo is referenced by `photoId`. Fetch content through the authenticated lead attachment endpoint. Existing file access and version checks apply.
 
 ## Choose authentication
 

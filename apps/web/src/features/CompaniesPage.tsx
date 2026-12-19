@@ -1,5 +1,7 @@
+import TableFilter from '../components/TableFilter';
 import { useEffect, useRef, useState } from 'react';
-import { Building2, Plus, Search } from 'lucide-react';
+import {useWorkspaceTable,TableCells} from '../components/WorkspaceTable';
+import { Building2, Plus } from 'lucide-react';
 import WorkspacePageHeader from '../components/WorkspacePageHeader';
 import { ErrorMessage } from '../components/UI';
 import type { Lead } from '../lib/types';
@@ -15,7 +17,7 @@ export default function CompaniesPage({ request, refreshKey, hidden, demoLeads, 
   onLeads: (name: string) => void;
   onAdd?: (name: string) => void;
 }) {
-  const [draft, setDraft] = useState('');
+  const table=useWorkspaceTable('companies',onAdd?[['name','Company'],['actions','Actions']]:[['name','Company']],'name');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState<Page>({ items: [], nextCursor: null });
   const [busy, setBusy] = useState(false);
@@ -68,17 +70,18 @@ export default function CompaniesPage({ request, refreshKey, hidden, demoLeads, 
   return <div className="page-body companies-page">
     <WorkspacePageHeader title="Companies" description="Find an organization and open its leads." />
     {hidden ? <p>The company field is hidden in workspace settings.</p> : <>
-      <form className="company-search" role="search" onSubmit={event => { event.preventDefault(); setSearch(draft.trim()); }}>
-        <input type="search" value={draft} maxLength={200} aria-label="Company name" placeholder="Search by company name"
-          onChange={event => { setDraft(event.target.value); if (!event.target.value) setSearch(''); }} />
-        <button className="button" type="submit"><Search size={16} />Search</button>
-      </form>
+      <TableFilter label="Company name" placeholder="Filter by company name…" quickField="company"
+        fields={[{id:'company',label:'Company name',operators:['startsWith'],unique:true}]}
+        applied={search?[{field:'company',op:'startsWith',value:search}]:[]}
+        onApply={terms=>setSearch(terms[0]?.value || '')}/>
       <div className="panel company-directory" aria-busy={busy} data-dtrum-mask="" data-dt-mask="">
-        {page.items.map(company => <div className="company-row" key={company.key}>
-          <Building2 size={20} aria-hidden="true" />
-          <button className="text-button company-name" onClick={() => onLeads(company.name)}>{company.name}</button>
-          {onAdd && <button className="button" aria-label={'Add lead to ' + company.name} onClick={() => onAdd(company.name)}><Plus size={16} />Add lead</button>}
-        </div>)}
+        {table.toolbar}
+        {table.render(table.sorted(page.items,c=>c.name).map(company=><tr key={company.key}>
+            <TableCells columns={table.columns} cells={{
+              name:<button className="text-button company-name" title={company.name} onClick={()=>onLeads(company.name)}><Building2 size={17}/>{company.name}</button>,
+              actions:onAdd && <button className="button" aria-label={'Add lead to '+company.name} onClick={()=>onAdd(company.name)}><Plus size={16}/>Add lead</button>
+            }}/>
+          </tr>))}
         {!busy && !error && !page.items.length && <p>{search ? 'No companies match this name.' : 'Companies appear here when you add a company name to a lead.'}</p>}
         {busy && <p role="status">Loading companies…</p>}
         <ErrorMessage error={error} />

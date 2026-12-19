@@ -105,4 +105,4 @@ Field order and Lead page header are separate Admin controls on the versioned fi
 
 Align About cards to the section width. Limit the story text and illustration within the card.
 
-Product uses Multi-select and retains scalar values. Admin choice renames update active and archived leads in indexed batches. The completion event includes the lead count. Preserve field IDs.
+Replace one choice per save. Stable keys resolve active and archived records via settings/fields.choiceRefs. Preserve multi-select arrays.

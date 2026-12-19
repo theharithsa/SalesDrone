@@ -161,3 +161,12 @@ query (101 candidate limit, at most 100 distinct leads). A 304 saves bytes,
 not database reads. No fetch writes, scheduler or new worker. A shared limit
 of 60 requests per minute per API instance bounds bursts. Measure actual
 provider refresh intervals and reads before production approval.
+
+## Workspace tables and lead data
+
+The choice dictionary adds a settings read to independent choice-backed queries. Transactions share a snapshot. The tables only request another page near their last row. Photo downloads start on visibility and use private file reads. Hiding lead pictures suppresses these reads.
+
+Table filter suggestions use the field catalog, permitted member directory and
+source values already in memory. Typing, arrow navigation and editing a draft
+add zero backend reads and writes. Apply uses the existing paged list request.
+Global search can still scan up to ten sparse pages before the next continuation.
