@@ -280,7 +280,7 @@
   .calendar-panel { padding: 16px; }
   .calendar-period { margin-block: 12px; }
   .calendar-period h2 { font-size: var(--md-type-section); }
-  .calendar-toolbar .button, .calendar-view-buttons button { min-height: var(--control-height); padding-block: 5px; }
+  .calendar-toolbar .button, .calendar-view-buttons button { min-height: var(--control-height); padding-block: 4px; font-size: var(--md-type-label); }
   .calendar-status select { min-height: var(--control-height); padding-block: 4px; }
   .calendar-weekdays, .calendar-month { gap: 0; }
   .calendar-weekdays { margin: 0; background: var(--sidebar); padding-block: 8px; }

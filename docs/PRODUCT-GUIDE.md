@@ -22,7 +22,7 @@ SalesDrone by AvinyaTech, part of Avinya Enterprises, helps small teams move fro
 
 Navigation includes Today, Leads, Tasks, Notifications, Documentation and Settings. Members with import access also see Imports and history. The bell opens an inbox overlay; it does not replace your current working page. Documentation opens this handbook in another browser tab.
 
-On desktop, open Settings in the sidebar and select a group to see its sections. Use the button near the breadcrumb to collapse or expand navigation.
+On desktop, open Settings in the sidebar and select a group to see its sections. Use the button beside the page path or Collapse sidebar above your profile. The narrow sidebar shows only icons. Hover for names. Use either toggle to expand it again. This browser remembers your choice.
 
 Select your profile at the bottom of the sidebar. Choose your name to open My profile or go directly to Appearance, Settings or Sign out. Help and reminders are above the profile when available. On desktop, click outside the menu or press Escape to close it. On a phone, open More and tap your profile. Tap Close or the shaded area to return to the drawer.
 

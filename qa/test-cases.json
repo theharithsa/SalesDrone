@@ -341,7 +341,7 @@
         {
           "id": "DESKTOP-WORKSPACE-LAYOUT",
           "fixture": "Run scripts/review-desktop.mjs with the isolated Chromium demo at 100% scale.",
-          "expected": "Default Leads, Tasks and Companies tables align without horizontal scrolling at 1280, 1440 and 1680 pixels. Task search filters loaded records and clears. Calendar opens the reminder form. Check 32 px primary and 24 px compact actions. Open the profile beside both desktop rail widths, test outside dismissal and Escape focus return, then check dark mode."
+          "expected": "Default Leads, Tasks and Companies tables align without horizontal scrolling at 1280, 1440 and 1680 pixels. Task search filters loaded records and clears. Calendar opens the reminder form. Check 28 px primary actions, search and fields, 24 px compact actions and 12 px descriptions. Verify icons without captions, accessible names, both toggles, reload persistence and a labelled phone drawer. Open the profile beside both desktop rail widths, test outside dismissal and Escape focus return, then check dark mode."
         },
         {
           "id": "MOBILE-ACCOUNT-LEAD-ACTIONS",

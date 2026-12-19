@@ -24,6 +24,27 @@ const escape = async () => {
   await delay(320);
   assert.equal(await js('!!document.querySelector(".dialog")'), false);
 };
+async function checkRail(collapsed) {
+  await delay(350);
+  const state = await js(`(() => {
+    const toggle = document.querySelector('.desktop-rail-toggle');
+    const sidebar = document.querySelector('.sidebar');
+    const items = [...sidebar.querySelectorAll('.nav-item')];
+    const labels = [...sidebar.querySelectorAll('.nav-item > span, .sidebar-tools span, .quick-search span')];
+    return {
+      toggle: toggle.offsetWidth > 0,
+      expanded: toggle.ariaExpanded,
+      named: items.length > 0 && items.every(item => item.ariaLabel && item.title === item.ariaLabel),
+      icons: items.every(item => item.querySelector('svg').getBoundingClientRect().width > 0),
+      labels: labels.filter(e => e.offsetWidth).length,
+      width: sidebar.offsetWidth
+    };
+  })()`);
+  assert.ok(state.toggle && state.named && state.icons, JSON.stringify(state));
+  assert.equal(state.expanded, String(!collapsed));
+  assert.equal(state.labels === 0, collapsed);
+  if (collapsed) assert.equal(state.width, 64);
+}
 async function grid(name) {
   await wait('!!document.querySelector(".workspace-table tbody tr")');
   for (const width of [1280, 1680, 1440]) {
@@ -57,12 +78,34 @@ async function grid(name) {
 try {
   await viewport(1440,900);
   await nav('/');
-  await js("localStorage.setItem('salesdrone.guestDisplayScale','100');localStorage.setItem('salesdrone.guestBookMode','false');localStorage.setItem('salesdrone.theme','light')");
+  await js("localStorage.removeItem('salesdrone.sidebarCollapsed');localStorage.setItem('salesdrone.guestDisplayScale','100');localStorage.setItem('salesdrone.guestBookMode','false');localStorage.setItem('salesdrone.theme','light')");
   await nav('/');
   await capture('login');
   await click('.demo-button');
   await wait('!!document.querySelector(".dashboard-kpis")');
   await capture('Today');
+  for (const width of [600, 1024, 1199, 1200, 1440]) {
+    await viewport(width);
+    await checkRail(width < 1200);
+  }
+  await viewport(1024);
+  await send('Emulation.setTouchEmulationEnabled', {enabled:true,maxTouchPoints:5});
+  await checkRail(true);
+  await click('.desktop-rail-toggle');
+  await checkRail(false);
+  await click('.sidebar-resize');
+  await checkRail(true);
+  await viewport(390);
+  await delay(350);
+  assert.ok(await js('!document.querySelector(".desktop-rail-toggle").offsetWidth && document.querySelector(".nav-item > span").offsetWidth > 0'));
+  await viewport(1440);
+  await nav('/');
+  if (await js('!!document.querySelector(".demo-button")')) await click('.demo-button');
+  await wait('!!document.querySelector(".dashboard-kpis")');
+  await checkRail(true);
+  await capture('icons-only');
+  await click('.desktop-rail-toggle');
+  await checkRail(false);
   assert.ok(await js('document.querySelector(".dashboard-kpis").offsetWidth > document.querySelector(".chart-panel").offsetWidth * 1.8'));
   await page('Companies');
   await grid('Companies');
@@ -104,13 +147,22 @@ try {
   await capture('Assistant');
   await page('Settings');
   await capture('settings');
+  assert.equal(await js('document.querySelector(".settings-search").offsetHeight'),28);
   await click('.settings-directory a[href*="section=appearance"]');
   await wait('!!document.querySelector(".settings-subnav [aria-current=page]")');
   await capture('appearance');
   await page('Leads');
   await grid('Leads');
   await click('.lead-collection-actions .primary');
+  await wait('!!document.querySelector(".dialog .astryx-date-input")');
   await capture('new');
+  for (const selector of ['.material-field > input', '.material-field > select', '.astryx-date-input', '.button.primary']) {
+    assert.equal(await js('document.querySelector(".dialog '+selector+'").offsetHeight'),28,selector);
+  }
+  for (const [selector,size] of [['.field-label',12], ['.field-hint',12], ['.dialog-heading p',12],
+    ['.material-field > input',13], ['.astryx-date-input input',13], ['.button.primary',13], ['.dialog-heading h2',16]]) {
+    assert.equal(await js('getComputedStyle(document.querySelector(".dialog '+selector+'")).fontSize'),size+'px',selector);
+  }
   await escape();
   await click('.worksheet-name-button');
   await capture('record');
@@ -120,8 +172,8 @@ try {
   assert.ok(await js('Math.abs(document.querySelector(".dialog").getBoundingClientRect().right-innerWidth)<2'));
   await escape();
   for (const [selector, target] of [
-    ['.detail-edit-button',32], ['.topbar .theme-toggle',32],
-    ['.lead-page-actions .button',32], ['.lead-card-controls .icon-button',24],
+    ['.detail-edit-button',28], ['.topbar .theme-toggle',28],
+    ['.lead-page-actions .button',28], ['.lead-card-controls .icon-button',24],
   ]) {
     assert.equal(await js('document.querySelector('+JSON.stringify(selector)+')?.offsetHeight'), target, selector);
   }
@@ -135,7 +187,7 @@ try {
       const item=a.querySelector('button');
       return !document.querySelector('[role="dialog"]') && Math.abs(r.left-side.right)<2 &&
         Math.abs(innerHeight-r.bottom)<1 && r.width===296 && item.offsetHeight===48 &&
-        a.matches('[role=menu]') && a.querySelector('[aria-label=Appearance]').offsetHeight===32 && document.activeElement===item &&
+        a.matches('[role=menu]') && a.querySelector('[aria-label=Appearance]').offsetHeight===28 && document.activeElement===item &&
         item.contains(document.elementFromPoint(r.left+24,r.top+18)) && !document.querySelector('.main-shell').inert;
     })()`), 'Account controls must sit beside the profile and leave the workspace interactive');
     await escape();

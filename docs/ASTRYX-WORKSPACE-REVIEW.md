@@ -12,6 +12,22 @@ The workspace uses one neutral theme, surface hierarchy and control scale. The a
 | Lead Hygiene and Assistant | Shared page margins, panels and composer styling. Existing scope and loading behavior apply. |
 | Email Beta | Folder list, conversation preview and reading pane on wide layouts. Narrow layouts open the conversation separately. The composer keeps recipient and subject visible, with labelled icon buttons and keyboard send. |
 
+## Control sizes and navigation
+
+Issue #363 used the synthetic workspace in Chromium at standard scale. The measurements below use CSS pixels. Field height includes the border. Search height includes its wrapper.
+
+| Surface | Previous | Revised |
+| --- | --- | --- |
+| Desktop primary button and single-line enquiry field | 14px type in 32px | 13px type in 28px |
+| Enquiry date | 16px type in 32px | 13px type in 28px |
+| Settings search | 52px | 28px |
+| Enquiry title and description | 20px and 14px | 16px and 12px |
+| Phone enquiry hint and button | 16px each | 13px hint and 14px button |
+
+Keep 16px editable text and 48px tap targets on phones. Test wrapped hints, personal scale and the calendar trigger, including after the date component loads. Check Today, Leads, Tasks, Companies, Team, Assistant, Settings and both enquiry editors.
+
+Run `scripts/review-desktop.mjs` against the isolated browser. Verify that the sidebar switches between icons and named links at 600, 1024, 1199, 1200 and 1440px. A saved preference wins over the default width. Resize to a phone and verify the drawer still shows names. This change reuses the browser preference and adds no requests, database reads or business events.
+
 ## Interaction references
 
 - [Gmail formatting and keyboard actions](https://support.google.com/mail/answer/6594/keyboard-shortcuts-for-gmail-computer) informed the compose toolbar and keyboard send.

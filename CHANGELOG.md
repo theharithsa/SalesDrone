@@ -12,6 +12,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 - Follow the moving underline in lead activity and task status tabs. The journey highlights a newly saved stage, and pipeline bars grow from a common baseline. Reduced motion keeps changes instant.
 - See more leads, companies and tasks at once on desktop. Search tasks beside the status tabs and view recent activity alongside lead details. The phone lead view keeps more room for activity and actions.
 - Select your profile for quick access to Appearance and Settings. The menu opens beside the desktop sidebar and slides up from the bottom on phones. Workspace buttons use smaller icons and tighter spacing while keeping full phone tap areas.
+- Collapse the sidebar to icons on laptops and touch desktops. SalesDrone remembers your choice. Smaller controls and shorter gaps leave more room for your work.
 - Companies shows your accessible lead count, contact, latest call, owner and open shared tasks. Counts marked ≥ continue on the next page.
 - Review the pipeline beside outreach on Today. Use compact desktop tables, edit leads in a side panel, and find Settings directly in the sidebar. Existing column preferences are preserved.
 - Switch task status with tabs and search loaded tasks on desktop. Open Calendar from Tasks, read task names in Month view and start a reminder from Calendar.

@@ -7,10 +7,10 @@
   .full-lead-page .lead-stage-trigger {
     min-height: var(--control-height);
     border-radius: var(--control-radius);
-    padding: 5px 8px;
+    padding: 4px 8px;
     gap: 6px;
     font-size: var(--md-type-label);
-    line-height: 1.428571;
+    line-height: var(--control-leading);
     font-weight: 500;
   }
   :is(.app-shell, .dialog) :is(.icon-button, .button, .text-button, .insights-action, .table-settings) > svg:not(.spinner) {
@@ -44,7 +44,7 @@
 }
 
 /* A transparent outer edge keeps the full hit area around phone toolbar icons. */
-@media (max-width: 599.99px) {
+@media (width < 600px) {
   .app-shell .leads-main :is(.mobile-lead-filter-trigger, .mobile-lead-search-trigger),
   .app-shell .lead-collection-actions > .lead-create-button {
     border: 6px solid transparent;

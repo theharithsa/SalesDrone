@@ -235,9 +235,8 @@ export default function App({ onReady }: { onReady: () => void }) {
     [listLoadError, setListLoadError] = useState(false),
     [navigationOpen, setNavigationOpen] = useState(false),
     [leadMoreOpen, setLeadMoreOpen] = useState(false),
-    [sidebarCollapsed, setSidebarCollapsed] = useState(
-      () =>
-        readStored('localStorage', 'salesdrone.sidebarCollapsed') === 'true',
+    [railPreference, setRailPreference] = useState(() =>
+      readStored('localStorage', 'salesdrone.sidebarCollapsed'),
     ),
     [detailBusy, setDetailBusy] = useState(
       !!leadPathId(window.location.pathname),
@@ -294,8 +293,18 @@ export default function App({ onReady }: { onReady: () => void }) {
     };
   }, []);
   const [compact, setCompact] = useState(
-    () => window.matchMedia('(max-width: 599.99px)').matches,
+    () => window.matchMedia('(width < 600px)').matches,
   );
+  const [narrowDesktop, setNarrowDesktop] = useState(
+    () => window.matchMedia('(width < 1200px)').matches,
+  );
+  const sidebarCollapsed = !compact && (railPreference === 'true' ||
+    (railPreference !== 'false' && narrowDesktop));
+  const toggleRail = () => {
+    const next = String(!sidebarCollapsed);
+    setRailPreference(next);
+    writeStored('localStorage', 'salesdrone.sidebarCollapsed', next);
+  };
   const active = guest || !!session;
   const menu = compact && navigationOpen;
   const navigationTrigger = useRef<HTMLElement | null>(null);
@@ -315,17 +324,21 @@ export default function App({ onReady }: { onReady: () => void }) {
     () => window.matchMedia('(max-width: 767.99px)').matches,
   );
   useEffect(() => {
-    const shell = window.matchMedia('(max-width: 599.99px)');
+    const shell = window.matchMedia('(width < 600px)');
+    const narrow = window.matchMedia('(width < 1200px)');
     const leads = window.matchMedia('(max-width: 767.99px)');
     const change = () => {
       setCompact(shell.matches);
+      setNarrowDesktop(narrow.matches);
       if (!shell.matches) setNavigationOpen(false);
       setCompactLeads(leads.matches);
     };
     shell.addEventListener('change', change);
+    narrow.addEventListener('change', change);
     leads.addEventListener('change', change);
     return () => {
       shell.removeEventListener('change', change);
+      narrow.removeEventListener('change', change);
       leads.removeEventListener('change', change);
     };
   }, []);
@@ -1279,7 +1292,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     timelineMoreLock.current = false;
     setTimelineMoreBusy(false);
     setLeadTab(initialTab);
-    if (window.matchMedia('(max-width: 599.99px)').matches)
+    if (window.matchMedia('(width < 600px)').matches)
       window.scrollTo(0, 0);
     setTimeline([]);
     setTimelineCursor(null);
@@ -1742,10 +1755,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           <button className="sidebar-resize" type="button"
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!sidebarCollapsed} onClick={() => {
-              setSidebarCollapsed(!sidebarCollapsed);
-              writeStored('localStorage', 'salesdrone.sidebarCollapsed', String(!sidebarCollapsed));
-            }}>
+            aria-expanded={!sidebarCollapsed} onClick={toggleRail}>
             {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
             <span>Collapse sidebar</span>
           </button>
@@ -1800,11 +1810,10 @@ export default function App({ onReady }: { onReady: () => void }) {
             >
               <Menu size={20} />
             </button>
-            <button className="icon-button desktop-rail-toggle" aria-label={sidebarCollapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
-              aria-expanded={!sidebarCollapsed} onClick={() => {
-                setSidebarCollapsed(!sidebarCollapsed);
-                writeStored('localStorage', 'salesdrone.sidebarCollapsed', String(!sidebarCollapsed));
-              }}>
+            <button className="icon-button desktop-rail-toggle"
+              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-label={sidebarCollapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
+              aria-expanded={!sidebarCollapsed} onClick={toggleRail}>
               {sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
             </button>
             <span>Workspace</span>

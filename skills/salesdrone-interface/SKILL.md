@@ -78,7 +78,7 @@ LeadHeaderContext wraps company and masked monospace phone links without changin
 
 LeadHeaderContext uses the canonical phone-number utility; mono was undefined in Material styles and inherited the body font. Check computed font-family against mono-font in real browser themes. Main Tasks adds responsibility with shared column geometry and a 1100px panel stacking threshold; preserve link independence, access-gated actions and compact phone layout.
 
-Settings uses a searchable directory with permission-filtered categories, focused pages and draft feedback. WorkspaceNavigation shares the capability-gated sidebar and quick navigation registry. Desktop actions use 24/32px and tables use 37px rows. Phone targets stay 48px. Phones and short rails scroll the entire drawer. Keep safe-area padding and all permitted links in collapsed rail mode.
+Settings uses a searchable directory with permission-filtered categories, focused pages and draft feedback. WorkspaceNavigation shares the capability-gated sidebar and quick navigation registry. Use 24/28px desktop actions, 37px rows and 48px phone targets. Keep drawer scrolling, safe areas and all named links on the icon-only rail.
 
 Use LeadPage for every lead at all breakpoints. Comments is the initial activity tab. LeadCardOrder renders Journey, Details and Activity in saved DOM order with a touch grip and keyboard/button equivalents. Card order is personal on the current browser, and reduced motion disables the animated rearrangement. Card controls share the heading row. Lead loading reserves the page shape and qualification and timeline updates fade briefly with reduced-motion support. Stage and assignee are read-only outside Edit enquiry.
 

@@ -137,15 +137,16 @@ ImportReviewPanel shows paginated history and row candidate/current/incoming com
 
 ## Layout and typography recipes
 
-Use 14/20 desktop body and input text, 12px metadata, 16px section headings and
-20px page headlines. Phone form text stays at 16px. Standard keeps self-hosted
+Use 14/20 desktop body text, 13/18 controls, 12px hints, 16px dialog headings and
+18px page headlines. Measure rendered date inputs and search wrappers alongside standard fields. Phone form text stays at 16px. Standard keeps self-hosted
 Astryx Neutral Figtree; personal font choices remap the same roles.
 Caveat remains on sign-in conversation lettering. Phone identifiers stay monospace.
 Book mode remaps palette/type roles without changing geometry. No default global
 zoom reduction: retain the explicit personal scale setting with usable touch targets.
 
-Desktop uses a 216px drawer or 88px collapsed rail. Medium screens use the labelled
-rail; <600px uses a modal drawer and bottom navigation. Settings uses a section
+Desktop uses a 216px drawer or 64px icon rail. Verify both toggles from 600px,
+including touch desktops. Test hover names, saved choice across reload and
+labelled phone navigation below 600px. Settings uses a section
 selector below 900px. Phone tables keep their headers and scroll horizontally.
 Check whole screens at default scale. The synthetic demo should show 14 complete
 lead rows at 1280 × 800 and 17 at 1440 × 900 with no second vertical scrollbar.

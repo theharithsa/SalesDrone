@@ -481,5 +481,5 @@
   .email-beta .email-beta-message > details > summary { min-height: 44px; padding-block: 8px; }
   .email-beta .email-beta-filters { gap: 6px; }
   .email-beta .email-beta-mailbox { padding: 12px 8px; }
-  .email-beta .email-beta-filters button, .email-beta .email-beta-mailbox button { min-height: var(--control-height); padding-block: 6px; }
+  .email-beta .email-beta-filters button, .email-beta .email-beta-mailbox button { min-height: var(--control-height); padding-block: 4px; font-size: var(--md-type-label); }
 }

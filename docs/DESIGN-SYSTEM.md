@@ -59,9 +59,9 @@ Four palettes cover day/night and Book day/night. Text role pairs require >=4.5:
 Legacy variable names are aliases to these roles for functional component compatibility.
 
 Spacing uses a 4px grid. Field labels sit above the control and can wrap. Element and container radii use the Astryx theme tokens. Panels and dialogs use a visible neutral border. Filled primary, tonal, outlined and text buttons carry distinct emphasis.
-From 600px with a fine pointer, use 32px standard actions and 24px compact actions for repeated table commands and reorder controls. Use 14/20 medium labels, 16px icons and 6px corners. At 900px and above with a fine pointer, use 32px fields and 37px standard data rows including the divider. Use 12px horizontal cell padding. In the 100% demo, keep at least 14 complete leads at 1280 × 800 and 17 at 1440 × 900 with the footer visible. Check the complete view for a second scrollbar. Let text scaling and long values increase the height. Keep touch actions at least 44px and preserve the existing 48px targets on phones.
+From 600px with a fine pointer, use 28px standard actions and single-line fields, with 24px compact table and reorder controls. Use 13/18 medium action and input text, 16px icons and 6px corners. At 900px and above with a fine pointer, use 18px page headings, 16px dialog titles, 14px body text, 12px hints and 37px standard data rows including the divider. Use 12px horizontal cell padding. In the 100% demo, keep at least 14 complete leads at 1280 × 800 and 17 at 1440 × 900 with the footer visible. Check the complete view for a second scrollbar. Let text scaling and long values increase the height. Keep touch actions at least 44px and preserve the existing 48px targets on phones.
 
-Use the desktop rail to open Settings. Anchor account actions beside the expanded or collapsed sidebar without a backdrop or focus trap. Use a 296px desktop menu with 32px commands and a 48px identity row. On phones, open a full-width native bottom sheet over the drawer. Close, Escape and backdrop taps restore profile focus. Selecting a destination closes both layers. Preserve the Settings draft guard. The lead editor opens against the right edge with a scrollable form and reachable save controls. The record keeps its saved card order. When the journey separates two cards, keep all three stacked.
+Use the desktop rail to open Settings. Anchor account actions beside the expanded or collapsed sidebar without a backdrop or focus trap. Use a 296px desktop menu with 28px commands and a 48px identity row. On phones, open a full-width native bottom sheet over the drawer. Close, Escape and backdrop taps restore profile focus. Selecting a destination closes both layers. Preserve the Settings draft guard. The lead editor opens against the right edge with a scrollable form and reachable save controls. The record keeps its saved card order. When the journey separates two cards, keep all three stacked.
 
 Run `npm run review:desktop` with the isolated browser from `scripts/local-browser.mjs`. Verify the default tables at 1280, 1440 and 1680 pixels, keyboard dismissal, light and dark lead records, search, Calendar and Settings. Use `npm run review:mobile` for touch geometry, Book mode and the phone drawer.
 Focus rings are visible, 3px with offset. Reduced motion disables transitions; normal
@@ -78,9 +78,8 @@ JavaScript and yields as soon as the app or its recovery view is ready.
 
 ## Responsive composition
 
-- >=1200px: 216px pointer drawer or user-collapsed 88px rail; lead conversation/details panes.
-- 600–1199px: labelled 88px navigation rail. Lead inspection opens a dedicated record
-  below 1001px; details stack after activity below that width.
+- From 1200px the sidebar starts expanded. Between 600 and 1199px it starts as a 64px icon rail. Both layouts honor the saved browser choice, including on touch desktops.
+- Below 1001px a dedicated lead record stacks details after activity.
 - <600px: modal navigation drawer, 64px bottom navigation (plus safe-area inset at 100% zoom) and full-width content.
 - Lead tables switch to cards below 768px. Additional columns scroll locally.
 - Settings uses a searchable directory with a category rail on wide screens and focused pages with back navigation on phones.
@@ -109,14 +108,13 @@ References: [Material colour](https://m3.material.io/styles/color/the-color-syst
 
 ## Form and local-scroll contract
 
-Lead, call, reminder, reschedule and task-edit forms use 56px borderless filled fields with
-persistent inset labels, 16px entry text and 12px labels. Custom fields use the
-same pattern; checkbox/radio semantics stay separate. Dialog field rows use 28px
-vertical gaps, supporting text remains below the field, and the action group
-has explicit spacing. Keep names, required fields, form submission, dates and
+Lead, call, reminder, reschedule and task-edit forms place persistent labels above
+outlined fields. Custom fields use the same pattern. Use 12px labels on desktop,
+13px on phones and 16px entry text on phones. Separate form rows by 10px at
+standard scale and allow hints to wrap below their fields. Keep names, required fields, form submission, dates and
 existing mutation handlers intact.
 
-All select triggers use a single chevron; form fields use the borderless filled surface. Native select
+Select triggers use a single chevron. Native select
 semantics preserve keyboard navigation and validation. Browsers supporting
 `appearance: base-select` also receive a Material menu surface and selected states;
 other browsers keep the platform option picker. Do not claim identical popup
@@ -238,7 +236,7 @@ Lead Hygiene shares the page-body wrapper: desktop 32px side gutters, intermedia
 
 ## Compact product navigation and Team
 
-The sidebar uses a 216px desktop drawer / 88px rail with 32px pointer rows, 18px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently on tall desktop screens. Phones and short windows scroll the entire drawer. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
+The sidebar uses a 216px desktop drawer or 64px icon rail with 28px pointer rows, 17px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently on tall desktop screens. Phones and short windows scroll the entire drawer. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
 
 A lead opens as a dedicated page with the Comments tab active. Show Sales stage and Assigned to as read-only header values and keep their controls in Edit enquiry. Order the Journey, Details and Activity cards in the DOM so screen readers and keyboard navigation follow the same arrangement. Pointer dragging is confined to the grip, and move buttons offer an alternative. Use a brief Material easing on reposition and an immediate move under reduced motion.
 
