@@ -2,12 +2,12 @@
   {
     "file": "login-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "3fba43f1829ecf6cc45b3a11dcf332d3df0aadf7cbd305f6ab6ed3cffd6eac8a",
-    "capturedAt": "2026-11-11T13:17:11.552Z",
+    "sha256": "3a3b19d90832661954d657ef23d4ceed4c760a1c4c9c3c5f8567c76692c94c80",
+    "capturedAt": "2026-12-19T16:55:54.780Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
-    "version": "2.12.0",
-    "review": "Visually reviewed synthetic workspace or fictional Admin preview in isolated Chromium. Browser viewport evidence only."
+    "version": "2.20.0",
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "mobile-demo.jpg",
@@ -102,22 +102,22 @@
   {
     "file": "lead-files-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "cf9ccfda2d2623fd64e1c9f15181195ff4d01c6a3a6df8e6ed4200be87699014",
-    "capturedAt": "2026-11-07",
+    "sha256": "99aa3375bacfc1111cfc597b60aa68c00cbfe81b8c4deff0b18ed715f46a0200",
+    "capturedAt": "2026-12-19T16:56:00.124Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
-    "version": "2.10.1",
-    "review": "Visually and privacy reviewed. Fictional local demo or in-memory Admin preview. No customer records, credentials or live writes. Browser viewport review."
+    "version": "2.20.0",
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "lead-files-mobile.jpg",
     "mode": "synthetic-demo",
-    "sha256": "043fe3890d00c34f8ae878fb58d30f9514b237dba519c420e7bf7d3a38fadd77",
-    "capturedAt": "2026-11-07",
-    "viewport": "390 x 900 CSS pixels; isolated Chromium at 100% scale",
-    "capturePixels": "390 x 900",
-    "version": "2.10.1",
-    "review": "Visually and privacy reviewed. Fictional local demo or in-memory Admin preview. No customer records, credentials or live writes. Browser viewport review."
+    "sha256": "8c5bcfed3be129b0f63ed5faadb21a1d79d0020546f68327bf2ec43e8bd4b14c",
+    "capturedAt": "2026-12-19T16:56:01.258Z",
+    "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "390 x 844",
+    "version": "2.20.0",
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "mobile-tasks-demo.jpg",
@@ -152,12 +152,12 @@
   {
     "file": "font-settings-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "5cff4263b3b48051b20aa27579954d80c8b1b73b631c420c9fdcb09c3debbc4e",
-    "capturedAt": "2026-11-11T13:17:18.985Z",
-    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
-    "capturePixels": "1440 x 900",
-    "version": "2.12.0",
-    "review": "Visually reviewed synthetic workspace or fictional Admin preview in isolated Chromium. Browser viewport evidence only."
+    "sha256": "8ade435d6217bb69f213b31115b7bbd157a2caf60b591581e03f7089e95b17a5",
+    "capturedAt": "2026-12-19T16:56:16.160Z",
+    "viewport": "1280 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1280 x 900",
+    "version": "2.20.0",
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "display-scale-demo.jpg",
@@ -612,12 +612,12 @@
   {
     "file": "dashboard-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "7d1b94e31d42b906153a00ceb99d3f4dcc5ae7a4f242b1d7e0d49034e635e069",
-    "capturedAt": "2026-11-13",
-    "viewport": "1440 x 900 CSS pixels; local synthetic browser preview",
+    "sha256": "8436f734eae4d5658e10deb94dc79ae554704e25bd008ef77f2770c18cab8ea8",
+    "capturedAt": "2026-12-19T16:55:55.479Z",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
-    "version": "2.13.7",
-    "review": "Visually and privacy reviewed in the local demo or fictional Admin preview. Cropped to the measured viewport. No customer data, credentials or production writes."
+    "version": "2.20.0",
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "lead-tasks-demo.jpg",
@@ -682,12 +682,12 @@
   {
     "file": "appearance-palettes-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "643214c2b0ef6d774e388399a90819ca7cdf1988330eb89ca0c254573fc473ae",
-    "capturedAt": "2026-11-11T13:17:18.701Z",
+    "sha256": "685d4459464a7f50625c7002f15f9d25cb56df017493730c4dd9dfb83ba76728",
+    "capturedAt": "2026-12-19T16:55:56.960Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
-    "version": "2.12.0",
-    "review": "Visually reviewed synthetic workspace or fictional Admin preview in isolated Chromium. Browser viewport evidence only."
+    "version": "2.20.0",
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "book-lead-detail-demo.jpg",
@@ -872,22 +872,22 @@
   {
     "file": "lead-avatar-picker-desktop.jpg",
     "mode": "synthetic-demo",
-    "sha256": "1430e0576e8b455668360cc0ff59cb7f15dcc58ae13d13869225104ed00d20bf",
-    "capturedAt": "2026-12-13",
-    "viewport": "1440 x 1000 CSS pixels; isolated Chromium",
-    "capturePixels": "1440 x 1000",
-    "version": "2.18.0",
-    "review": "Light theme desktop picker with the fictional workspace and pinned icons."
+    "sha256": "1209a1215fe02e76b8c4ec95008b974ee2d6e5e7292dec71f2eaf76634ec669f",
+    "capturedAt": "2026-12-19T16:56:08.764Z",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1440 x 900",
+    "version": "2.20.0",
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "lead-avatar-picker-mobile.jpg",
     "mode": "synthetic-demo",
-    "sha256": "fa435a67285099635d88b5d627d76c3e1bc70b340c85d3d0614d8a7e7efc539c",
-    "capturedAt": "2026-12-13",
-    "viewport": "390 x 760 CSS pixels; isolated Chromium",
-    "capturePixels": "390 x 760",
-    "version": "2.18.0",
-    "review": "Dark theme phone picker with the fictional workspace and pinned icons."
+    "sha256": "a209f0266c7d7f37bb91f60f59d32e5a8dfb6fccaab965edaa8ac5696957c3d7",
+    "capturedAt": "2026-12-19T16:56:09.155Z",
+    "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "390 x 844",
+    "version": "2.20.0",
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "calendar-week-demo.jpg",
@@ -972,12 +972,12 @@
   {
     "file": "workspace-leads-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "0484dc136f1a10434baf6929fb23eed957ea74a8a34f17f1b1b56fff00ebd2d1",
-    "capturedAt": "2026-12-19T15:49:20.607Z",
+    "sha256": "0b3a8cd5eb2e9f22ccbe75b1e5b1a5cc8d5b69ac8a8c61a81203369dc5afab78",
+    "capturedAt": "2026-12-19T16:55:58.160Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Visually reviewed the synthetic Leads table at desktop width in isolated Chromium."
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "workspace-filters-demo.jpg",
@@ -1002,22 +1002,22 @@
   {
     "file": "workspace-companies-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "10ebfdaba73033535d31faf9625b07c4cc56bf14b272707bb6bc2cfa1c78df28",
-    "capturedAt": "2026-12-19T15:49:06.128Z",
+    "sha256": "09e77976aac8e3ceebceec0e883f4e52ec0bed22cb51301216fb3d28eddad4eb",
+    "capturedAt": "2026-12-19T16:53:06.103Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Visually reviewed scoped company counts in the synthetic workspace in isolated Chromium."
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "workspace-tasks-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "cac99f2799a2b928a36af59d6d7a9d1ac85e06bce7ec866a948ba6ca9bf62f2f",
-    "capturedAt": "2026-12-19T15:32:49.182Z",
+    "sha256": "31d0a6bc2a1013eaa42d4628a0ad498c6bb9ace1df2963c3bcb940ef27dae872",
+    "capturedAt": "2026-12-19T16:53:10.631Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Reviewed the settled workspace-tasks view with synthetic data in Chromium. Animation behavior is checked separately."
+    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
   },
   {
     "file": "mobile-tasks-table-demo.jpg",

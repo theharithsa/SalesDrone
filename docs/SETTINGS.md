@@ -66,7 +66,7 @@ Saved with your account through PATCH /me. The full SalesDrone mark follows your
 
 **Default:** Standard (Astryx Neutral Figtree).
 
-Choose Standard, Inter, Source Sans 3, Lora, Open Sans, Source Serif 4, Patrick Hand or Caveat. The preview shows your selection before you save. Standard uses Astryx text sizes for headings, controls and tables. To resize the interface, use Display scale. Font files are self-hosted, with no runtime Google Fonts request.
+Choose Standard, Inter, Source Sans 3, Lora, Open Sans, Source Serif 4, Patrick Hand or Caveat. The preview shows your selection before you save. Standard uses Figtree. Inter, Open Sans and Source Sans 3 also change controls. Serif and handwriting choices apply to comments, messages and notes while controls keep Figtree. To resize the interface, use Display scale. Font files are self-hosted, with no runtime Google Fonts request.
 
 Saved on your own account through PATCH /me and returned by GET /me. Older clients that omit fontStyle preserve it. Book mode uses its own handwriting fonts and restores your selected font when disabled. Branding, phone numbers and technical code retain their established fonts. Other users are unaffected. Demo choices are a guarded browser-local fallback.
 
@@ -112,15 +112,15 @@ Personal account preference through GET/PATCH /me and GET /dashboard. Changes ap
 
 **Example:** Hide Sales stage in Manage fields, then leave Automatic or choose Enquiry status on Today. A field that later disappears falls back with a notice; choose another field to replace the saved selection.
 
-### Show lead photos and avatars in this browser
+### Illustrated lead avatars
 
 **Default:** On.
 
-Choose whether to display shared lead pictures on this browser for your account.
+Choose illustrations or name initials for leads without an uploaded photo. This applies to your account in this browser.
 
-The preference takes effect immediately. Staff photos and stored files stay unchanged.
+Changes apply immediately. Uploaded photos remain visible. Staff pictures and shared icon choices stay unchanged.
 
-**Example:** Turn pictures off to compare names in narrow columns.
+**Example:** Turn off illustrations to see AR for Ananya Rao. Select AR on the lead page to upload a photo.
 
 ## Personal → Notifications & devices
 

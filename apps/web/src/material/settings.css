@@ -245,7 +245,7 @@
   color: var(--muted);
 }
 [data-preview-font='standard'] {
-  --preview-font: 'Manrope Variable', Arial, sans-serif;
+  --preview-font: var(--interface-font);
 }
 [data-preview-font='inter'] {
   --preview-font: 'Inter Variable', Arial, sans-serif;
@@ -1391,11 +1391,83 @@ button[role='switch'][aria-checked='true'] > span {
     }
     .settings-preference-fields :is(.display-scale-settings,.interface-font-settings) { grid-row: 3; margin: 0; }
     .settings-preference-fields .display-scale-settings { grid-column: 1; }
-    .settings-preference-fields .interface-font-settings { grid-column: 2; }
+    .settings-preference-fields .interface-font-settings { grid-column: 2; grid-row: 3 / span 3; }
     .settings-preference-fields .accent-settings { grid-column: 1 / -1; grid-row: 2; }
-    .settings-preference-fields .lead-picture-switch { align-self: center; }
+    .settings-preference-fields .lead-picture-switch { grid-column: 2; grid-row: 1; }
     .settings-preference-fields .book-mode-control, .settings-preference-fields .timezone-field { margin-block: 12px 0; }
     .settings-preference-fields #book-mode-help { grid-column: 1; }
-    .settings-preference-fields .timezone-field { grid-column: 2; grid-row: 4; }
+    .settings-preference-fields .timezone-field { grid-column: 1; grid-row: 4; align-self: end; margin-top: 0; padding-top: 12px; }
+    .settings-preference-fields .book-mode-control { grid-column: 1 / -1; grid-row: 6; }
+    .settings-preference-fields .timezone-field + p { grid-column: 1; grid-row: 5; }
   }
+}
+
+.settings-preference-fields .lead-picture-switch {
+  min-height: var(--md-touch-target, 44px);
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 0;
+  gap: 12px;
+  cursor: pointer;
+}
+.lead-picture-switch strong { font-size: var(--md-type-section); font-weight: 600; }
+.lead-picture-switch small { display: block; color: var(--muted); font-weight: 400; line-height: 1.45; }
+.settings-preference-fields input[role=switch] {
+  appearance: none;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 12px;
+  padding: 3px;
+  margin: 0;
+  border: 0;
+  background: var(--muted);
+  cursor: pointer;
+}
+.settings-preference-fields input[role=switch]::before {
+  content: '';
+  display: block;
+  background: var(--panel);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transition: transform var(--md-sys-motion-short);
+}
+.settings-preference-fields input[role=switch]:checked { background: var(--accent); }
+.settings-preference-fields input[role=switch]:checked::before { transform: translateX(16px); background: var(--on-accent); }
+@media (forced-colors: active) {
+  .settings-preference-fields input[role=switch] { appearance: auto; }
+  .settings-preference-fields input[role=switch]::before { content: none; }
+}
+.settings-page .settings-preference-fields .accent-settings { margin: 0; }
+.settings-page .settings-preference-fields .accent-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.settings-page .settings-preference-fields .appearance-options { margin: 8px 0; }
+.settings-content .settings-section-header h2 { font-size: var(--md-type-title); }
+.settings-page .settings-directory-rail a { font-size: var(--md-type-label); line-height: 1.4; }
+.settings-page .settings-content :is(.field-hint, .settings-section-header p) {
+  font-size: var(--md-type-caption);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.settings-preference-fields :is(.display-scale-settings, .interface-font-settings) h3 { margin-bottom: 8px; }
+.settings-preference-fields .interface-font-preview {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--radius);
+}
+.settings-preference-fields .interface-font-preview strong { font-size: 1rem; font-weight: 600; }
+.settings-preference-fields .interface-font-preview p { margin: 4px 0; }
+.settings-preference-fields .book-mode-control { padding-block: 14px 4px; }
+.settings-preference-fields .book-mode-control strong { font-size: var(--md-type-section); }
+@media (width < 1200px), (pointer: coarse) {
+  .settings-preference-fields .lead-picture-switch {
+    margin: 16px 0;
+    padding-block: 16px;
+    border-block: 1px solid var(--line);
+  }
+  .settings-page .settings-preference-fields .accent-settings { padding: 0 0 16px; }
+  .settings-preference-fields :is(.display-scale-settings, .interface-font-settings) { padding-block: 16px; }
 }

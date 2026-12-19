@@ -1,10 +1,20 @@
 .lead-avatar {
   flex: none;
-  display: inline-block;
+  display: inline-grid;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  font: 600 var(--md-type-caption)/1 var(--body-font);
+  background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  color: var(--accent);
+  border-radius: 50%;
+}
+.lead-avatar > img {
+  width: 100%;
+  height: 100%;
   vertical-align: middle;
   object-fit: contain;
   border-radius: 50%;
-  background: var(--md-sys-color-surface-container-high);
 }
 
 .lead-avatar-editor, .lead-avatar-inline {
@@ -65,7 +75,7 @@
   cursor: inherit;
 }
 
-.lead-avatar-option img {
+.lead-avatar-option .lead-avatar {
   max-width: 100%;
   height: auto;
   aspect-ratio: 1;
@@ -88,25 +98,45 @@
   height: 100%;
 }
 
+.lead-avatar-editor { position: relative; }
+.lead-avatar-editor .lead-avatar { font-size: 1.125rem; }
 .lead-avatar-pencil {
   position: absolute;
-  inset-inline-end: -4px;
-  inset-block-end: -5px;
-  min-width: 34px;
-  min-height: 34px;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface);
-  color: var(--md-sys-color-primary);
+  inset: 0;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  border: none;
 }
-@media (pointer: coarse) {
-  .lead-avatar-pencil::before {
-    content: '';
-    position: absolute;
-    inset: -7px;
-  }
+.lead-avatar-pencil > svg {
+  position: absolute;
+  inset-inline-end: -3px;
+  inset-block-end: -2px;
+  box-sizing: content-box;
+  padding: 4px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
 }
+.lead-avatar-pencil:hover { box-shadow: 0 0 0 2px var(--accent); }
+.lead-photo-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.lead-photo-upload:has(+ form) {
+  padding-bottom: 16px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.lead-photo-upload img { border-radius: 50%; }
+.lead-photo-upload > div:not(.file-progress,.pending-file) { flex: 1 1 13rem; }
+.photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.lead-photo-upload .field-hint { margin: 0; }
+.lead-photo-upload :is(.file-progress,.pending-file) { flex-basis: 100%; flex-wrap: wrap; }
+.lead-photo-upload [role=status]:empty, .lead-files [role=status]:empty { display: none; }
 .worksheet-card-open > strong.lead-avatar-inline {
   display: flex;
   padding-right: 0;

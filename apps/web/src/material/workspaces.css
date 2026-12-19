@@ -1004,37 +1004,33 @@ tbody tr:last-child td {
 .lead-files {
   padding: 24px;
 }
-.lead-files-heading {
+.lead-files-heading, .files-title, .files-actions {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.lead-files-heading > div {
-  flex: 1 1 200px;
-}
-.lead-files-heading h3 {
-  font-size: 1rem;
-}
-.lead-files-heading label.button {
-  display: inline-flex;
-  flex-direction: row;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.lead-files-heading { justify-content: space-between; margin-bottom: 6px; }
+.files-actions select { width: auto; min-width: 0; max-width: 100%; }
+.lead-files .field-hint { margin: 0; }
+.files-empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 20px 12px;
+  background: var(--sidebar);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
   font-size: var(--md-type-label);
-  min-height: max(var(--md-touch-target, 0px), 40px);
 }
-.lead-files-heading input[type='file'] {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-.lead-files-heading label:focus-within {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+.files-empty strong { color: var(--text); font-weight: 600; }
+.files-empty svg { color: var(--accent); margin-bottom: 4px; }
+@container lead-surface (max-width: 560px) {
+  .files-actions { width: 100%; }
+  .files-actions select { flex: 1 1 7rem; }
+  .files-actions .button { flex: 1 0 auto; }
 }
 .lead-file-list {
   display: grid;
@@ -2583,6 +2579,7 @@ input[type='tel'] {
 .full-lead-page .lead-qualification .worksheet-details dl {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
 }
+.full-lead-page .worksheet-details .lead-email-field { grid-column: 1 / -1; }
 .full-lead-page .lead-order-card .lead-work-panel { min-height: 0; }
 .full-lead-page .lead-order-card .lead-work-panel .timeline {
   animation: md-fade var(--md-sys-motion-short) both;

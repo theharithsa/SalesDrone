@@ -350,7 +350,7 @@ available, one policy read and two existing queue writes. There is no new poller
 or delivery schedule.
 
 Shared lead avatar storage and rollout use a pinned public catalog with a
-nullable lead field. The UI reads the same authorized projections as before,
+nullable lead field. Private photo references travel on authorized summaries without per-row lookups. The browser downloads private bytes when the portrait enters view,
 and the refreshed workspace revision carries the change across clients. See
 [Shared lead avatars](LEAD-AVATARS.md).
 

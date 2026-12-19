@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2.20.0",
-  "summary": "Pre-production opt-in Calendar subscriptions with revocation, fresh eligibility checks and URL privacy controls. Motion for lead and task selection, stage changes and pipeline bars. Compact controls, desktop profile menu and mobile profile sheet, lead side panel, task search, scoped company summaries, configurable tables with guided filters, private lead photos, shared choices and import review.",
+  "summary": "Pre-production opt-in Calendar subscriptions with revocation, fresh eligibility checks and URL privacy controls. Motion for lead and task selection, stage changes and pipeline bars. Compact controls, desktop profile menu and mobile profile sheet, lead side panel, task search, scoped company summaries, configurable tables with guided filters, portrait uploads, initials, shared typography, shared choices and import review.",
   "modules": [
     "salesdrone-calendar",
     "salesdrone-api-ingress",
@@ -17,6 +17,9 @@
   ],
   "documentation": [
     "docs/SETTINGS.md",
+    "docs/ATTACHMENTS.md",
+    "docs/LEAD-AVATARS.md",
+    "docs/FONT-CHOICES.md",
     "docs/API.md",
     "docs/observability.md",
     "README.md",
@@ -36,7 +39,7 @@
   "api": {
     "status": "changed",
     "contractVersion": "1.49.0",
-    "reason": "Private subscription management and restricted read-only iCalendar feed in pre-production. Optional file categories, shared photos and phone-first review. Opt-in member-only company summaries preserve legacy names.",
+    "reason": "Private subscription management and restricted read-only iCalendar feed in pre-production. Optional authorized photo references on lead summaries, file categories, shared photos and phone-first review. Opt-in member-only company summaries preserve legacy names.",
     "permissions": "Active Google member with leads:read and App Check. Narrow bearer link for provider reads only. Existing scoped lead and file permissions apply.",
     "tests": [
       "functions/test/reports-policy.test.js",
@@ -46,6 +49,7 @@
       "services/ingress/test/gateway.test.js",
       "functions/test/import-review.test.js",
       "functions/test/bulk-and-files.test.js",
+      "functions/test/intelligence.test.js",
       "functions/test/custom-fields-and-tasks.test.js"
     ]
   },
@@ -104,7 +108,7 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Run scripts/review-motion.mjs with the isolated demo for keyboard navigation, reduced motion, stage changes and pipeline geometry. Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the anchored desktop account actions, full-width phone sheet, dismissal, saved draft protection, focus return, compact buttons, quick navigation and email icon. These UI changes reuse permissions and add no API calls, reads, writes or business events. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion.",
+  "manualVerification": "Run LEAD-PICTURE-01 on desktop and phone. Verify readable sign-in, Settings, controls and the mobile photo preview with illustrations off. Run scripts/review-motion.mjs with the isolated demo for keyboard navigation, reduced motion, stage changes and pipeline geometry. Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the anchored desktop account actions, full-width phone sheet, dismissal, saved draft protection, focus return, compact buttons, quick navigation and email icon. These UI changes reuse permissions and add no API calls, reads, writes or business events. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion.",
   "milestone": {
     "number": 80,
     "title": "v2.20.0 — Calendar subscriptions and client verification",
@@ -116,7 +120,8 @@
       349,
       351,
       353,
-      358
+      358,
+      366
     ],
     "readiness": "planning"
   },
@@ -134,6 +139,14 @@
     "mobile-leads-table-demo.jpg",
     "mobile-tasks-table-demo.jpg",
     "mobile-account-demo.jpg",
-    "mobile-lead-actions-demo.jpg"
+    "mobile-lead-actions-demo.jpg",
+    "lead-avatar-picker-desktop.jpg",
+    "lead-avatar-picker-mobile.jpg",
+    "appearance-palettes-demo.jpg",
+    "font-settings-demo.jpg",
+    "lead-files-demo.jpg",
+    "lead-files-mobile.jpg",
+    "login-demo.jpg",
+    "dashboard-demo.jpg"
   ]
 }

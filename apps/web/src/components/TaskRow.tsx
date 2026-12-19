@@ -120,7 +120,7 @@ export default function TaskRow({
               {lead ? (
                 <>
                   <a className="lead-avatar-inline" href={'/leads/' + encodeURIComponent(lead.id)}>
-                    <LeadAvatar leadId={lead.id} avatarId={lead.avatarId} photoId={lead.photoId} />
+                    <LeadAvatar leadId={lead.id} name={lead.name} avatarId={lead.avatarId} photoId={lead.photoId} />
                     <LeadName name={lead.name} />
                   </a>
                 </>

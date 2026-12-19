@@ -452,7 +452,7 @@
   .team-toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 10px; }
   .team-toolbar-row :is(.team-controls,.team-view-switch) { margin: 0; }
   .team-controls .team-toolbar label { display: flex; align-items: center; gap: 8px; font-size: var(--md-type-label); }
-  .team-toolbar :is(input,select) { min-height: var(--control-height); padding-block: 5px; }
+  .team-toolbar :is(input,select) { width: auto; min-height: var(--control-height); padding-block: 4px; }
   .team-page .team-chart-grid { margin-block: 12px; gap: 12px; }
   .team-page :is(.team-snapshot-note,.field-hint) { margin-block: 6px; font-size: var(--md-type-caption); }
   .team-page .team-card-heading { margin-bottom: 10px; }

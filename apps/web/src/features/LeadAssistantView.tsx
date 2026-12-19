@@ -16,7 +16,7 @@ import {
 import { Modal } from "../components/UI";
 import "../material/assistant.css";
 export type AssistantLeadRow = {
-  avatarId?: string | null;
+  photoId?: string | null; avatarId?: string | null;
   href?: string;
   id: string;
   name: string;
@@ -154,7 +154,7 @@ export default function LeadAssistantView({
                                 : undefined
                             }
                           >
-                            <LeadAvatar leadId={lead.href ? null : lead.id} avatarId={lead.avatarId} /> {lead.name}
+                            <LeadAvatar leadId={lead.href ? null : lead.id} name={lead.name} photoId={lead.photoId} avatarId={lead.avatarId} /> {lead.name}
                           </a>
                           <p>{lead.company}</p>
                         </div>

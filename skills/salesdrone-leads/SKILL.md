@@ -5,9 +5,7 @@ description: "Maintain SalesDrone enquiry capture, editing, filtering, deduplica
 
 # Lead service
 
-Read [the shared operating contract](../SHARED.md) before editing. Paths and commands
-are relative to the repository root. Inspect current source rather than assuming
-this map is an immutable schema or a standalone microservice.
+Read [the shared contract](../SHARED.md) first. Open the photo editor from the portrait. Keep the confirmed picture until a scoped save completes.
 
 Stage edits share versioned PATCH and journey history. Header dates use day, month, year. Preserve untouched custom field values when editing a lead after an Admin changes a field type.
 

@@ -5,9 +5,7 @@ description: "Maintain SalesDrone scoped Personal Access Tokens, versioned OpenA
 
 # API platform and personal access tokens
 
-Read [the shared operating contract](../SHARED.md) before editing. Paths and commands
-are relative to the repository root. Inspect current source rather than assuming
-this map is an immutable schema or a standalone microservice.
+Read [the shared contract](../SHARED.md) first. Document optional photoId on authorized summaries. File reads always recheck access.
 
 ## Responsibility and entry points
 

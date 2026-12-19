@@ -1,4 +1,32 @@
-/* Two action sizes. Keep the user's font and scale, including when labels wrap. */
+/* Shared action hierarchy, including the public entry page and portal dialogs. */
+:root:not([data-reading-mode=book]) .button:disabled {
+  color: var(--muted);
+  background: var(--sidebar);
+  border-color: var(--line);
+  opacity: .78;
+}
+:root:not([data-reading-mode=book]) :is(.button, .text-button, .icon-button, .insights-action):active:not(:disabled) {
+  box-shadow: inset 0 0 0 100px color-mix(in srgb, currentColor 10%, transparent);
+}
+:root:not([data-reading-mode=book]) :is(.app-shell,.dialog) :is(.button, .text-button, .insights-action) {
+  font-weight: var(--font-weight-semibold, 600);
+}
+:root:not([data-reading-mode=book]) :is(.app-shell,.dialog) :is(.field-hint, .field-label, .dialog-heading p, .page-title p) {
+  font-size: var(--md-type-caption);
+  line-height: 1.45;
+}
+:root:not([data-reading-mode=book]) :is(.app-shell,.dialog) :is(.field-label, th, [role=tab]) {
+  font-weight: var(--font-weight-semibold, 600);
+}
+:root:not([data-reading-mode=book]) .app-shell :is(.page-title, .workspace-page-heading, .settings-masthead) h1 {
+  font-size: var(--md-type-headline);
+  letter-spacing: -.02em;
+  line-height: 1.3;
+}
+:root:not([data-reading-mode=book]) .app-shell :is(.panel, .lead-activity-area, .lead-files, .settings-preference-fields) h3 {
+  font-size: var(--md-type-section);
+  line-height: 1.4;
+}
 @media (min-width: 600px) and (pointer: fine) {
   :is(.app-shell, .dialog) :is(.button, .icon-button, .insights-action, .table-settings),
   .full-lead-page .detail-top > .button,
@@ -26,7 +54,6 @@
   }
   .app-shell .workspace-table :is(.button, .icon-button),
   .app-shell .lead-card-controls .icon-button,
-  .app-shell .lead-avatar-pencil.icon-button,
   .app-shell .demo-banner .text-button,
   .app-shell .detail-admin-actions .button,
   .app-shell .table-tools .column-nav button.icon-button {
@@ -35,7 +62,6 @@
     gap: 4px;
     line-height: 1.428571;
   }
-  .app-shell .lead-avatar-pencil.icon-button,
   .app-shell :is(.workspace-table, .lead-card-controls, .table-tools .column-nav) .icon-button {
     min-width: var(--compact-action);
     width: var(--compact-action);

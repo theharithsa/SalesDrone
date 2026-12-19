@@ -49651,6 +49651,13 @@
                     null
                   ],
                   "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
+                },
+                "photoId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Private lead photo attachment. Retrieve through authenticated attachment content."
                 }
               }
             }
@@ -49697,6 +49704,13 @@
                     null
                   ],
                   "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
+                },
+                "photoId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Private lead photo attachment. Retrieve through authenticated attachment content."
                 }
               }
             }
@@ -53153,6 +53167,13 @@
                   null
                 ],
                 "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
+              },
+              "photoId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Private lead photo attachment. Retrieve through authenticated attachment content."
               }
             }
           }
@@ -53224,6 +53245,13 @@
               null
             ],
             "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
+          },
+          "photoId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Private lead photo attachment. Retrieve through authenticated attachment content."
           },
           "version": {
             "type": "integer"
@@ -53641,12 +53669,20 @@
               null
             ],
             "description": "Workspace-shared SalesDrone v1 icon. Null selects the deterministic default."
+          },
+          "photoId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Private lead photo attachment. Retrieve through authenticated attachment content."
           }
         },
         "required": [
           "id",
           "name",
-          "avatarId"
+          "avatarId",
+          "photoId"
         ]
       },
       "EmailBetaThread": {

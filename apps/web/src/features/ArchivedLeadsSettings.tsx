@@ -112,7 +112,7 @@ export default function ArchivedLeadsSettings({
         {items.map((lead) => (
           <article className="archived-lead-card" key={lead.id}>
             <div className="archived-lead-identity">
-              <h4 className="lead-avatar-inline"><LeadAvatar leadId={lead.id} avatarId={lead.avatarId} />{lead.name || 'Unnamed lead'}</h4>
+              <h4 className="lead-avatar-inline"><LeadAvatar leadId={lead.id} name={lead.name} photoId={lead.photoId} avatarId={lead.avatarId} />{lead.name || 'Unnamed lead'}</h4>
               <p>{lead.company || 'No company recorded'}</p>
               <Badge stage={lead.stage} />
             </div>

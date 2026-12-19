@@ -13,7 +13,7 @@ import './email-beta.css';
 
 const EmailRichEditor = lazy(() => import('./EmailRichEditor'));
 
-type LeadLink = { id: string; name: string; avatarId?: string | null };
+type LeadLink = { id: string; name: string; photoId?: string | null; avatarId?: string | null };
 export type EmailThread = {
   id: string; subject: string; correspondent: string; updatedAt: string;
   latestMessageId: string; version: number; lead: LeadLink | null;
@@ -149,7 +149,7 @@ export default function EmailBetaPage({ request, admin, target, onConsumeTarget,
           }}
           aria-current={selected === item.id || undefined} onClick={() => setSelected(item.id)}>
           <span className="email-beta-row-byline">
-            <span>{item.unread && <span className="email-beta-unread" aria-label="Unread" role="img" />}{item.lead && <LeadAvatar leadId={item.lead.id} avatarId={item.lead.avatarId} />}{item.correspondent}</span>
+            <span>{item.unread && <span className="email-beta-unread" aria-label="Unread" role="img" />}{item.lead && <LeadAvatar leadId={item.lead.id} name={item.lead.name} photoId={item.lead.photoId} avatarId={item.lead.avatarId} />}{item.correspondent}</span>
             <small>{displayDate(item.updatedAt, timezone)}</small>
           </span>
           <strong>{item.subject}</strong>
@@ -176,7 +176,7 @@ export default function EmailBetaPage({ request, admin, target, onConsumeTarget,
         {active && <>
           <p className="email-beta-correspondent">{active.correspondent}</p>
           <div className="email-beta-actions">
-            {active.lead && <Button onClick={() => active.lead && onOpenLead(active.lead)}><LeadAvatar leadId={active.lead.id} avatarId={active.lead.avatarId} /> Open {active.lead.name}</Button>}
+            {active.lead && <Button onClick={() => active.lead && onOpenLead(active.lead)}><LeadAvatar leadId={active.lead.id} name={active.lead.name} photoId={active.lead.photoId} avatarId={active.lead.avatarId} /> Open {active.lead.name}</Button>}
             {admin && <details className="email-beta-manage">
               <summary>Manage</summary>
               <div>
@@ -233,7 +233,7 @@ function LeadPicker({ request, onSelect }: { request: ApiClient; onSelect: (lead
         .then(value => {
           if (controller.signal.aborted) return;
           const leads = (value as { items: (LeadLink & { company?: string })[] }).items;
-          setResults(leads.map(lead => ({ id: lead.id, name: lead.name || lead.company || 'Unnamed lead', avatarId: lead.avatarId })));
+          setResults(leads.map(lead => ({ id: lead.id, name: lead.name || lead.company || 'Unnamed lead', photoId: lead.photoId, avatarId: lead.avatarId })));
           setStatus(leads.length ? '' : 'No matching leads');
         }).catch(cause => { if (!controller.signal.aborted) setStatus(errorText(cause)); });
     }, 350);
@@ -244,7 +244,7 @@ function LeadPicker({ request, onSelect }: { request: ApiClient; onSelect: (lead
       setResults([]); setStatus(''); setSearch(event.target.value);
     }} /></label>
     {status && <p role="status">{status}</p>}
-    {results.map(lead => <Button type="button" key={lead.id} onClick={() => onSelect(lead)}><LeadAvatar leadId={lead.id} avatarId={lead.avatarId} /> {lead.name}</Button>)}
+    {results.map(lead => <Button type="button" key={lead.id} onClick={() => onSelect(lead)}><LeadAvatar leadId={lead.id} name={lead.name} photoId={lead.photoId} avatarId={lead.avatarId} /> {lead.name}</Button>)}
   </div>;
 }
 

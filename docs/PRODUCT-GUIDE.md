@@ -126,7 +126,7 @@ Members; actions depend on capability
 
 6. Select Columns or the hidden column count above the table to choose your view. On phones, swipe across rows or use the arrows to reveal more fields.
 
-7. Select the pencil beside a lead’s avatar to choose a shared icon. Choose Use default to restore the automatic icon, then save.
+7. Select the picture or initials beside the lead name. Choose Upload photo or Replace photo, check the square preview and select Save photo. Without a photo you can also choose an illustration or Use default, then Save avatar.
 
 8. Open a lead, then choose Edit lead inside its details or full page to update an existing enquiry. Save against the current version; reload if another change caused a conflict. Separate enquiries may retain a shared contact while stage or other details change. Changing to another lead’s contact is still blocked.
 
@@ -140,7 +140,7 @@ Do not contact pauses eligible outreach; a review flag means the contact should 
 
 On a phone, tap the funnel beside the title. Choose suggestions or type to narrow them. Tap Apply to update the list. Reset clears the draft, and Cancel keeps the current results. The magnifying glass opens a quick search.
 
-Company name has its own optional column. You can hide lead photos and avatars in Settings → Appearance & time.
+Company name has its own optional column. In Settings → Personal → Appearance & time, turn off Illustrated lead avatars to show name initials on leads without a photo. This saves immediately in this browser.
 
 To change Sales stage, select the current stage in the table, then choose a stage. The change saves immediately when you have edit access. Open the lead to edit its other details. If the customer-name column is hidden, press Enter or Space on the focused desktop row to open the lead.
 
@@ -298,9 +298,9 @@ Pending reservations expire after one hour. Cleanup grants an additional hour be
 
 Existing completed files follow the lead after reassignment. New/current authorized owners may download them; former assigned-only owners lose access. Only the reserving user can finish a pending upload, and assignment changes invalidate it.
 
-Demo uploads stay in page memory and never go to Firebase. Leaving the Files tab clears demo files; demo upload success proves the interface only.
+Demo uploads stay in page memory and never go to Firebase. Demo photos last until you exit the demo. Other demo attachments clear when you leave Files.
 
-For a lead photo choose a JPEG, PNG or WebP. The browser uploads a square thumbnail. Remove the active photo to restore the selected icon. Older uploads remain in Files until removed.
+For a lead photo, select the picture beside the name and choose a JPEG, PNG or WebP. To remove it, open Files and confirm removal of the active lead photo. The lead returns to its illustration or initials. Older uploads remain in Files until removed.
 
 ![Lead files and attachments — synthetic demo only](../site/assets/screenshots/lead-files-demo.jpg)
 
@@ -840,7 +840,7 @@ A lead opens its dedicated page on desktop and mobile. The lead table, journey a
 
 Dialogs and Settings forms select columns by their own available width. Dashboard labels remain readable independently of chart geometry. Keyboard focus, reduced motion and 44px control targets remain available.
 
-Standard uses Astryx Neutral’s Figtree typeface for headings and text. Inter and Source Sans 3 offer sans-serif alternatives; Lora is an editorial serif. Book mode uses its own handwriting and restores your saved selection when turned off. Branding, phone numbers and technical code are protected. Unsupported characters use system fallbacks.
+Standard uses Astryx Neutral’s Figtree typeface for headings and text. Inter, Source Sans 3 and Open Sans also style controls. Serif and handwritten options style notes and messages while navigation and controls keep Figtree. Book mode uses its own handwriting and restores your saved selection when turned off. Branding, phone numbers and technical code are protected. Unsupported characters use system fallbacks.
 
 Settings > Appearance & time > Display zoom offers 85%, 90%, 100%, 110% or 125%. Save changes applies it on phones, tablets and desktops. Touch targets stay usable when making the content smaller. Browser and pinch zoom remain available; choose 100% to reset. This is personal and does not change permissions or lead data.
 

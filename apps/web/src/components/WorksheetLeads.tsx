@@ -140,7 +140,7 @@ export default function WorksheetLeads({
                       <span className="lead-avatar-inline">
                         <LeadAvatar
                           leadId={lead.id}
-                          avatarId={lead.avatarId}
+                          name={lead.name} avatarId={lead.avatarId}
                           photoId={lead.photoId}
                         />
                         <span>{displayFieldValue(lead.name)}</span>

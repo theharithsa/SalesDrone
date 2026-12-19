@@ -58,7 +58,7 @@ export default function BookLeadIndex({
                 onClick={() => onSelect(lead)}>
                 <span className="book-index-identity">
                   <strong className="lead-avatar-inline">
-                    <LeadAvatar leadId={lead.id} avatarId={lead.avatarId} photoId={lead.photoId} />
+                    <LeadAvatar leadId={lead.id} name={lead.name} avatarId={lead.avatarId} photoId={lead.photoId} />
                     <span>{title}</span>
                   </strong>
                   {context && <span>{context}</span>}

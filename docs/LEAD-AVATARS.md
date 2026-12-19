@@ -1,9 +1,11 @@
 # Shared lead avatars
 
-Lead avatars are decorative, workspace-shared icons. A member can update an active
-lead they can edit using the pencil next to its icon. The picker offers 25 original
-SalesDrone icons and a **Use default** option. Account and staff photos follow their
-own profile settings.
+Select the portrait on an editable, active lead to preview a square crop and save
+a [private shared photo](ATTACHMENTS.md). A confirmed photo takes precedence.
+Removing the active file restores one of 25 shared icons or the automatic icon.
+Turning off **Illustrated lead avatars** under **Appearance & time** instead shows
+initials for leads without photos. Missing names use a neutral silhouette.
+This browser preference never changes the shared icon, photo or staff profile.
 
 ## Contract and compatibility
 

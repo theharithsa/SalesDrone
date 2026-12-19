@@ -1,4 +1,4 @@
-import { leadAvatarId, leadEvidenceVersion, publicLead } from './lead-avatars.js';
+import { leadPicture, leadAvatarId, leadEvidenceVersion, publicLead } from './lead-avatars.js';
 import { betaAccess, betaChange, betaDetail, betaList, betaMatch, betaReceipt, betaSend,
   readBetaSettings, saveBetaSettings, BetaSettings, BetaCompose, BetaReply, BetaLink, BetaRead, BetaDelete } from './email-beta.js';
 import { DAY_MS, MINUTE_MS } from './durations.js';
@@ -2556,9 +2556,9 @@ export function createApp({
     if(!await store.get(path('members',req.params.uid)))throw new AppError(404,'NOT_FOUND','Member not found');
     const result=await list(req,'activities',[['actorUid','==',req.params.uid],['createdAt','>=',since],...(explicit?[['createdAt','<=',until]]:[])],undefined,'createdAt','desc','team:'+days);
     const ids=[...new Set(result.items.map(a=>a.leadId).filter(Boolean))];
-    const records=await store.getAll(ids.map(id=>path('leads',id)),['id','name','assignedToUid','avatarId']);
+    const records=await store.getAll(ids.map(id=>path('leads',id)),['id','name','assignedToUid','avatarId','photoId']);
     const leads=new Map(ids.map((id,i)=>[id,records[i]]));
-    const items=result.items.filter(a=>authoredActivity(a)&&a.createdAt<=now()&&leads.get(a.leadId)&&canReadLead(req.member,leads.get(a.leadId))).map(a=>({id:a.id,type:a.type,notes:String(a.notes||'').slice(0,4000),outcome:a.outcome||null,createdAt:a.createdAt,revision:a.revision||1,lead:{id:a.leadId,name:leads.get(a.leadId).name,avatarId:leadAvatarId(leads.get(a.leadId))}}));
+    const items=result.items.filter(a=>authoredActivity(a)&&a.createdAt<=now()&&leads.get(a.leadId)&&canReadLead(req.member,leads.get(a.leadId))).map(a=>({id:a.id,type:a.type,notes:String(a.notes||'').slice(0,4000),outcome:a.outcome||null,createdAt:a.createdAt,revision:a.revision||1,lead:{id:a.leadId,name:leads.get(a.leadId).name,...leadPicture(leads.get(a.leadId))}}));
     await assertTeamAccess(store,req.identity,req.member);
     return {...result,items};
   });

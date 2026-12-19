@@ -5,9 +5,7 @@ description: "Maintain SalesDrone configurable field definitions/dropdowns, fiel
 
 # Workspace fields and preferences
 
-Read [the shared operating contract](../SHARED.md) before editing. Paths and commands
-are relative to the repository root. Inspect current source rather than assuming
-this map is an immutable schema or a standalone microservice.
+Read [the shared contract](../SHARED.md) first. Only illustrations switch off. Keep real photos, show initials otherwise and preserve saved reading styles.
 
 ## Responsibility and entry points
 

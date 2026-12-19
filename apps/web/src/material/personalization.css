@@ -159,17 +159,22 @@
 [data-preview-font='caveat'] {
   --selected-font: 'Caveat Variable', 'Patrick Hand', sans-serif;
 }
-:root:not([data-reading-mode='book']):is(
-  [data-font-style='open-sans'], [data-font-style='source-serif'],
-  [data-font-style='patrick-hand'], [data-font-style='caveat']
-) {
+:root:not([data-reading-mode='book'])[data-font-style='open-sans'] {
   --body-font: var(--selected-font);
-  --heading-font: var(--selected-font);
+  --heading-font: var(--body-font);
 }
-:root:not([data-reading-mode='book']):is([data-font-style='patrick-hand'], [data-font-style='caveat']) {
-  --md-type-body: 1.125rem;
-  --md-type-supporting: 1rem;
-  --md-type-label: 1rem;
+/* Display faces are for reading. Keep navigation, actions, headings and form
+   labels on the shared sans scale, even with handwritten notes enabled. */
+:root:not([data-reading-mode='book']):is(
+  [data-font-style='source-serif'], [data-font-style='patrick-hand'], [data-font-style='caveat']
+) { --reading-font: var(--selected-font); }
+:root:not([data-reading-mode='book']) :is(.comment-body, .assistant-message-text, .email-beta-messages p, textarea) {
+  font-family: var(--reading-font);
+}
+:root:not([data-reading-mode='book']):is([data-font-style='patrick-hand'], [data-font-style='caveat'])
+  :is(.comment-body, .assistant-message-text, .email-beta-messages p, textarea) {
+  font-size: 1.125rem;
+  line-height: 1.45;
 }
 .interface-font-preview:is(
   [data-preview-font='open-sans'], [data-preview-font='source-serif'],

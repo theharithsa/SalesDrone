@@ -437,7 +437,7 @@ export default function ResearchPage({
                           {f.leads?.map((l: Row) => (
                             <li key={l.id}>
                               <a className="lead-avatar-inline" href={"/leads/" + encodeURIComponent(l.id)}>
-                                <LeadAvatar leadId={l.id} avatarId={l.avatarId} />
+                                <LeadAvatar leadId={l.id} name={l.name} photoId={l.photoId} avatarId={l.avatarId} />
                                 {l.name || "Unnamed enquiry"}
                               </a>
                               {l.company ? " · " + l.company : ""}

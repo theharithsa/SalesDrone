@@ -115,15 +115,6 @@
 .column-picker li .icon-button {
   flex: none;
 }
-.lead-picture-switch {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-block: 8px;
-}
-.lead-files .lead-files-heading {
-  flex-wrap: wrap;
-}
 .workspace-table th button:hover {
   color: var(--accent);
 }
@@ -254,7 +245,7 @@
 }
 .workspace-table th button span,
 .workspace-table .worksheet-cell,
-.workspace-table .lead-avatar-inline > span,
+.workspace-table .lead-avatar-inline > span:not(.lead-avatar),
 .workspace-table .task-responsible,
 .workspace-table .phone-number {
   display: block;
@@ -423,7 +414,7 @@
   .task-identity {
     gap: 5px;
   }
-  .workspace-table .lead-avatar-inline > span {
+  .workspace-table .lead-avatar-inline > span:not(.lead-avatar) {
     white-space: normal;
     display: -webkit-box;
     -webkit-line-clamp: 2;
