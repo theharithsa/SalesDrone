@@ -533,6 +533,7 @@
       "module": "salesdrone-observability",
       "ownerSkill": "skills/salesdrone-observability/SKILL.md",
       "automatedTests": [
+        "functions/test/preprod-product-event.test.js",
         "functions/test/app.test.js",
         "functions/test/observability.test.js",
         "functions/test/telemetry-health.test.js",

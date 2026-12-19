@@ -96,7 +96,7 @@ retention and erasure processes independently. Query permissions differ from ing
 
 Only an Admin with member-management permission can rename a saved field choice.
 Matching updates preserve assignment, archive state, and other custom values.
-The committed rename event contains the count of changed leads. Product names
+The event counts physical lead writes, which are zero for a shared label change. Product names
 and lead identifiers remain outside its telemetry.
 
 ## Notification email
