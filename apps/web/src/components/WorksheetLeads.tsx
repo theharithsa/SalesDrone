@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import MemberName from './MemberName';
 import { useWorkspaceTable } from './WorkspaceTable';
 import { LeadAvatar } from './LeadAvatar';
@@ -51,6 +52,41 @@ export default function WorksheetLeads({
     leadTableColumns(config).map(([k]) => k),
   );
   const columns = table.columns;
+  // The list stays mounted (hidden) behind the detail route. Keep the anchor
+  // in this query's component, never in storage, history or a row index.
+  const [anchor, setAnchor] = useState<{
+    id: string; offset: number; left: number; pageY: number;
+  }>();
+  const returnedRow = useRef<HTMLTableRowElement>(null);
+  const openRow = (lead: Lead, row: HTMLTableRowElement) => {
+    const viewport = row.closest<HTMLElement>('.table-viewport');
+    if (viewport) setAnchor({
+      id: lead.id, offset: row.offsetTop - viewport.scrollTop,
+      left: viewport.scrollLeft, pageY: window.scrollY,
+    });
+    onSelect(lead);
+  };
+  useLayoutEffect(() => {
+    if (!anchor) return;
+    if (bookMode || (selectedId && selectedId !== anchor.id)) {
+      setAnchor(undefined);
+      return;
+    }
+    if (selectedId) return;
+    const row = returnedRow.current;
+    const viewport = row?.closest<HTMLElement>('.table-viewport');
+    if (!row || !viewport) {
+      setAnchor(undefined);
+      return;
+    }
+    const header = viewport.querySelector('thead')?.offsetHeight ?? 0;
+    const offset = Math.max(header, Math.min(anchor.offset, viewport.clientHeight - row.offsetHeight));
+    viewport.scrollTop = row.offsetTop - offset;
+    viewport.scrollLeft = anchor.left;
+    if (window.scrollY !== anchor.pageY) window.scrollTo({ top: anchor.pageY, behavior: 'instant' });
+    const target = row.querySelector<HTMLElement>('.worksheet-name-button') ?? row;
+    target.focus({ preventScroll: true });
+  }, [anchor, bookMode, selectedId]);
   if (bookMode)
     return (
       <BookLeadIndex
@@ -97,11 +133,12 @@ export default function WorksheetLeads({
                 ? l[key]
                 : value(l, key),
           )
-          .map((lead) => (
+          .map((lead, index) => (
             <tr
               key={lead.id}
-              className={selectedId === lead.id ? 'selected' : ''}
-              onClick={() => onSelect(lead)}
+              ref={anchor?.id === lead.id ? returnedRow : undefined}
+              className={!selectedId && anchor?.id === lead.id ? 'returned-lead' : ''}
+              onClick={(event) => openRow(lead, event.currentTarget)}
               tabIndex={config.hiddenFields.includes('name') ? 0 : undefined}
               aria-label={config.hiddenFields.includes('name') ? 'Open lead details' : undefined}
               onKeyDown={(event) => {
@@ -110,10 +147,11 @@ export default function WorksheetLeads({
                   (event.key === 'Enter' || event.key === ' ')
                 ) {
                   event.preventDefault();
-                  onSelect(lead);
+                  openRow(lead, event.currentTarget);
                 }
               }}
             >
+              <td className="row-number">{index + 1}</td>
               {columns.map((field) => (
                 <td
                   key={field}
@@ -132,10 +170,6 @@ export default function WorksheetLeads({
                     <button
                       className="text-button worksheet-name-button"
                       title={displayFieldValue(lead.name)}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelect(lead);
-                      }}
                     >
                       <span className="lead-avatar-inline">
                         <LeadAvatar

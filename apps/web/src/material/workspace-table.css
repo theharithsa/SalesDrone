@@ -298,15 +298,15 @@
 .workspace-table tbody tr:is(:hover, :focus-within, .selected) td {
   background: color-mix(in srgb, var(--accent) 7%, var(--md-sys-color-surface-container-lowest));
 }
-.table-viewport[data-fixed='true'] tr > :first-child {
+.table-viewport[data-fixed='true'] tr > :is(:first-child:not(.row-number), .row-number + *) {
   position: sticky;
   left: 0;
   z-index: 1;
 }
-.table-viewport[data-fixed='true'] thead tr > th:first-child {
+.table-viewport[data-fixed='true'] thead tr > :is(th:first-child:not(.row-number), .row-number + th) {
   z-index: 3;
 }
-.table-viewport[data-fixed='true'][data-scrolled='true'] tr > :first-child {
+.table-viewport[data-fixed='true'][data-scrolled='true'] tr > :is(:first-child:not(.row-number), .row-number + *) {
   box-shadow:
     1px 0 var(--line),
     6px 0 9px -6px #161b3030;
@@ -650,4 +650,26 @@
   .tasks-grid .task-time { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
   .tasks-panel .workspace-table .task-check svg { width: 17px; height: 17px; }
   .workspace-table tbody .task-time small { font-size: .75rem; }
+}
+
+/* The index scrolls away before the pinned identity on narrow screens. */
+.workspace-table.leads-grid tr > .row-number {
+  text-align: center;
+  padding-inline: 2px;
+  font-size: var(--md-type-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  border-inline-end: 1px solid var(--line);
+}
+.workspace-table.leads-grid tbody tr.returned-lead > td {
+  background: color-mix(in srgb, var(--accent) 14%, var(--md-sys-color-surface-container-lowest));
+  border-bottom-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+}
+.workspace-table.leads-grid tbody tr.returned-lead > .row-number {
+  color: var(--accent);
+  font-weight: 650;
+  box-shadow: inset 3px 0 var(--accent);
+}
+.leads-grid .returned-lead .worksheet-name-button {
+  color: var(--accent);
 }

@@ -9,6 +9,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 ## [2.20.0] - 2026-12-18
 
 ### Fixed
+- The Leads table now numbers each row in the current order. Back to leads and browser Back restore your place and highlight the lead you just opened (#370).
 - Pre-production now checks that renaming a Product updates the displayed label, preserves other selections and sends one synthetic Dynatrace event without rewriting leads (#355).
 
 ### Changed

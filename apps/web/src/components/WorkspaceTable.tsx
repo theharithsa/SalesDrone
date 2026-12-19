@@ -127,8 +127,10 @@ export function useWorkspaceTable(
     const el = scroller;
     if (!el) return;
     const measure = () => {
-      const width = el.clientWidth,
-        left = el.scrollLeft > 1,
+      // A hidden worksheet keeps its last visible geometry while a lead is open.
+      const width = el.clientWidth;
+      if (!width) return;
+      const left = el.scrollLeft > 1,
         right = el.scrollLeft + width < el.scrollWidth - 1;
       setViewport((old) =>
         old.width === width && old.left === left && old.right === right
@@ -151,6 +153,8 @@ export function useWorkspaceTable(
     setTemporary(!writeStored('localStorage', key, JSON.stringify(next)));
     setSaved({ key, layout: next });
   }
+  // Row numbers are presentation only, outside saved layouts and sorting.
+  const gutter = view === 'leads' ? 48 : 0;
   const small = viewport.width > 0 && viewport.width < 640;
   const cap = (id: string) =>
     id === pinned && fixed && columns.length > 1 && viewport.width
@@ -158,7 +162,7 @@ export function useWorkspaceTable(
       : 520;
   const preferred = (id: string) => {
     const stored = layout.widths?.[id];
-    const compact = (view === 'leads' && viewport.width >= 969 && viewport.width < 1092)
+    const compact = (view === 'leads' && viewport.width - gutter >= 969 && viewport.width - gutter < 1092)
       || (view === 'tasks' && viewport.width >= 965 && viewport.width < 1037);
     const directory = viewport.width < 1094 ? compactCompanyWidths : companyWidths;
     const base = (view === 'companies' && !small && directory[id]) || (compact && laptopWidths[id]) || (dimensions[id] || [156, 145])[small ? 1 : 0];
@@ -183,7 +187,7 @@ export function useWorkspaceTable(
   };
   function scroll(direction: number) {
     if (!scroller) return;
-    const offsets = [0];
+    const offsets = gutter ? [0, gutter] : [0];
     for (const id of columns.slice(fixed ? 1 : 0))
       offsets.push(offsets[offsets.length - 1] + width(id));
     const target =
@@ -392,12 +396,14 @@ export function useWorkspaceTable(
   const header = (
     <>
       <colgroup>
+        {gutter > 0 && <col style={{ width: gutter }} />}
         {columns.map((id) => (
           <col key={id} style={{ width: width(id) }} />
         ))}
       </colgroup>
       <thead>
         <tr>
+          {gutter > 0 && <th scope="col" className="row-number" aria-label="Serial number">Sl. No.</th>}
           {columns.map((id) => {
             const dir = sort?.id === id ? sort.direction : 0;
             return (
@@ -485,7 +491,7 @@ export function useWorkspaceTable(
           style={{
             width: Math.max(
               viewport.width,
-              columns.reduce((sum, id) => sum + width(id), 0),
+              columns.reduce((sum, id) => sum + width(id), gutter),
             ),
           }}
         >

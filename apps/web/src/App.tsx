@@ -19,7 +19,7 @@ import TaskRow from './components/TaskRow';
 import './research.css';
 import LeadFiles from './features/LeadFiles';
 import InfiniteLeadLoader from './components/InfiniteLeadLoader';
-import { appendUniqueRows } from './lib/lead-pagination';
+import { appendUniqueRows, readLeadWindow } from './lib/lead-pagination';
 import { normalizeDisplayScale } from './lib/display-scale';
 import { normalizeFontStyle } from './lib/fonts';
 import { resolveVisualPreferences } from './lib/appearance';
@@ -376,6 +376,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     return () => document.removeEventListener('pointerdown', outside);
   }, [leadMoreOpen]);
   const listEpoch = useRef(0);
+  const leadWindow = useRef({ count: 0, requests: 0 });
   const pendingList = useRef<number | null>(null);
   const detailEpoch = useRef(0);
   const leadTabRef = useRef(leadTab);
@@ -628,7 +629,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           off = m.onMessage(m.getMessaging(), (payload) => {
             notify(payload.data?.body || 'A workspace update is ready.');
             window.dispatchEvent(new Event('salesdrone:inbox'));
-            void loadRef.current();
+            void loadRef.current(false, !!selectedIdRef.current);
           });
         }
       })
@@ -974,7 +975,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     [demo, resolveSession],
   );
   const load = useCallback(
-    async (append = false) => {
+    async (append = false, refreshDetail = false) => {
       if (!active) return;
       if (demo) {
         setData(demoRef.current);
@@ -1028,17 +1029,25 @@ export default function App({ onReady }: { onReady: () => void }) {
                     ? '/devices'
                     : null;
         if (endpoint) {
-          let result = await request(endpoint + '?' + params);
-          // Global search has a bounded server scan. Continue past sparse pages
-          // automatically while the same search and workspace remain current.
-          if (page === 'leads' && search) {
-            for (let pages = 1; pages < 10 && !result.items.length && result.nextCursor; pages++) {
-              if (g !== generation.current || epoch !== listEpoch.current) return;
-              params.set('cursor', result.nextCursor);
-              result = await request(endpoint + '?' + params);
-            }
-          }
+          const previous = leadWindow.current;
+          const result = page === 'leads'
+            ? await readLeadWindow<Lead>(async (limit, cursor) => {
+                params.set('limit', String(limit));
+                if (cursor) params.set('cursor', cursor);
+                const batch = await request('/leads?' + params);
+                if (g !== generation.current || epoch !== listEpoch.current)
+                  return { items: [], nextCursor: null };
+                return batch;
+              }, append ? nextCursor : null, !!search,
+              refreshDetail ? previous : undefined)
+            : await request(endpoint + '?' + params);
           if (g !== generation.current || epoch !== listEpoch.current) return;
+          if (page === 'leads') {
+            leadWindow.current = {
+              count: (append ? previous.count : 0) + result.items.length,
+              requests: (append ? previous.requests : 0) + result.requests,
+            };
+          }
           const field = endpoint.slice(1) as keyof Data;
           setData((d) => ({
             ...d,
@@ -1105,6 +1114,7 @@ export default function App({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     setNextCursor(null);
     setDemoLeadLimit(30);
+    leadWindow.current = { count: 0, requests: 0 };
     void loadRef.current();
   }, [
     active,
@@ -1182,7 +1192,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     const currentGeneration = generation.current;
     const currentDetail = detailEpoch.current;
     const [, fields] = await Promise.allSettled([
-      loadRef.current(),
+      loadRef.current(false, !!routeLeadId),
       demo ? Promise.resolve(null) : request('/field-options'),
     ]);
     if (currentGeneration !== generation.current) return;
@@ -1425,6 +1435,12 @@ export default function App({ onReady }: { onReady: () => void }) {
     go('settings', section);
   }
   function go(p: Page, section?: 'profile' | 'appearance') {
+    if (p === 'leads' && page === 'leads' && routeLeadId) {
+      setNavigationOpen(false);
+      setError('');
+      closeLead();
+      return;
+    }
     if (p === 'notifications') {
       setInboxOpen(true);
       setNavigationOpen(false);
@@ -1574,6 +1590,9 @@ export default function App({ onReady }: { onReady: () => void }) {
     : data.leads;
   const leadQueryKey = JSON.stringify([
     session?.identity.uid,
+    session?.member?.version,
+    session?.member?.accessPolicyVersion,
+    session?.member?.scope,
     demo,
     stage,
     source,
@@ -2213,7 +2232,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                         returnLeadId={routeLeadId ? null : bookReturnLead}
                         onRestoreFocus={clearBookReturnLead}
                         leads={visibleLeads}
-                        selectedId={selected?.id || null}
+                        selectedId={routeLeadId}
                         onSelect={inspectLead}
                       />
                     ) : (

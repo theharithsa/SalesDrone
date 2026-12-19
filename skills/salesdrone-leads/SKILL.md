@@ -99,6 +99,8 @@ Archive/restore uses current leads:edit scope and expectedVersion. Restore retai
 
 LeadHeaderContext groups label-free values with masked monospace dial links. Keep accessible field names. Lead editors can complete shared tasks and see responsibility; private reminders stay private. Regress links, task versions and access.
 
+Number sorted rows locally. Restore by lead ID within the current query only. Recheck sparse refresh budgets.
+
 Use the [navigation and search reference](references/operations.md) for lead filters, scoped cursors and the default All timeline.
 
 Companies groups accessible active leads by trimmed, case-insensitive company key. Keep prefix indexes and scoped cursors. Merge summary pages by key, counting visible leads and pending linked work. Test split totals, privacy and navigation. Visible empty lead fields render N/A without storing that string. Retain real zero and false values.

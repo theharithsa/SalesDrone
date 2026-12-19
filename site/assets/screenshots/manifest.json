@@ -942,62 +942,62 @@
   {
     "file": "workspace-columns-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "ecac45f0725238bcb0db53ccf45e456d58c3a34642eea75145360f5b287105ac",
-    "capturedAt": "2026-12-19T15:14:36.364Z",
+    "sha256": "6e6c33b61d0196d0cf77786f9ebe58843fee99241d329b2983dfd49f2c4bcce0",
+    "capturedAt": "2026-12-19T18:09:23.548Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+    "review": "Reviewed the numbered Leads table in isolated Chromium with synthetic data. No customer records or server writes. Browser viewport evidence only."
   },
   {
     "file": "mobile-columns-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "578f0180ac1922c9317b1b7101ee52b5cc3b9dfdd1bcf294225a8cc9a5f117f9",
-    "capturedAt": "2026-12-19T15:14:38.346Z",
+    "sha256": "52a297ca401882770d01b958a86eef6a44d96aaa73e52b1f42c7e4d4898a0eb5",
+    "capturedAt": "2026-12-19T18:09:25.338Z",
     "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "390 x 844",
     "version": "2.20.0",
-    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+    "review": "Reviewed the numbered Leads table in isolated Chromium with synthetic data. No customer records or server writes. Browser viewport evidence only."
   },
   {
     "file": "mobile-leads-table-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "5141f53dae6c3f147abfcf6b06959e35a7d589942512e70e269a12081b9e54c2",
-    "capturedAt": "2026-12-19T15:13:33.769Z",
+    "sha256": "9e2cde50b75ac42580fcee9832aad96b7f6586454af4945d2e1547c9ffe2dc93",
+    "capturedAt": "2026-12-19T18:09:48.388Z",
     "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "390 x 844",
     "version": "2.20.0",
-    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+    "review": "Reviewed the numbered Leads table in isolated Chromium with synthetic data. No customer records or server writes. Browser viewport evidence only."
   },
   {
     "file": "workspace-leads-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "0b3a8cd5eb2e9f22ccbe75b1e5b1a5cc8d5b69ac8a8c61a81203369dc5afab78",
-    "capturedAt": "2026-12-19T16:55:58.160Z",
+    "sha256": "dca2485ffc5a5266665940fdd2e9cb9edf4ef91be9bcbcf96b165117f7234312",
+    "capturedAt": "2026-12-19T18:09:48.385Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
+    "review": "Reviewed the numbered Leads table in isolated Chromium with synthetic data. No customer records or server writes. Browser viewport evidence only."
   },
   {
     "file": "workspace-filters-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "1dc4c12b829bdf314db8a9ea2051d9c3315eb6afb2f1a74dda466d23fcab6dc7",
-    "capturedAt": "2026-12-19T15:15:00.190Z",
+    "sha256": "8edf86c8ad39164fc4e983d7a55b430fa3f9e47a11ee48288c06f657887b3395",
+    "capturedAt": "2026-12-19T18:09:21.902Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+    "review": "Reviewed the numbered Leads table in isolated Chromium with synthetic data. No customer records or server writes. Browser viewport evidence only."
   },
   {
     "file": "mobile-filters-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "1a6a323761c454f057daa3c4567be1fbe327f28c239b819efcee67e303466b79",
-    "capturedAt": "2026-12-19T15:13:37.707Z",
+    "sha256": "1248ca5fd6a4f09666eef26c6aa91be64b0e8333d6beec08506b33802521a143",
+    "capturedAt": "2026-12-19T18:09:48.391Z",
     "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "390 x 844",
     "version": "2.20.0",
-    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+    "review": "Reviewed the numbered Leads table in isolated Chromium with synthetic data. No customer records or server writes. Browser viewport evidence only."
   },
   {
     "file": "workspace-companies-demo.jpg",

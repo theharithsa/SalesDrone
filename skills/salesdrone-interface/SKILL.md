@@ -72,7 +72,7 @@ Homepage chapters use deep links, contained previews and an actual-size viewer. 
 
 ResearchPage uses page-body for the same responsive padding/max-width as other workspace pages. Assistant compound answers render one conversational message, with supporting context in a collapsed native details element and independent result controls beneath it. Preserve visible partial/setup warnings and use returned counts only; no additional model call is required for presentation.
 
-Use WorkspaceTable and TaskRow with aligned semantic columns at phone and desktop widths. Verify sticky identity, sorting, resizing, dialog focus, phone overflow, task completion and rescheduling.
+Keep WorkspaceTable identity pinned after Sl. No. Run scripts/review-lead-return.mjs for both Back actions. Test sort, resize, dialog focus, phone overflow and TaskRow actions.
 
 LeadHeaderContext wraps company and masked monospace phone links without changing first-name typography. LeadTaskTab shows shared responsibility and direct Complete task; its card opens existing rescheduling details. Review narrow/large-text/dark layouts and keyboard focus with fictional data.
 

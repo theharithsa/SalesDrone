@@ -79,7 +79,7 @@
     },
     "businessEvents": {
       "status": "existing",
-      "reason": "Reuse authenticated mutation audit events without URLs or response content. Visual feedback adds no API calls or business events. Filter suggestions stay local and masked. Applying uses the existing list reads and creates no business event. The pre-production Product probe verifies one committed synthetic rename and zero physical lead writes.",
+      "reason": "Reuse authenticated mutation audit events without URLs or response content. Visual feedback adds no API calls or business events. Filter suggestions stay local and masked. Applying uses the existing list reads and creates no business event. The pre-production Product probe verifies one committed synthetic rename and zero physical lead writes. Serial numbers and return position are local presentation. No new event or identifier is exported.",
       "tests": [
         "functions/test/observability.test.js",
         "functions/test/preprod-product-event.test.js"
@@ -111,7 +111,7 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Run LEAD-PICTURE-01 on desktop and phone. Verify readable sign-in, Settings, controls and the mobile photo preview with illustrations off. Run scripts/review-motion.mjs with the isolated demo for keyboard navigation, reduced motion, stage changes and pipeline geometry. Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the anchored desktop account actions, full-width phone sheet, dismissal, saved draft protection, focus return, compact buttons, quick navigation and email icon. These UI changes reuse permissions and add no API calls, reads, writes or business events. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion. For #355 match the pre-production rename receipt to a single synthetic event in Grail by event ID and commit.",
+  "manualVerification": "Run LEAD-PICTURE-01 on desktop and phone. Verify readable sign-in, Settings, controls and the mobile photo preview with illustrations off. Run scripts/review-motion.mjs with the isolated demo for keyboard navigation, reduced motion, stage changes and pipeline geometry. Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the anchored desktop account actions, full-width phone sheet, dismissal, saved draft protection, focus return, compact buttons, quick navigation and email icon. These UI changes reuse permissions and add no API calls, reads, writes or business events. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion. For #355 match the pre-production rename receipt to a single synthetic event in Grail by event ID and commit. Run LEAD-RETURN-01 with the sorted worksheet on desktop and phone.",
   "milestone": {
     "number": 80,
     "title": "v2.20.0 — Calendar subscriptions and client verification",
@@ -125,7 +125,8 @@
       353,
       355,
       358,
-      366
+      366,
+      370
     ],
     "readiness": "planning"
   },
