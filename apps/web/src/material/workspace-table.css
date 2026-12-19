@@ -40,7 +40,7 @@ button.sidebar-profile:hover,
 .table-tools .button,
 .workspace-table .button {
   min-height: 34px;
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   border-radius: 9px;
   padding: 5px 10px;
 }
@@ -70,7 +70,7 @@ button.sidebar-profile:hover,
 }
 .column-info {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--md-type-label);
 }
 .column-picker ul {
   margin: 0;
@@ -219,7 +219,7 @@ button.sidebar-profile {
   background: none;
   padding: 6px 8px;
   border-radius: 8px;
-  font-size: 0.84rem;
+  font-size: var(--md-type-label);
   font-weight: 550;
   cursor: pointer;
   min-height: 34px;
@@ -243,7 +243,7 @@ button.sidebar-profile {
   border-collapse: separate;
   border-spacing: 0;
   text-align: left;
-  font-size: 0.875rem;
+  font-size: var(--md-type-body);
 }
 .workspace-table :is(th, td) {
   padding: 5px 14px;
@@ -260,7 +260,7 @@ button.sidebar-profile {
   font-weight: 600;
   height: 40px;
   text-align: left;
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   text-transform: none;
   letter-spacing: normal;
   white-space: nowrap;
@@ -388,7 +388,7 @@ button.sidebar-profile {
   min-height: 30px;
   border-radius: 8px;
   gap: 6px;
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   border: 1px solid transparent;
   background: color-mix(in srgb, var(--accent) 9%, var(--md-sys-color-surface-container-lowest));
 }
@@ -440,9 +440,6 @@ button.sidebar-profile {
   .workspace-table :is(td, th) {
     padding: 4px 9px;
   }
-  .workspace-table {
-    font-size: 0.8125rem;
-  }
   .workspace-table .lead-avatar {
     width: 27px;
     height: 27px;
@@ -469,7 +466,7 @@ button.sidebar-profile {
     height: 40px;
   }
   .table-topline .table-settings {
-    font-size: 0.78rem;
+    font-size: var(--md-type-label);
   }
   .leads-grid .lead-stage-trigger > span:first-child {
     white-space: normal;
@@ -483,7 +480,7 @@ button.sidebar-profile {
   }
   .table-topline .task-list-context {
     padding-inline: 8px;
-    font-size: 0.72rem;
+    font-size: var(--md-type-caption);
   }
   .table-tools {
     padding: 5px 6px;

@@ -37,15 +37,15 @@ Astryx Neutral uses Figtree for headings, body text and controls. Alternate font
 
 | Role | Size / line height | Use |
 | --- | --- | --- |
-| Headline | 32 / 40; 28 / 35 on compact screens | Page heading, one per view |
-| Title large | 22 / 29 | Dialog/section titles |
-| Title medium | 16 / 24 | Named items and sub-sections |
-| Body | 16 / 24 | Forms, reading and general content |
-| Supporting | 14 / 22 | Conversation text and secondary content |
-| Label | 14 / 20, medium | Actions and field labels |
-| Metadata | 12 / 18 | Dates, table context and secondary identifiers |
+| Headline | 24 / 32 | Page heading, one per view |
+| Title large | 20 / 28 | Dialog and section titles |
+| Title medium | 17 / 24 | Sub-sections and lead cards |
+| Body | 14 / 20 | Workspace and table rows |
+| Label | 14 / 20, medium | Actions, filters and field labels |
+| Metadata | 12 / 20 | Dates and secondary identifiers |
 
-Compact tables use 13px cells and 14px identity actions, keeping rows scannable.
+These are the default desktop sizes. Astryx adjusts them on compact touch screens. Use the [Astryx semantic type tokens](https://astryx.atmeta.com/docs/tokens) through the workspace roles. Keep the user’s root text size, font preferences and separate Book scale. On phones, replace navigation with account actions inside the same drawer. Close the drawer before opening a command or reminder dialog. Test touch targets with hit testing because a focusable control can still be obscured. Keep Send email accessible by name even where only the envelope fits.
+
 Do not shrink the entire app by default. Personal display scale is 85–125% on all viewport sizes, applied after saving.
 Touch targets compensate at smaller scales rather than forcing mobile to 100%. Phone text inputs stay 16px. Monospace contact
 numbers are deliberate. Book mode uses handwriting roles, preserving monospace identifiers.

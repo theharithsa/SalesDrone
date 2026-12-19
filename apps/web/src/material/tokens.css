@@ -36,12 +36,14 @@
   --heading-font: var(--body-font);
   --body-font: 'Figtree Variable', system-ui, sans-serif;
   --mono-font: ui-monospace, SFMono-Regular, Consolas, monospace;
-  --md-type-headline: 2rem;
-  --md-type-title: 1.375rem;
-  --md-type-body: 1rem;
-  --md-type-supporting: 0.875rem;
-  --md-type-label: 0.875rem;
-  --md-type-caption: 0.75rem;
+  /* Resolve Astryx's semantic scale once, keeping personal and Book mode overrides. */
+  --md-type-headline: var(--text-heading-1-size, 1.5rem);
+  --md-type-title: var(--text-heading-2-size, 1.25rem);
+  --md-type-section: var(--text-heading-3-size, 1.0625rem);
+  --md-type-body: var(--text-body-size, 0.875rem);
+  --md-type-supporting: var(--text-supporting-size, 0.75rem);
+  --md-type-label: var(--text-label-size, 0.875rem);
+  --md-type-caption: var(--text-supporting-size, 0.75rem);
   --bg: var(--md-sys-color-surface);
   --panel: var(--md-sys-color-surface-container-lowest);
   --sidebar: var(--md-sys-color-surface-container-low);
@@ -72,7 +74,7 @@
   --color-border: var(--line);
   --shadow: 0 2px 6px #0000000d;
   font-family: var(--body-font);
-  font-size: 16px;
+  font-size: 100%;
   line-height: 1.5;
   font-weight: 400;
   color: var(--text);

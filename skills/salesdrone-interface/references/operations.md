@@ -4,6 +4,8 @@ Use the current source and [shared contract](../../SHARED.md) when applying thes
 
 ## Local design review and verification
 
+Check the phone profile from both More and the top menu. Keep one active panel in the drawer. Back restores profile focus and Close returns to the opener. Close navigation before showing another dialog. Test the shared LeadToolbar in design-admin.html?preview=lead-header with synthetic data. The app alone decides when email and edit actions are allowed. Use the semantic Astryx size tokens and keep the phone envelope labelled.
+
 [design-review.html](../../../apps/web/design-review.html) is a development viewport
 canvas. [AdminReview.tsx](../../../apps/web/src/review/AdminReview.tsx) renders real
 settings with labelled fictional in-memory fixtures; it has no API transport,

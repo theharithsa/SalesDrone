@@ -15,7 +15,7 @@
       "details": [
         "SalesDrone by AvinyaTech, part of Avinya Enterprises, helps small teams move from enquiry spreadsheets to a clear next step for each relationship. Start with imports, then capture new enquiries through the app form. No telephony integration is implied: you log the outcome of calls you make.",
         "Navigation includes Today, Leads, Tasks, Notifications, Documentation and Settings. Members with import access also see Imports and history. The bell opens an inbox overlay; it does not replace your current working page. Documentation opens this handbook in another browser tab.",
-        "Select your account at the bottom of the sidebar for Settings, Documentation and other shortcuts. On phones, open the navigation drawer first. Escape closes the overlay.",
+        "On your phone, open More and tap your profile at the bottom of the menu. Choose Settings, Documentation, a reminder if available, or Sign out. Back returns to the menu. Close returns to your workspace. On desktop, click your profile in the sidebar and press Escape to dismiss the dialog.",
         "The compact sidebar groups Workspace, Insights and Manage. Group headings collapse sections on desktop or in the phone drawer; the rail keeps destinations reachable. The product list scrolls independently from the profile and utilities, and Quick navigation uses the same registered modules. Team is Admin-only; unavailable modules stay hidden. Coarse-pointer targets remain at least 48px."
       ],
       "faq": [
@@ -27,7 +27,8 @@
           "Does this application call leads automatically?",
           "No. Phone and email links open your device’s handler. Call logging, reminders and AI analysis help you record and plan outreach; they do not place calls."
         ]
-      ]
+      ],
+      "screenshot": "mobile-account-demo.jpg"
     },
     {
       "id": "today",
@@ -115,6 +116,7 @@
         "Select a filter to edit it. Use × beside a condition to remove it. On desktop, use the arrow keys to highlight a suggestion, Enter to choose it and Escape to discard changes. Type dates as YYYY-MM-DD for Before and After. A search covers lead fields and comments. Choose a column and Contains to search only that field.",
         "Choose Exact match for Enquiry source, Sales stage or an available custom choice field to match a saved choice exactly, including case, spacing and Unicode. Equals continues to ignore case and surrounding spaces. All conditions narrow the accessible list together; filters never expand assignment access.",
         "Configured dates in the lead header appear as day, short month and two-digit year, for example 27 Nov 26.",
+        "On phones, tap the envelope beside Edit to compose an email. Send email appears for editable, active leads with an email address when you have Inbox Beta access and the lead allows contact and needs no review.",
         "The lead header shows the company or Individual Customer, phone and any extra values below the name. Admins choose extras in Settings → Leads Management → Lead page header. Select a phone number to open your calling app.",
         "Header phone numbers use the same monospace identifier font as phone fields and remain tappable dial links across personal font choices.",
         "Admins can choose Assigned to and then Unassigned or a named member, including inactive members with assigned leads. Remove the condition to include all permitted assignees. Exports use the applied conditions. Team workload links start with just that member selected.",

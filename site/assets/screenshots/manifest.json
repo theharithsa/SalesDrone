@@ -1028,5 +1028,25 @@
     "capturePixels": "375 x 812",
     "version": "2.20.0",
     "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+  },
+  {
+    "file": "mobile-account-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "4705bb0249318deb1a37bba59d4c942f9bcf6ebfa7671903a3252db615d2055f",
+    "capturedAt": "2026-12-19T09:52:21.292Z",
+    "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "390 x 844",
+    "version": "2.20.0",
+    "review": "Visually reviewed synthetic account drawer. Chromium viewport only."
+  },
+  {
+    "file": "mobile-lead-actions-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "f47ae069931c57f5cbb7297e440437835d2362c8f869d784dd5b8e0ad75f3e08",
+    "capturedAt": "2026-12-19T09:52:29.390Z",
+    "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "390 x 844",
+    "version": "2.20.0",
+    "review": "Visually reviewed synthetic admin lead-header fixture with email enabled. Chromium viewport only."
   }
 ]

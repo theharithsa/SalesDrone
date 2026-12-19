@@ -62,24 +62,24 @@ h2,
 h3,
 h4 {
   font-family: var(--heading-font);
-  font-weight: 500;
+  font-weight: var(--text-heading-1-weight, 600);
 }
 h1 {
   font-size: var(--md-type-headline);
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+  line-height: var(--text-heading-1-leading, 1.3333);
+  letter-spacing: -0.015em;
 }
 h2 {
   font-size: var(--md-type-title);
-  line-height: 1.3;
+  line-height: var(--text-heading-2-leading, 1.4);
   letter-spacing: -0.01em;
 }
 h3 {
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: var(--md-type-section);
+  line-height: var(--text-heading-3-leading, 1.4118);
 }
 h4 {
-  font-size: 0.875rem;
+  font-size: var(--md-type-label);
 }
 p {
   line-height: 1.6;
@@ -269,7 +269,7 @@ pre {
   overflow-wrap: anywhere;
 }
 kbd {
-  font-size: 0.6875rem;
+  font-size: var(--md-type-caption);
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 2px 5px;
@@ -305,13 +305,13 @@ kbd {
 .chart-empty,
 .score-method-note {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   line-height: 1.6;
   margin: 8px 0;
 }
 .eyebrow {
   display: block;
-  font-size: 0.6875rem;
+  font-size: var(--md-type-caption);
   line-height: 1.5;
   letter-spacing: 0.1em;
   font-weight: 600;
@@ -443,7 +443,7 @@ kbd {
 }
 .dialog-heading h2 {
   overflow-wrap: anywhere;
-  font-size: 1.375rem;
+  font-size: var(--md-type-title);
 }
 .dialog-heading p {
   color: var(--muted);
@@ -621,9 +621,6 @@ kbd {
   }
   .toast {
     bottom: 96px;
-  }
-  .page-title h1 {
-    font-size: 1.75rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

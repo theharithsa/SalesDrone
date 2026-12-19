@@ -195,7 +195,7 @@ Personal desktop display zoom lives in Settings → Appearance & time. The compa
 
 ### Compare leads and follow-ups
 
-Choose visible fields, reorder columns and resize them in Leads, Companies and Tasks. On a phone, swipe across the table while keeping the first column visible. Open the account menu at the bottom of the sidebar for Settings. Lead photos and categorized documents live under Files. See [file access](docs/ATTACHMENTS.md) and the [product handbook](docs/PRODUCT-GUIDE.md).
+Choose visible fields, reorder columns and resize them in Leads, Companies and Tasks. On a phone, swipe across the table while keeping the first column visible. For Settings on a phone, open **More** and tap [your profile](site/assets/screenshots/mobile-account-demo.jpg). Back returns to navigation. Close returns to the page. The [envelope in an eligible lead’s header](site/assets/screenshots/mobile-lead-actions-demo.jpg) opens the email composer. Lead photos and categorized documents live under Files. See [file access](docs/ATTACHMENTS.md) and the [product handbook](docs/PRODUCT-GUIDE.md).
 
 Type in the Leads filter bar to search records and comments. Pick **Sales stage → Equals → Working**, add another condition if needed and choose **Apply**. On phones, open the funnel beside the title. [Desktop example](site/assets/screenshots/workspace-filters-demo.jpg) · [Phone example](site/assets/screenshots/mobile-filters-demo.jpg)
 

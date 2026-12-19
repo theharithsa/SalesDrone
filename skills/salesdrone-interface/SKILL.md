@@ -34,6 +34,8 @@ Never weaken Google/App Check, membership or scoped file/token access for a prev
 Preserve immutable comments/corrections, reminder privacy, import replay, optimistic
 versions and cancellation epochs. No private records or credentials in screenshots.
 
+Keep phone account controls inside the drawer. Check [focus and lead actions](references/operations.md#local-design-review-and-verification).
+
 Use Astryx Neutral Figtree by default, with saved font choices and monospace phone identifiers. Book mode and personal font/scale choices must preserve accessible touch targets, focus, Escape and independent scrolling. Breakpoints follow content rather than platform detection. Keep synthetic preview transports isolated from production.
 
 For domain controls, also load [leads](../salesdrone-leads/SKILL.md), [tasks](../salesdrone-tasks-reminders/SKILL.md), [workspace settings](../salesdrone-workspace-settings/SKILL.md) or [Book mode](../salesdrone-book-mode/SKILL.md) as applicable. [Product guide](../salesdrone-product-guide/SKILL.md) owns public captures.

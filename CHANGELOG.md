@@ -9,6 +9,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 ## [2.20.0] - 2026-12-18
 
 ### Changed
+- Open account shortcuts directly inside the phone menu. Back returns to navigation and Close returns to the workspace. Lead actions use a compact envelope on phones. Workspace headings, table text and controls follow the Astryx type scale.
 - Build filters in one bar with suggestions, editable conditions and keyboard controls. Combine lead search with fields, filter companies by name prefix and switch task status from the same control.
 - Leads, Companies and Tasks use configurable tables at all widths. The web batch editor and duplicate stage tabs have been removed. Account shortcuts open from the sidebar profile.
 - Lead photos, personal avatar visibility, KYC and billing file categories, shared dropdown labels and phone-first workbook review are available for testing in the release candidate (#349).

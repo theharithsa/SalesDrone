@@ -22,9 +22,11 @@ SalesDrone by AvinyaTech, part of Avinya Enterprises, helps small teams move fro
 
 Navigation includes Today, Leads, Tasks, Notifications, Documentation and Settings. Members with import access also see Imports and history. The bell opens an inbox overlay; it does not replace your current working page. Documentation opens this handbook in another browser tab.
 
-Select your account at the bottom of the sidebar for Settings, Documentation and other shortcuts. On phones, open the navigation drawer first. Escape closes the overlay.
+On your phone, open More and tap your profile at the bottom of the menu. Choose Settings, Documentation, a reminder if available, or Sign out. Back returns to the menu. Close returns to your workspace. On desktop, click your profile in the sidebar and press Escape to dismiss the dialog.
 
 The compact sidebar groups Workspace, Insights and Manage. Group headings collapse sections on desktop or in the phone drawer; the rail keeps destinations reachable. The product list scrolls independently from the profile and utilities, and Quick navigation uses the same registered modules. Team is Admin-only; unavailable modules stay hidden. Coarse-pointer targets remain at least 48px.
+
+![Getting started and signing in — synthetic demo only](../site/assets/screenshots/mobile-account-demo.jpg)
 
 ### Questions
 
@@ -145,6 +147,8 @@ Select a filter to edit it. Use × beside a condition to remove it. On desktop, 
 Choose Exact match for Enquiry source, Sales stage or an available custom choice field to match a saved choice exactly, including case, spacing and Unicode. Equals continues to ignore case and surrounding spaces. All conditions narrow the accessible list together; filters never expand assignment access.
 
 Configured dates in the lead header appear as day, short month and two-digit year, for example 27 Nov 26.
+
+On phones, tap the envelope beside Edit to compose an email. Send email appears for editable, active leads with an email address when you have Inbox Beta access and the lead allows contact and needs no review.
 
 The lead header shows the company or Individual Customer, phone and any extra values below the name. Admins choose extras in Settings → Leads Management → Lead page header. Select a phone number to open your calling app.
 

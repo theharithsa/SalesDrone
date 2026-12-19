@@ -97,7 +97,7 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion.",
+  "manualVerification": "Verify the phone profile, focus return, quick navigation and email icon. These presentation changes reuse existing authorized actions with no additional API calls, storage reads or business events. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion.",
   "milestone": {
     "number": 80,
     "title": "v2.20.0 — Calendar subscriptions and client verification",
@@ -106,7 +106,8 @@
       273,
       274,
       275,
-      349
+      349,
+      351
     ],
     "readiness": "planning"
   },
@@ -120,6 +121,8 @@
     "workspace-tasks-demo.jpg",
     "workspace-companies-demo.jpg",
     "mobile-leads-table-demo.jpg",
-    "mobile-tasks-table-demo.jpg"
+    "mobile-tasks-table-demo.jpg",
+    "mobile-account-demo.jpg",
+    "mobile-lead-actions-demo.jpg"
   ]
 }

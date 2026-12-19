@@ -85,7 +85,7 @@
   background: var(--query-tint);
   border: 1px solid var(--line);
   border-radius: 6px;
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
 }
 .query-token button:first-child,
 .query-box .query-step {
@@ -135,7 +135,7 @@
 .query-heading,
 .query-hint,
 .query-foot {
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   color: var(--muted);
   padding: 10px 16px;
 }
@@ -288,7 +288,7 @@
   }
 }
 .query-box .query-apply {
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   font-weight: 600;
   padding-inline: 12px;
 }

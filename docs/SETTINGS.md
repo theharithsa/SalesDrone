@@ -66,7 +66,7 @@ Saved with your account through PATCH /me. The full SalesDrone mark follows your
 
 **Default:** Standard (Astryx Neutral Figtree).
 
-Choose Standard, Inter, Source Sans 3, Lora, Open Sans, Source Serif 4, Patrick Hand or Caveat. A sample previews the draft selection; the workspace changes after a successful Save changes. Font files are self-hosted, with no runtime Google Fonts request.
+Choose Standard, Inter, Source Sans 3, Lora, Open Sans, Source Serif 4, Patrick Hand or Caveat. The preview shows your selection before you save. Standard uses Astryx text sizes for headings, controls and tables. To resize the interface, use Display scale. Font files are self-hosted, with no runtime Google Fonts request.
 
 Saved on your own account through PATCH /me and returned by GET /me. Older clients that omit fontStyle preserve it. Book mode uses its own handwriting fonts and restores your selected font when disabled. Branding, phone numbers and technical code retain their established fonts. Other users are unaffected. Demo choices are a guarded browser-local fallback.
 
