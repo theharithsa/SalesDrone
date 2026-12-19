@@ -54,6 +54,18 @@ try {
   assert.ok(await js('document.querySelector(".dashboard-kpis").offsetWidth > document.querySelector(".chart-panel").offsetWidth * 1.8'));
   await page('Companies');
   await grid('Companies');
+  await wait('document.querySelector(".company-directory td[data-field=contactName]")?.textContent.trim().length > 1');
+  assert.equal(await js('document.querySelector(".company-directory td[data-field=leadCount]").textContent'), '1');
+  await viewport(390,844);
+  await delay(400);
+  await capture('phoneCompanies');
+  const pinned = await js('document.querySelector(".company-name").getBoundingClientRect().left');
+  await js('const viewportEl = document.querySelector(".company-directory .table-viewport"); viewportEl.scrollLeft = viewportEl.scrollWidth');
+  await delay(400);
+  assert.ok(await js('document.querySelector(".company-directory td[data-field=actions] button").getBoundingClientRect().right <= innerWidth'));
+  assert.ok(Math.abs(await js('document.querySelector(".company-name").getBoundingClientRect().left') - pinned) <= 1);
+  await viewport(1440,900);
+  await delay(400);
   await page('Tasks');
   await grid('Tasks');
   await click('.task-search input');

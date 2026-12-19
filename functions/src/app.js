@@ -93,6 +93,7 @@ import {
   scoreView,
   processLeadScore,
 } from './scoring.js';
+import { companySummaries } from './company-directory.js';
 import { dashboardSnapshot, dashboardBrief } from './dashboard.js';
 import { queueLeadNotification, notificationVisible } from './notifications.js';
 import {updateReferences} from './choice-references.js';
@@ -352,7 +353,7 @@ export function createApp({
         const allowed =
           method === 'get' && url === '/email/threads' ? ['filter', 'leadId', 'cursor'] :
           ['/calendar/snapshot', '/calendar/subscription', '/me/activity'].includes(url) ? [] :
-          url === '/companies' ? ['limit', 'cursor', 'search'] : url === '/team' ? ['days','from','to'] : url === '/team/members/:uid/activities' ? ['days','from','to','limit','cursor'] : url === '/lead-assistant/requests/:id/leads' ? ['limit','cursor','part'] : url === '/lead-scores'
+          url === '/companies' ? ['limit', 'cursor', 'search', 'view'] : url === '/team' ? ['days','from','to'] : url === '/team/members/:uid/activities' ? ['days','from','to','limit','cursor'] : url === '/lead-assistant/requests/:id/leads' ? ['limit','cursor','part'] : url === '/lead-scores'
             ? ['ids']
             : url === '/leads'
               ? [
@@ -1402,7 +1403,16 @@ export function createApp({
   route('get', '/companies', 'leads:read', async (req) => {
     const limit = parse(z.coerce.number().int().min(1).max(100), req.query.limit ?? 30);
     const search = parse(z.string().trim().max(200), req.query.search ?? '').toLowerCase();
-    if ((await readFieldOptions(store)).hiddenFields.includes('company')) return { items: [], nextCursor: null };
+    const summary = req.query.view !== undefined;
+    if (summary && req.query.view !== 'summary')
+      throw new AppError(400, 'COMPANY_VIEW', 'Choose summary or omit view for company names.');
+    if (summary && req.identity.personalAccess)
+      throw new AppError(403, 'GOOGLE_REQUIRED', 'Company task summaries require Google sign-in and App Check.');
+    const { hiddenFields } = await readFieldOptions(store);
+    if (hiddenFields.includes('company')) return { items: [], nextCursor: null };
+    if (summary) return companySummaries(store, req.member, {
+      limit, search, hiddenFields, cursor: req.query.cursor, seal: sealCursor, open: openCursor,
+    });
     const filters = [...scopeFilters(req.member), ['archived', '==', false]];
     const binding = hash(JSON.stringify(['companies', req.member.uid, req.member.version, req.member.accessPolicyVersion, filters, search]));
     const after = req.query.cursor ? openCursor(req.query.cursor, binding)[0] : '';

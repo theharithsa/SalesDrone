@@ -2,7 +2,9 @@
 
 ## Companies and workbook edits
 
-The directory reuses the lead company-name index. Opening it requests 30 projected lead records plus one lookahead, with a 100-row request ceiling before lookahead. A cursor seeks past the last company's key even if many leads belong to it. Search submits explicitly, and the first unfiltered page uses the member's 15-second in-memory read cache. Directory reads create zero documents and require no backfill. A reviewed workbook row with an exported ID uses one scoped lead lookup to identify its target. Changed contact keys and the comparison baseline are read separately. The emulator exercises the database query and staged update. Billed index reads and live usage depend on traffic.
+The directory reuses the lead company-name index. Opening it requests 30 projected lead records plus one lookahead, with a 100-row request ceiling before lookahead. Names-only cursors skip the last group. Summary cursors continue by lead ID within the group. Search submits explicitly, and the first unfiltered page uses the member's 15-second in-memory read cache. Directory reads create zero documents and require no backfill. A reviewed workbook row with an exported ID uses one scoped lead lookup to identify its target. Changed contact keys and the comparison baseline are read separately. The emulator exercises the database query and staged update. Billed index reads and live usage depend on traffic.
+
+Summaries add one projection of up to 121 pending tasks per batch of up to 30 visible lead IDs. At 121 matches, the service uses indexed counts per company within that batch, with up to four concurrent reads. At most 30 such aggregations are needed on the default page and 100 at maximum size, plus the usual access and settings checks. The 100-lead page reads up to 101 leads and four task projections. Aggregation charges depend on matching index entries. Separate search and continuation requests bypass the tab cache. No polling or per-row browser calls are added.
 
 ## Baseline and attribution
 

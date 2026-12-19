@@ -467,3 +467,83 @@ test('company directory groups existing names, paginates across repeated names a
   const leads = (await call('rep','get','/leads?filters=' + filters).expect(200)).body;
   assert.deepEqual(leads.items.map(l => l.id).sort(), ['a1','a2','a3']);
 });
+
+test('company summaries page through scoped active leads and only count pending linked tasks', async () => {
+  const { store, call } = await setup();
+  await store.run(async tx => {
+    const member = await tx.get(path('members', 'rep'));
+    tx.set(path('members','rep'), { ...member, scope: 'assigned' });
+    for (const [id, owner, archived, day] of [
+      ['a','rep',false,2], ['b','rep',false,1], ['c','rep',false,3],
+      ['d','other',false,4], ['e','rep',true,5],
+    ]) tx.set(path('leads', id), {
+      id, assignedToUid: owner, archived, company: 'Acme', companyNormalized: 'acme',
+      name: 'Contact ' + id, lastContactAt: '2026-12-0' + day + 'T00:00:00.000Z',
+    });
+    for (const [id, leadId, state, deleted] of [
+      ['t1','a','Pending'], ['t2','a','Pending'], ['t3','b','Completed'],
+      ['t4','b','Cancelled'], ['t5','d','Pending'], ['t6',null,'Pending'],
+      ['t7','e','Pending'], ['t8','c','Pending'], ['t9','b','Pending',true],
+    ]) tx.set(path('tasks',id), { id, leadId, state, recipientUid: 'other', deleted: !!deleted });
+  });
+  const url = '/companies?view=summary&search=AC&limit=2';
+  const { items, nextCursor } = (await call('rep','get',url).expect(200)).body;
+  assert.deepEqual(items, [{ key:'acme', name:'Acme', leadCount:2, openTaskCount:2,
+    assignedToUid:'rep', multipleOwners:false, contactName:'Contact a',
+    lastContactAt:'2026-12-02T00:00:00.000Z', hasMoreLeads:true }]);
+  assert.ok(nextCursor);
+  const continuation = url + '&cursor=' + nextCursor;
+  const next = (await call('rep','get',continuation).expect(200)).body;
+  assert.equal(next.nextCursor, null);
+  assert.equal(next.items[0].leadCount, 1);
+  assert.equal(next.items[0].openTaskCount, 1);
+  assert.equal(next.items[0].contactName, 'Contact c');
+  assert.equal(next.items[0].hasMoreLeads, false);
+  await call('other','get',continuation).expect(400);
+  await call('rep','get',continuation.replace('AC','a')).expect(400);
+  await call('rep','get',continuation.replace('view=summary&','')).expect(400);
+  await call('rep','get','/companies?view=unsupported').expect(400);
+  const all = (await call('admin','get','/companies?view=summary').expect(200)).body.items[0];
+  assert.equal(all.leadCount,4);
+  assert.equal(all.multipleOwners,true);
+  assert.equal(all.assignedToUid,null);
+  assert.equal(all.openTaskCount,4);
+  const fields = path('settings','fields');
+  await store.run(tx => tx.set(fields, { hiddenFields:['name'] }));
+  await call('rep','get',continuation).expect(400);
+  assert.equal((await call('rep','get',url).expect(200)).body.items[0].contactName,null);
+  await store.run(tx => tx.set(fields, { hiddenFields:['assignedToUid','lastContactAt'] }));
+  const hidden = (await call('admin','get',url).expect(200)).body.items[0];
+  assert.equal(hidden.assignedToUid, null);
+  assert.equal(hidden.multipleOwners, false);
+  assert.equal(hidden.lastContactAt, null);
+  assert.equal(hidden.contactName, 'Contact a');
+  await store.run(tx => tx.set(fields, { hiddenFields:['company'] }));
+  assert.deepEqual((await call('rep','get',url).expect(200)).body, {items:[],nextCursor:null});
+});
+
+test('company directory batches leads and tasks and handles dense groups without truncating counts', async () => {
+  const { companySummaries } = await import('../src/company-directory.js');
+  const store = memoryStore();
+  await store.run(tx => {
+    for (let i=0;i<31;i++) {
+      const id = 'lead' + i;
+      tx.set(path('leads',id), {id, company:'Company '+i, companyNormalized:'company '+i, archived:false});
+      tx.set(path('tasks',id), {id, leadId:id, state:'Pending'});
+    }
+  });
+  const queries = [];
+  const run = () => companySummaries({
+    ...store, query: (key, opts) => { queries.push([key,opts.limit]); return store.query(key,opts); },
+  }, {uid:'rep', scope:'all'}, {search:'',limit:31,hiddenFields:[]});
+  const page = await run();
+  assert.equal(page.items.length,31);
+  assert.ok(page.items.every(row=>row.openTaskCount===1));
+  assert.deepEqual(queries, [[path('leads'),32], [path('tasks'),121], [path('tasks'),121]]);
+  await store.run(tx => {
+    for(let i=0;i<121;i++) tx.set(path('tasks','extra'+i), {id:'extra'+i, leadId:'lead0', state:'Pending'});
+  });
+  const dense = await run();
+  assert.equal(dense.items[0].openTaskCount,122);
+  assert.ok(dense.items.slice(1).every(row=>row.openTaskCount===1));
+});

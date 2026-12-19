@@ -188,9 +188,15 @@ Members with permission to read leads
 
 2. Type the start of a company name and press Enter. Use × to remove the prefix. Select a company to open Leads filtered to that organization.
 
-3. Choose Add lead beside a company to open a new enquiry with the company filled in. Enter the enquiry details and save.
+3. Review Leads and Open tasks. A ≥ mark means more leads are available for that company. Choose Load more leads until the mark disappears to see complete counts, contact and owner.
+
+4. Choose Add lead beside a company to open a new enquiry with the company filled in. Enter the enquiry details and save.
 
 Names that differ only in capitalization or surrounding spaces group together. Adding or changing the company on a lead updates its group. Leads with an empty company still appear in Leads.
+
+Contact shows the lead with the most recent recorded call. If there are no calls, it shows the first available name. A dash means the detail is unavailable. Mixed owners means the leads have different assignments, which can include unassigned leads.
+
+Open tasks counts pending work linked to the active leads you can see. Personal reminders are excluded.
 
 The directory follows assigned or all-lead access. Add lead requires permission to create leads. Hiding Company name in Settings hides the directory entries.
 

@@ -11,6 +11,12 @@ access tokens, account screenshots or exploit credentials in public issues.
 
 ## Trust boundaries
 
+Company summaries require a Google session, App Check and current lead access.
+The server selects active leads in scope before counting pending linked tasks.
+Private reminders are excluded. Hidden names stay hidden and personal tokens
+retain the names-only contract. Summary cursors bind to the member, access
+policy, scope, field visibility and search.
+
 Calendar follows the task and lead access rules on every request. The private
 iCalendar download includes only eligible pending work assigned to the
 requesting member. It uses generic titles and opaque event IDs. The file still

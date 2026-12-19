@@ -17,6 +17,8 @@ fingerprints and saved payloads are excluded from telemetry.
 
 ## Signal map
 
+Company summaries reuse the normalized companies route and datastore query and count spans. Keep names, lead IDs, member IDs, search text and cursors out of telemetry. A directory read emits no business event.
+
 | Journey | Trace boundary | Canonical evidence | Sensitive data excluded |
 |---|---|---|---|
 | Login/API | Browser request → authenticated Express span → policy/store spans | Verified membership, not a browser success claim | Google token, email, profile name |

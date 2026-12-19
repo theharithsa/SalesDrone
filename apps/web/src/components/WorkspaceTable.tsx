@@ -34,6 +34,10 @@ const laptopWidths: Record<string, number> = {
   name: 160, company: 134, phone: 148, stage: 154, assignedToUid: 127, leadScore: 114, lastContactAt: 132,
 };
 const dimensions: Record<string, [number, number]> = {
+  contactName: [152, 145],
+  leadCount: [108, 108],
+  openTaskCount: [120, 120],
+  owner: [160, 145],
   name: [185, 154],
   title: [280, 167],
   stage: [156, 148],
@@ -49,6 +53,10 @@ const dimensions: Record<string, [number, number]> = {
   actions: [195, 155],
   enquiryDate: [140, 128],
   source: [154, 145],
+};
+const companyWidths: Record<string, number> = { name: 250, lastContactAt: 156, actions: 148 };
+const compactCompanyWidths: Record<string, number> = {
+  name: 170, contactName: 136, lastContactAt: 149, actions: 148, owner: 140, openTaskCount: 116,
 };
 const lowerBound = (id: string) => (id === 'actions' ? 148 : 108);
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
@@ -152,7 +160,8 @@ export function useWorkspaceTable(
     const stored = layout.widths?.[id];
     const compact = (view === 'leads' && viewport.width >= 969 && viewport.width < 1092)
       || (view === 'tasks' && viewport.width >= 965 && viewport.width < 1037);
-    const base = (compact && laptopWidths[id]) || (dimensions[id] || [156, 145])[small ? 1 : 0];
+    const directory = viewport.width < 1094 ? compactCompanyWidths : companyWidths;
+    const base = (view === 'companies' && !small && directory[id]) || (compact && laptopWidths[id]) || (dimensions[id] || [156, 145])[small ? 1 : 0];
     return clamp(
       sizing?.id === id ? sizing.width : typeof stored === 'number' ? stored : base,
       lowerBound(id),

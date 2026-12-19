@@ -104,7 +104,7 @@ Completing, rescheduling and reopening require a nonblank comment of up to 500 c
 
 Keep the primary reminder action in the workspace heading and task status alongside the task list. Preserve compact status controls on phones.
 
-The All timeline and the unfiltered Tasks tab reuse the same scoped lead-task pages while the lead is open. Outreach is labelled Reminder and administrative work Task. Render the current state, responsible member and due date without treating a due date as a recorded timeline event. Reuse task details and existing editor controls. Keep personal reminders and private delivery records out of the lead. Reject stale responses on lead or scope changes, and keep cursor controls available on sparse pages.
+The All timeline and the unfiltered Tasks tab reuse the same scoped lead-task pages while the lead is open. Outreach is labelled Reminder and administrative work Task. Render the current state, responsible member and due date without treating a due date as a recorded timeline event. Reuse task details and existing editor controls. Exclude personal reminders and delivery records from leads. Companies counts only pending linked tasks in scope. Reject stale responses on lead or scope changes, and keep cursor controls available on sparse pages.
 
 Shared task assignment requires lead edit and assignment access, an eligible recipient and atomic reminder replacement. Capture the due time at completion for weekly digests. See [email rules](../../docs/EMAIL.md).
 Use one status for tabs and TableFilter. Neither writes task state. Test sticky task titles and scroll to actions on phones. Keep menus inside the viewport.

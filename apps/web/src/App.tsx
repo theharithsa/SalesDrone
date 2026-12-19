@@ -2022,7 +2022,9 @@ export default function App({ onReady }: { onReady: () => void }) {
             {page === 'companies' && <CompaniesPage
               key={[session?.identity.uid, session?.member?.version, session?.member?.accessPolicyVersion, demo].join(':')}
               request={request} refreshKey={dashboardRefreshKey} hidden={fieldOptions.hiddenFields.includes('company')}
-              demoLeads={demo ? data.leads : undefined}
+              demoLeads={demo ? data.leads : undefined} demoTasks={demo ? data.tasks : undefined}
+              assignees={assignees} viewer={session?.identity.uid} timezone={timezone}
+              hiddenFields={fieldOptions.hiddenFields}
               onLeads={company => {
                 setAssignee(''); setStage(''); setSource(''); setSearch('');
                 setColumnFilters([{ field: 'company', op: 'exact', value: company }]); go('leads');
