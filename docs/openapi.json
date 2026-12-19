@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SalesDrone by AvinyaTech API",
-    "version": "1.49.0",
+    "version": "1.50.0",
     "description": "Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data."
   },
   "servers": [
@@ -25053,7 +25053,7 @@
       "patch": {
         "operationId": "patch_leads__id",
         "summary": "PATCH /leads/:id",
-        "description": "Requires: leads:edit. Personal access token scope: leads:edit. Server verifies current membership and assigned/all lead scope. Private responses use Cache-Control: no-store. Set avatarId to sd-01 through sd-25, send null for automatic selection, or omit it to preserve the choice. Avatar edits require current lead edit access and an active lead. Send a UUID Idempotency-Key for safe replay. After an uncertain response, read fresh lead detail before retrying.",
+        "description": "Requires: leads:edit. Personal access token scope: leads:edit. Server verifies current membership and assigned/all lead scope. Private responses use Cache-Control: no-store. Admins with assignments:write and leads:edit can include assignedToUid to change ownership with other fields in one transaction. Tokens require both scopes. Use an eligible member ID, null to unassign, or omit to keep the owner. Reassignment cancels pending outreach. Archived leads cannot be reassigned. Set avatarId to sd-01 through sd-25, send null for automatic selection, or omit it to preserve the choice. Avatar edits require current lead edit access and an active lead. Send a UUID Idempotency-Key for safe replay. After an uncertain response, read fresh lead detail before retrying.",
         "tags": [
           "leads"
         ],
@@ -25084,7 +25084,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Optional for avatar edits. Reuse the key with the same body after reconciliation. Existing clients may omit it."
+            "description": "Optional for avatar or assignment edits. Reuse the key with the same body after reconciliation. Existing clients may omit it."
           }
         ],
         "responses": {
@@ -47312,6 +47312,17 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
+          },
+          "assignedToUid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.:-]{0,127}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "avatarId": {
             "anyOf": [

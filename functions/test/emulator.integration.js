@@ -712,6 +712,13 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
     return body ? r.send(body) : r;
   };
   const secondProfile = (await second('get', '/me').expect(200)).body;
+  const combined = (await req('patch', '/leads/' + lead.id, {
+    expectedVersion: (await req('get', '/leads/' + lead.id).expect(200)).body.version,
+    assignedToUid: null,
+    company: 'Edited Company',
+  }).expect(200)).body;
+  assert.equal(combined.company, 'Edited Company');
+  assert.equal(combined.assignedToUid, null);
   const latest = (await req('get', '/leads/' + lead.id).expect(200)).body;
   const assigned = (
     await req('patch', '/leads/' + lead.id + '/assignment', {

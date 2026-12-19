@@ -843,6 +843,11 @@
       ],
       "manualCases": [
         {
+          "id": "LEAD-EDIT-01",
+          "fixture": "Synthetic lead with an eligible member, pending outreach and an administrative task",
+          "expected": "Edit lead places the owner beside the stage or directly below on phones. One save commits all details. A stale version or invalid owner rejects all edits. Blocking contact requires a reason. Cancelling archive keeps the draft. Confirming archive discards unsaved changes and preserves administrative tasks."
+        },
+        {
           "id": "LEAD-PICTURE-01",
           "fixture": "Synthetic lead and PNG in isolated demo",
           "expected": "Disable illustrations. Click initials, preview a square crop and save. Verify the photo in the header and list with either preference. Files offers only Document, Billing and KYC. Upload an image attachment and verify the portrait is unchanged. Remove the active photo to restore initials when illustrations are off."

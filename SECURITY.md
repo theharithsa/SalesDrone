@@ -194,4 +194,6 @@ See the [privacy gate](docs/observability.md#calendar-link-verification).
 
 ## Workspace tables and lead data
 
+Supplying `assignedToUid` in a lead edit, including null, requires an Admin with both `leads:edit` and `assignments:write`. Personal access tokens must carry both scopes. Transactional authorization runs before any replay. The member directory remains admin-only.
+
 KYC, billing documents and photos share existing lead file permissions. Confirm every reader is authorized for the document before uploading it. Categories do not restrict visibility. No public photo URL is issued. Portrait uploads send the locally cropped JPEG under a generic filename after confirmation. Switching to initials does not remove a photo or limit its visibility.

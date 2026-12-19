@@ -31,7 +31,6 @@
   :is(.app-shell, .dialog) :is(.button, .icon-button, .insights-action, .table-settings),
   .full-lead-page .detail-top > .button,
   .full-lead-page .lead-page-actions .button,
-  .full-lead-page .detail-admin-actions .button,
   .full-lead-page .lead-stage-trigger {
     min-height: var(--control-height);
     border-radius: var(--control-radius);
@@ -55,7 +54,6 @@
   .app-shell .workspace-table :is(.button, .icon-button),
   .app-shell .lead-card-controls .icon-button,
   .app-shell .demo-banner .text-button,
-  .app-shell .detail-admin-actions .button,
   .app-shell .table-tools .column-nav button.icon-button {
     min-height: var(--compact-action);
     padding: 1px 4px;

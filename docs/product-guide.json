@@ -194,6 +194,7 @@
     },
     {
       "id": "lead-workspace",
+      "screenshot": "edit-lead-demo.jpg",
       "title": "Full lead page and activity tabs",
       "audience": "Members who can read the lead",
       "steps": [
@@ -208,7 +209,9 @@
         "Tasks for this lead is shared with everyone who can read the lead. Each task shows its responsible member. Lead editors add a comment when completing or rescheduling Pending work. They can reopen Completed work with a comment and a future due time. Status filtering and Load more tasks remain available. Personal reminders and notification delivery remain private; shared editors cannot retitle, delete or reassign another recipient’s task.",
         "Review shows contact review/suppression information and automatic follow-ups with Pending, Failed or NeedsReview state in the loaded activity. It is not an approval queue for every company operation. Load earlier activity to inspect older entries; an empty loaded page does not prove all historical work is reviewed. Use the existing reminder card to set a date, retry or dismiss when allowed.",
         "The full-page identity header reads first and last names horizontally. Long names wrap naturally, with company below and the stage control moving below the name in narrow containers.",
-        "Lead actions at the bottom use full-size buttons. Mark as do not contact pauses eligible outreach; Archive lead archives the record. Neither label means permanent deletion. Buttons wrap on narrow screens, retain keyboard focus and follow the existing permission/loading checks.",
+        "Under Edit lead, admins with assignment access can choose Assigned to beside Sales stage. Choose Unassigned to remove the owner. Save changes updates all fields together. Changing the owner cancels pending outreach tasks.",
+        "At the end of Edit lead, turn on Do not contact, enter the reason and select Save changes. Turning it off allows outreach again. Cancelled tasks stay cancelled.",
+        "To archive a lead, open Edit lead, scroll to Archive lead and choose Archive. Confirm to remove the lead from active lists and cancel pending outreach. This discards unsaved edits. Choose Keep lead to return to your draft. Restore the record in Settings under Archived leads.",
         "Mobile typography uses a 28px page-title role, 22px lead identity, 17px body/form text and 15px supporting text at default browser settings. Existing font families are retained. Stage/assignment controls reflow to available width and the journey scrolls horizontally, without widening the document. Browser text preferences and zoom may change the visual sizes.",
         "Log call and Remind me appear once above the tabs. Expanding Details & qualification shows a single labelled Lead information list, including email. Available phone/email links follow contact review and do-not-contact guards.",
         "The lead header groups the person, a small score ring, current sales stage and assignee. It reflows by available content width. The journey is a compact horizontally scrollable path; About this journey and Recorded stage changes expand separately. The ring shows a known score out of 100; a dashed ring means Unscored, which is different from a known zero. Reported risks retain an explicit warning label; a score is not a verified commercial guarantee.",

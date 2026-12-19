@@ -892,25 +892,6 @@ tbody tr:last-child td {
 .lead-review-intro p {
   margin-top: 8px;
 }
-.detail-admin-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  border: 0;
-}
-.detail-admin-actions .button {
-  min-height: max(var(--md-touch-target, 0px), 40px);
-  padding: 8px 12px;
-  font-size: 0.75rem;
-}
-.lead-contact-action {
-  color: var(--danger);
-  border-color: var(--line);
-}
-.lead-archive-action {
-  color: var(--muted);
-  border-color: var(--line);
-}
 .full-lead-page {
   margin: 24px 32px 48px;
   border: 0;
@@ -991,15 +972,6 @@ tbody tr:last-child td {
   background: var(--panel);
   border-radius: 0 0 20px 20px;
   min-height: 300px;
-}
-.full-lead-page .detail-admin-actions {
-  grid-column: 2;
-  grid-row: 2;
-  padding: 16px 4px;
-  align-items: flex-start;
-}
-.full-lead-page .detail-admin-actions .button {
-  flex: 1 1 100%;
 }
 .lead-files {
   padding: 24px;
@@ -1487,14 +1459,6 @@ tbody tr:last-child td {
   }
   .full-lead-page .lead-work-panel {
     order: 3;
-  }
-  .full-lead-page .detail-admin-actions {
-    order: 3;
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-  .full-lead-page .detail-admin-actions .button {
-    flex: 0 1 auto;
   }
   .full-lead-page .worksheet-details dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));

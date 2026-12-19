@@ -10,6 +10,7 @@
     "salesdrone-workspace-settings",
     "salesdrone-interface",
     "salesdrone-attachments",
+    "salesdrone-people-permissions",
     "salesdrone-dashboard",
     "salesdrone-team",
     "salesdrone-lead-assistant",
@@ -40,10 +41,11 @@
   ],
   "api": {
     "status": "changed",
-    "contractVersion": "1.49.0",
-    "reason": "Private subscription management and restricted read-only iCalendar feed in pre-production. Optional authorized photo references on lead summaries, file categories, shared photos and phone-first review. Opt-in member-only company summaries preserve legacy names.",
-    "permissions": "Active Google member with leads:read and App Check. Narrow bearer link for provider reads only. Existing scoped lead and file permissions apply.",
+    "contractVersion": "1.50.0",
+    "reason": "Lead PATCH supports an atomic optional assignee change. Private subscription management and restricted read-only iCalendar feed in pre-production. Optional authorized photo references on lead summaries, file categories, shared photos and phone-first review. Opt-in member-only company summaries preserve legacy names.",
+    "permissions": "Active Google member with leads:read and App Check. Narrow bearer link for provider reads only. Lead edits with assignedToUid require Admin, leads:edit and assignments:write. Tokens require both scopes.",
     "tests": [
+      "functions/test/app.test.js",
       "functions/test/reports-policy.test.js",
       "functions/test/personal-access-tokens.test.js",
       "functions/test/calendar.test.js",
@@ -111,7 +113,7 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Check that Files accepts images as attachments and only the portrait editor sets a new lead photo. Check Sales stage alignment in the table and lead header at small and large display scales. Check desktop Leads and Companies beneath the pre-production banner for a single scroll area. Verify INTERFACE-FEEDBACK-01 with and without reduced motion. Run LEAD-PICTURE-01 on desktop and phone. Verify readable sign-in, Settings, controls and the mobile photo preview with illustrations off. Run scripts/review-motion.mjs with the isolated demo for keyboard navigation, reduced motion, stage changes and pipeline geometry. Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the anchored desktop account actions, full-width phone sheet, dismissal, saved draft protection, focus return, compact buttons, quick navigation and email icon. These UI changes reuse permissions and add no API calls, reads, writes or business events. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion. For #355 match the pre-production rename receipt to a single synthetic event in Grail by event ID and commit. Run LEAD-RETURN-01 with the sorted worksheet on desktop and phone. Check the collapsed logo against the rail icons in WebKit and Chromium.",
+  "manualVerification": "Verify owner and stage alignment, a single save, contact reason and explicit archive confirmation. Check that Files accepts images as attachments and only the portrait editor sets a new lead photo. Check Sales stage alignment in the table and lead header at small and large display scales. Check desktop Leads and Companies beneath the pre-production banner for a single scroll area. Verify INTERFACE-FEEDBACK-01 with and without reduced motion. Run LEAD-PICTURE-01 on desktop and phone. Verify readable sign-in, Settings, controls and the mobile photo preview with illustrations off. Run scripts/review-motion.mjs with the isolated demo for keyboard navigation, reduced motion, stage changes and pipeline geometry. Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the anchored desktop account actions, full-width phone sheet, dismissal, saved draft protection, focus return, compact buttons, quick navigation and email icon. These UI changes reuse permissions and add no API calls, reads, writes or business events. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion. For #355 match the pre-production rename receipt to a single synthetic event in Grail by event ID and commit. Run LEAD-RETURN-01 with the sorted worksheet on desktop and phone. Check the collapsed logo against the rail icons in WebKit and Chromium.",
   "milestone": {
     "number": 80,
     "title": "v2.20.0 — Calendar subscriptions and client verification",
@@ -129,7 +131,8 @@
       370,
       372,
       373,
-      376
+      376,
+      378
     ],
     "readiness": "planning"
   },
@@ -152,6 +155,7 @@
     "lead-avatar-picker-mobile.jpg",
     "appearance-palettes-demo.jpg",
     "font-settings-demo.jpg",
+    "edit-lead-demo.jpg",
     "lead-files-demo.jpg",
     "lead-files-mobile.jpg",
     "login-demo.jpg",

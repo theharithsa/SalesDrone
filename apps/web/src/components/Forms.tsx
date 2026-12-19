@@ -12,7 +12,7 @@ import {
 import { Children, isValidElement, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
 import { localInstant } from '../lib/dates';
 import {type Assignee, Lead, dateOnly} from '../lib/types';
-import { ErrorMessage, SaveButton, useSubmit } from './UI';
+import { ErrorMessage, SaveButton, useSubmit, Modal } from './UI';
 const inputData = (e: FormEvent<HTMLFormElement>) =>
   Object.fromEntries(new FormData(e.currentTarget));
 function arrangeFormFields(
@@ -33,7 +33,8 @@ function arrangeFormFields(
 }
 
 export function LeadForm({
-  lead,
+  lead: initialLead,
+  onArchive,
   initialCompany,
   assignment,
   onSave,
@@ -44,6 +45,7 @@ export function LeadForm({
 }: {
   config?: FieldOptions;
   lead?: Lead;
+  onArchive?: (lead: Lead) => Promise<void>;
   initialCompany?: string;
   assignment?: { members: Assignee[]; creatorUid: string; loading: boolean; error: string };
   onSave: (data: any, key: string) => Promise<void>;
@@ -51,6 +53,16 @@ export function LeadForm({
   admin?: boolean;
   choices?: FieldOptions['values'];
 }) {
+  // Keep the form values and version from the same snapshot during background refreshes.
+  const [lead] = useState(initialLead);
+  const [blocked, setBlocked] = useState(!!lead?.doNotContact);
+  const [owner, setOwner] = useState(lead?.assignedToUid || '');
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const archiveButton = useRef<HTMLButtonElement>(null);
+  const keepButton = useRef<HTMLButtonElement>(null);
+  const archive = useSubmit(async () => {
+    if (lead && onArchive) await onArchive(lead);
+  });
   const visible = (key: string) => !config.hiddenFields.includes(key);
   const [again, setAgain] = useState(false),
     [allowDuplicate, setAllowDuplicate] = useState(false),
@@ -63,6 +75,16 @@ export function LeadForm({
     if (!again) onCancel();
     else setReset((n) => n + 1);
   });
+  const stage = (
+    <label key="stage" className="material-field">
+      <span className="field-label">{labelFor(config, 'stage')}</span>
+      <select name="stage" defaultValue={lead?.stage || 'New'}>
+        {withCurrent(choices.stage, lead?.stage).map((v) => (
+          <option key={v}>{v}</option>
+        ))}
+      </select>
+    </label>
+  );
   return (
     <form
       key={reset}
@@ -74,6 +96,7 @@ export function LeadForm({
       }}
       onSubmit={(e) => {
         e.preventDefault();
+        if (confirmArchive || archive.busy) return;
         const form = e.currentTarget;
         const formData = new FormData(form);
         const d = Object.fromEntries(formData);
@@ -114,8 +137,17 @@ export function LeadForm({
         // Hidden country-code controls still use the configured default for new contacts.
         if (!lead && !visible('countryCode'))
           d.countryCode = choices.countryCode[0];
+        const clearReview = lead?.needsReview && admin && formData.has('clearReview');
+        delete d.clearReview;
+        const changeOwner = lead && admin && assignment && !assignment.loading && !assignment.error && owner !== (lead.assignedToUid || '');
         submit.run({
           ...d,
+          ...(clearReview ? { needsReview: false } : {}),
+          ...(changeOwner ? { assignedToUid: owner || null } : {}),
+          ...(lead && blocked !== !!lead.doNotContact ? {
+            doNotContact: blocked,
+            suppressionReason: blocked ? String(formData.get('suppressionReason')).trim() : '',
+          } : {}),
           customFields,
           tags: lead?.tags || [],
           ...(lead ? { expectedVersion: lead.version } : { allowDuplicate }),
@@ -239,16 +271,34 @@ export function LeadForm({
             </datalist>
           </label>
         ) : null}
-        {lead || visible('stage') ? (
-          <label key="stage" className="material-field">
-            <span className="field-label">{labelFor(config, 'stage')}</span>
-            <select name="stage" defaultValue={lead?.stage || 'New'}>
-              {withCurrent(choices.stage, lead?.stage).map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </label>
-        ) : null}
+        {lead && admin && assignment ? (
+          <div key="stage" className="full lead-routing">
+            {stage}
+            <label className="material-field">
+              <span className="field-label">Assigned to</span>
+              <select
+                value={owner}
+                disabled={submit.busy || assignment.loading || !!assignment.error}
+                onChange={e => setOwner(e.target.value)}
+              >
+                <option value="">Unassigned</option>
+                {owner && !assignment.members.some(m => m.id === owner && m.leadAssignable) && (
+                  <option value={owner} disabled>
+                    {assignment.loading ? 'Loading assignee…' : 'Current assignee unavailable'}
+                  </option>
+                )}
+                {assignment.members.filter(m => m.leadAssignable).map(m => (
+                  <option key={m.id} value={m.id}>{m.name}</option>
+                ))}
+              </select>
+            </label>
+            {assignment.error ? (
+              <small className="field-hint full">Couldn’t load teammates. The current assignment will stay as it is.</small>
+            ) : owner !== (lead.assignedToUid || '') ? (
+              <small className="field-hint full" role="status">Saving this assignment cancels pending outreach tasks.</small>
+            ) : null}
+          </div>
+        ) : lead || visible('stage') ? stage : null}
         {visible('initialDiscussion') ? (
           <label key="initialDiscussion" className="material-field full">
             <span className="field-label">
@@ -323,12 +373,65 @@ export function LeadForm({
         New initial discussions and comments are checked for dated follow-ups
         when automatic reminders are enabled. Manual reminders remain available.
       </p>
-      {admin && lead?.needsReview ? (
-        <p className="field-hint">
-          This legacy enquiry needs review. Preserve missing values until
-          confirmed; clear review in lead details after correcting the record.
-        </p>
-      ) : null}
+      {admin && lead?.needsReview && (
+        <label className="check">
+          <input type="checkbox" name="clearReview" />
+          Clear contact review after checking this lead’s details
+        </label>
+      )}
+      {lead && (
+        <section className="lead-edit-actions" aria-label="Contact and archive">
+          <div>
+            <label className="lead-edit-row" htmlFor="edit-lead-contact-block">
+              <span>
+                <strong>Do not contact</strong>
+                <small id="edit-lead-contact-effects" className="field-hint">{lead.doNotContact && !blocked
+                  ? 'Saving allows outreach again. Cancelled tasks stay cancelled.'
+                  : 'Block outreach and cancel pending outreach tasks.'}</small>
+              </span>
+              <button type="button" id="edit-lead-contact-block" role="switch" aria-label="Do not contact"
+                aria-describedby="edit-lead-contact-effects"
+                aria-checked={blocked} disabled={submit.busy} onClick={() => setBlocked(!blocked)}>
+                <span />
+              </button>
+            </label>
+            {blocked && (lead.doNotContact ? (
+              <p className="field-hint">{lead.suppressionReason}</p>
+            ) : (
+              <label className="material-field">
+                <span className="field-label">Reason for no contact</span>
+                <input name="suppressionReason" required maxLength={500} pattern=".*\S.*"
+                  title="Enter a reason for blocking outreach" />
+              </label>
+            ))}
+          </div>
+          {onArchive && (
+            <div className="lead-edit-row">
+              <span>
+                <strong>Archive lead</strong>
+                <small className="field-hint">Remove this lead from active lists and keep its history.</small>
+              </span>
+              <button type="button" className="button danger-button" aria-label="Archive lead" ref={archiveButton}
+                disabled={submit.busy} onClick={() => setConfirmArchive(true)}>Archive…</button>
+            </div>
+          )}
+          {confirmArchive && (
+            <Modal open title="Archive this lead?" initialFocusRef={keepButton} returnFocusRef={archiveButton}
+              onClose={() => { if (!archive.busy) setConfirmArchive(false); }}
+              description="Pending outreach tasks will be cancelled. Unsaved edits will be discarded. You can restore the lead from Settings.">
+              <ErrorMessage error={archive.error} />
+              <div className="form-footer">
+                <div>
+                  <button ref={keepButton} type="button" className="button" disabled={archive.busy}
+                    onClick={() => setConfirmArchive(false)}>Keep lead</button>
+                  <button type="button" className="button danger-button" disabled={archive.busy}
+                    onClick={() => void archive.run(null)}>{archive.busy ? 'Archiving…' : 'Archive lead'}</button>
+                </div>
+              </div>
+            </Modal>
+          )}
+        </section>
+      )}
       <ErrorMessage error={fieldError || submit.error} />
       {!lead && submit.error.toLowerCase().includes('already exists') ? (
         <label className="check">

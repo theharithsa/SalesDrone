@@ -105,6 +105,7 @@ const screenshots = [
   'mobile-tasks-demo.jpg',
   'batch-edit-demo.jpg',
   'batch-edit-mobile.jpg',
+  'edit-lead-demo.jpg',
   'lead-files-demo.jpg',
   'lead-files-mobile.jpg',
   'display-scale-demo.jpg',

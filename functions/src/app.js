@@ -325,7 +325,8 @@ export function createApp({
           req.identity.personalAccess.requiredScopes = [scope];
           if (
             (url === '/leads/batch' || url === '/leads/batch/preview' ||
-              (method === 'post' && url === '/leads')) &&
+              (method === 'post' && url === '/leads') ||
+              (method === 'patch' && url === '/leads/:id')) &&
             Object.hasOwn(req.body || {}, 'assignedToUid')
           )
             req.identity.personalAccess.requiredScopes.push(
@@ -1686,20 +1687,25 @@ export function createApp({
   );
   route('patch', '/leads/:id', 'leads:edit', (req) => {
     const input = parse(LeadPatch, req.body);
-    const { expectedVersion, avatarId, doNotContact, suppressionReason, ...changes } = input;
+    const { expectedVersion, avatarId, assignedToUid, doNotContact, suppressionReason, ...changes } = input;
+    const assigns = assignedToUid !== undefined;
     const editsAvatar = Object.hasOwn(input, 'avatarId');
     const key = req.headers['idempotency-key'];
-    if (editsAvatar && key !== undefined && !z.uuid().safeParse(key).success)
+    if ((editsAvatar || assigns) && key !== undefined && !z.uuid().safeParse(key).success)
       throw new AppError(400, 'IDEMPOTENCY', 'Supply a UUID Idempotency-Key');
-    function assertAvatarEditable(lead) {
+    function assertEditable(lead) {
+      if (assigns && lead.archived)
+        throw new AppError(409, 'ARCHIVED', 'Restore this lead before assigning it');
       if (editsAvatar && lead.archived)
         throw new AppError(409, 'ARCHIVED', 'Restore this lead before editing its avatar');
     }
     return mutate(req, 'leads:edit', async (tx, m) => {
       const old = await leadAccess(tx, m, req.params.id);
-      assertAvatarEditable(old);
+      assertEditable(old);
       assertVersion(old, expectedVersion);
-      if (editsAvatar && doNotContact === undefined && suppressionReason === undefined && !Object.keys(changes).length) {
+      const reassigned = assigns && assignedToUid !== (old.assignedToUid ?? null);
+      if (reassigned && assignedToUid) await requireLeadAssignee(tx, assignedToUid);
+      if (editsAvatar && !reassigned && doNotContact === undefined && suppressionReason === undefined && !Object.keys(changes).length) {
         if (leadAvatarId(old) === avatarId) return publicLead(old);
         const version = old.version + 1;
         const updated = { ...old, avatarId, version, avatarEdit: { version, evidenceVersion: leadEvidenceVersion(old) } };
@@ -1745,11 +1751,12 @@ export function createApp({
           'This contact belongs to another lead',
         );
       const tasks =
-        doNotContact === true
+        doNotContact === true || reassigned
           ? await tx.query(path('tasks'), {
               filters: [
                 ['leadId', '==', old.id],
                 ['state', '==', 'Pending'],
+                ['kind', '==', 'outreach'],
               ],
               limit: 101,
             })
@@ -1758,13 +1765,14 @@ export function createApp({
         throw new AppError(
           409,
           'TASK_LIMIT',
-          'Cancel pending tasks before suppressing this lead',
+          'Cancel pending outreach tasks before changing this lead',
         );
       const { allowDuplicate, ...fields } = normalized;
       const updated = {
         ...old,
         ...fields,
         ...(editsAvatar ? { avatarId } : {}),
+        ...(reassigned ? { assignedToUid, assignmentRevision: (old.assignmentRevision || 1) + 1 } : {}),
         doNotContact: doNotContact ?? old.doNotContact,
         suppressionReason: suppressionReason ?? old.suppressionReason,
         updatedAt: now(),
@@ -1782,6 +1790,7 @@ export function createApp({
         idPrefix: uid(),
       });
       tx.set(path('leads', old.id), updated);
+      if (reassigned) queueLeadNotification(tx, updated, m.uid, 'lead_assigned', now());
       recordStage(tx, updated, old.stage, m.uid, now(), 'edited');
       if (emailReady()) await queueLeadEmails(tx, [{ old, lead: updated }], now(), emailTrace());
       for (const t of tasks)
@@ -1804,7 +1813,14 @@ export function createApp({
         createdAt: now(),
       });
       return publicLead(updated);
-    }, { idempotent: editsAvatar && key !== undefined, authorizeReplay: assertAvatarEditable });
+    }, {
+      idempotent: (editsAvatar || assigns) && key !== undefined,
+      authorize: assigns ? (member) => {
+        if (member.role !== 'Admin' || !member.capabilities.includes('assignments:write'))
+          throw new AppError(403, 'FORBIDDEN', 'You do not have permission to assign leads');
+      } : undefined,
+      authorizeReplay: assertEditable,
+    });
   });
   route('post', '/leads/:id/archive', 'leads:edit', (req) =>
     mutate(req, 'leads:edit', async (tx, m) => {

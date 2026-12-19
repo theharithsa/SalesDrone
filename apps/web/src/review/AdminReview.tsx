@@ -17,7 +17,6 @@ import ImportReviewFixture from './ImportReviewFixture';
 import { Brand, LeadName, Loading, Modal } from '../components/UI';
 import LeadBlade from '../components/LeadBlade';
 import LeadPage, { LeadToolbar } from '../components/LeadPage';
-import Assignment from '../components/Assignment';
 import LeadScore, { ScoreBadge } from '../components/LeadScore';
 import { LeadForm, CallForm, TaskForm } from '../components/Forms';
 import TaskEditForm from '../components/TaskEditForm';
@@ -317,13 +316,6 @@ function AdminReview() {
     },
     [config],
   );
-  const headerRequest = useCallback(async (path: string, method = 'GET', body?: any) => {
-    if (path === '/leads/synthetic-header/assignment' && method === 'PATCH') {
-      setHeaderLead((old) => ({ ...old, assignedToUid: body.assignedToUid }));
-      return {};
-    }
-    return request(path, method, body);
-  }, [request]);
   if (new URLSearchParams(window.location.search).get('preview') === 'lead-score') {
     return <main className="page-body" style={{ maxWidth: 700 }}>
       <div className="panel">
@@ -374,7 +366,7 @@ function AdminReview() {
                 {config.values.stage.map(stage=><option key={stage}>{stage}</option>)}
               </select>
             </div>
-            <Assignment compact lead={headerLead} request={headerRequest} onSaved={async()=>{}}/>
+            <div className="lead-assignment-summary"><h3>Assigned to</h3><span>Unassigned</span></div>
           </>}
         ><p className="notice">Synthetic layout preview. No customer records or live API calls.</p></LeadBlade>
       ) : (

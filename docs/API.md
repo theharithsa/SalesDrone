@@ -25,6 +25,12 @@ GET /api/v1/companies requires leads:read and applies current lead scope. It ret
 
 POST /api/v1/leads/export includes each row’s id and version. In reviewed import update mode, send these as leadId and leadVersion on the corresponding row. A supplied ID must resolve within current access. Preview compares editable nonblank columns, canonicalizes sales stage names and requires explicit review for differing values on a stale version. Changes after review require a refreshed comparison before commit.
 
+## Edit lead details and assignment together
+
+Contract 1.50.0 adds optional `assignedToUid` to `PATCH /api/v1/leads/{id}`. Include the current `expectedVersion`. Omit the owner to leave it unchanged, pass an active member ID with lead access to reassign, or pass JSON null to unassign. Only Admins with both `leads:edit` and `assignments:write` can supply this field. Personal access tokens require both scopes. A UUID `Idempotency-Key` supports replay of the same assignment edit. The separate assignment route remains available.
+
+The response includes the updated lead. Reassignment cancels pending outreach and notifies the new owner. A missing permission (403), invalid assignee or missing contact restriction reason (400), or stale version or archived assignment (409) rejects the entire edit. Refresh before retrying a version conflict. Archiving remains a separate confirmed POST.
+
 ## Assign a new lead
 
 Send an optional `assignedToUid` in `POST /api/v1/leads`. Omitting it assigns

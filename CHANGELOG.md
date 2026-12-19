@@ -16,6 +16,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 - Pre-production now checks that renaming a Product updates the displayed label, preserves other selections and sends one synthetic Dynatrace event without rewriting leads (#355).
 
 ### Changed
+- Edit lead now saves the assignee and lead details together. Find Do not contact and Archive lead at the end of the editor. Archiving asks for confirmation and discards unsaved edits (#378).
 - Forms use consistent spacing and keep actions steady during saves. Posted comments settle into the timeline once, and task confirmations open at the bottom on phones. Enable reduced motion on your device for instant updates (#373).
 - Select a lead’s picture or initials to upload, preview and save a photo. Images uploaded through Files stay as attachments and never replace the portrait. Turning off **Illustrated lead avatars** now shows initials only where a photo is missing. Existing photos stay visible.
 - Shared headings, field labels and buttons use a compact sans serif across the website. Serif and handwriting choices stay available for reading and writing. Lead files now have an aligned upload toolbar.

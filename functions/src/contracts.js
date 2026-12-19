@@ -111,6 +111,7 @@ export const LeadPatch = z
   )
   .extend({
     expectedVersion: z.number().int().positive(),
+    assignedToUid: LeadCreateInput.shape.assignedToUid.nullable(),
     avatarId: z.enum(leadAvatarIds).nullable().optional(),
     doNotContact: z.boolean().optional(),
     suppressionReason: text(500).optional(),

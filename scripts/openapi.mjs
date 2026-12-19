@@ -1207,9 +1207,10 @@ for (const e of endpoints) {
   if(e.method==='post'&&e.url==='/leads')
     operation.description+=' Customer name is optional. Manual browser entries need a phone number and enquiry date. Approved legacy-review and scoped PAT inputs retain their contact compatibility. Omit assignedToUid to assign the lead to the creator. Only Admins with assignments:write can supply an active member with lead access. PATs also require the assignments:write scope when this field is supplied.';
   if (e.method === 'patch' && e.url === '/leads/:id') {
+    operation.description += ' Admins with assignments:write and leads:edit can include assignedToUid to change ownership with other fields in one transaction. Tokens require both scopes. Use an eligible member ID, null to unassign, or omit to keep the owner. Reassignment cancels pending outreach. Archived leads cannot be reassigned.';
     operation.description += ' Set avatarId to sd-01 through sd-25, send null for automatic selection, or omit it to preserve the choice. Avatar edits require current lead edit access and an active lead. Send a UUID Idempotency-Key for safe replay. After an uncertain response, read fresh lead detail before retrying.';
     operation.parameters.push({ in: 'header', name: 'Idempotency-Key', required: false,
-      schema: { type: 'string', format: 'uuid' }, description: 'Optional for avatar edits. Reuse the key with the same body after reconciliation. Existing clients may omit it.' });
+      schema: { type: 'string', format: 'uuid' }, description: 'Optional for avatar or assignment edits. Reuse the key with the same body after reconciliation. Existing clients may omit it.' });
   }
   if(e.method==='patch'&&['/tasks/:id','/leads/:id/tasks/:taskId'].includes(e.url))
     operation.description+=' In the browser workspace, task completion, changed due times and reopening require a nonblank comment (up to 500 characters). Reopen completed tasks with state Pending and a future dueAt. Recheck current lead access, recipient eligibility and outreach suppression. Supported personal-access-token task updates retain their previous validation.';
@@ -1574,7 +1575,7 @@ const spec = {
   openapi: '3.1.0',
   info: {
     title: 'SalesDrone by AvinyaTech API',
-    version: '1.49.0',
+    version: '1.50.0',
     description:
       'Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data.',
   },

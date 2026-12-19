@@ -260,7 +260,11 @@ Review shows contact review/suppression information and automatic follow-ups wit
 
 The full-page identity header reads first and last names horizontally. Long names wrap naturally, with company below and the stage control moving below the name in narrow containers.
 
-Lead actions at the bottom use full-size buttons. Mark as do not contact pauses eligible outreach; Archive lead archives the record. Neither label means permanent deletion. Buttons wrap on narrow screens, retain keyboard focus and follow the existing permission/loading checks.
+Under Edit lead, admins with assignment access can choose Assigned to beside Sales stage. Choose Unassigned to remove the owner. Save changes updates all fields together. Changing the owner cancels pending outreach tasks.
+
+At the end of Edit lead, turn on Do not contact, enter the reason and select Save changes. Turning it off allows outreach again. Cancelled tasks stay cancelled.
+
+To archive a lead, open Edit lead, scroll to Archive lead and choose Archive. Confirm to remove the lead from active lists and cancel pending outreach. This discards unsaved edits. Choose Keep lead to return to your draft. Restore the record in Settings under Archived leads.
 
 Mobile typography uses a 28px page-title role, 22px lead identity, 17px body/form text and 15px supporting text at default browser settings. Existing font families are retained. Stage/assignment controls reflow to available width and the journey scrolls horizontally, without widening the document. Browser text preferences and zoom may change the visual sizes.
 
@@ -271,6 +275,8 @@ The lead header groups the person, a small score ring, current sales stage and a
 Files is a separate tab for private lead attachments. It is not part of All activity; the Comments, Calls and Tasks tabs provide focused views. Existing Ready files stay with a lead when it is reassigned, while pending uploads are invalidated by assignment changes.
 
 On phones, tap a lead name to open the full record. Swipe within the table to compare other columns.
+
+![Full lead page and activity tabs — synthetic demo only](../site/assets/screenshots/edit-lead-demo.jpg)
 
 ### Questions
 

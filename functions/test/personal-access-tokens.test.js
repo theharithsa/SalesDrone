@@ -142,6 +142,9 @@ test('scoped CRUD shares validation, optimistic versions, replay protection and 
     lead.id,
   );
   await call(token, 'post', '/leads', { name: 'Different' }, key).expect(409);
+  await call(token, 'patch', '/leads/' + lead.id, {
+    expectedVersion: lead.version, assignedToUid: null, company: 'Unauthorized',
+  }).expect(403);
   lead = (
     await call(token, 'patch', '/leads/' + lead.id, {
       expectedVersion: lead.version,
