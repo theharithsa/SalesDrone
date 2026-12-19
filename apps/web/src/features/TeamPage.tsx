@@ -158,67 +158,69 @@ export default function TeamPage({
         title="Team"
         description="Review current workload and recorded activity across your workspace."
       />
-      <div className="team-controls">
-        <div className="team-toolbar">
-          <label>
-            Activity period
-            <select
-              aria-label="Team activity period"
-              value={days}
-              onChange={(e) => selectPeriod(e.target.value)}
+      <div className="team-toolbar-row">
+        <div className="team-controls">
+          <div className="team-toolbar">
+            <label>
+              Activity period
+              <select
+                aria-label="Team activity period"
+                value={days}
+                onChange={(e) => selectPeriod(e.target.value)}
+              >
+                <option value="24h">Last 24 hours</option>
+                {["7", "30"].map((d) => (
+                  <option key={d} value={d}>
+                    Last {d} days
+                  </option>
+                ))}
+                <option value="custom">Custom dates</option>
+              </select>
+            </label>
+            <button
+              className="icon-button"
+              aria-label="Refresh team"
+              disabled={busy}
+              onClick={() => { if (days === "24h") selectPeriod(days); setRefresh((v) => v + 1); }}
             >
-              <option value="24h">Last 24 hours</option>
-              {["7", "30"].map((d) => (
-                <option key={d} value={d}>
-                  Last {d} days
-                </option>
-              ))}
-              <option value="custom">Custom dates</option>
-            </select>
-          </label>
+              <RefreshCw size={18} />
+            </button>
+          </div>
+          {days === 'custom' ? (
+            <form className="team-toolbar team-custom-range" onSubmit={(event) => {
+              event.preventDefault();
+              const from = range.from + 'T00:00:00.000Z', to = range.to + 'T23:59:59.999Z';
+              const duration = Date.parse(to) - Date.parse(from);
+              if (!Number.isFinite(duration) || duration <= 0 || duration > 90 * 86400000) {
+                setRangeError('Choose up to 90 days in chronological order.');
+                return;
+              }
+              setRangeError('');
+              setWindowQuery(new URLSearchParams({from, to}).toString());
+            }}>
+              <WorkspaceDateField label="From (UTC)" required value={range.from} onValueChange={(from) => setRange({...range, from})} />
+              <WorkspaceDateField label="Through (UTC)" required min={range.from} value={range.to} onValueChange={(to) => setRange({...range, to})} />
+              <button className="button tonal" type="submit">Apply dates</button>
+              <ErrorMessage error={rangeError} />
+            </form>
+          ) : null}
+        </div>
+        <div className="team-view-switch" role="group" aria-label="Team views">
           <button
-            className="icon-button"
-            aria-label="Refresh team"
-            disabled={busy}
-            onClick={() => { if (days === "24h") selectPeriod(days); setRefresh((v) => v + 1); }}
+            className={"button " + (view === "overview" ? "tonal" : "")}
+            aria-pressed={view === "overview"}
+            onClick={() => setView("overview")}
           >
-            <RefreshCw size={18} />
+            Overview
+          </button>
+          <button
+            className={"button " + (view === "activity" ? "tonal" : "")}
+            aria-pressed={view === "activity"}
+            onClick={() => setView("activity")}
+          >
+            Member activity
           </button>
         </div>
-        {days === 'custom' ? (
-          <form className="team-toolbar team-custom-range" onSubmit={(event) => {
-            event.preventDefault();
-            const from = range.from + 'T00:00:00.000Z', to = range.to + 'T23:59:59.999Z';
-            const duration = Date.parse(to) - Date.parse(from);
-            if (!Number.isFinite(duration) || duration <= 0 || duration > 90 * 86400000) {
-              setRangeError('Choose up to 90 days in chronological order.');
-              return;
-            }
-            setRangeError('');
-            setWindowQuery(new URLSearchParams({from, to}).toString());
-          }}>
-            <WorkspaceDateField label="From (UTC)" required value={range.from} onValueChange={(from) => setRange({...range, from})} />
-            <WorkspaceDateField label="Through (UTC)" required min={range.from} value={range.to} onValueChange={(to) => setRange({...range, to})} />
-            <button className="button tonal" type="submit">Apply dates</button>
-            <ErrorMessage error={rangeError} />
-          </form>
-        ) : null}
-      </div>
-      <div className="team-view-switch" role="group" aria-label="Team views">
-        <button
-          className={"button " + (view === "overview" ? "tonal" : "")}
-          aria-pressed={view === "overview"}
-          onClick={() => setView("overview")}
-        >
-          Overview
-        </button>
-        <button
-          className={"button " + (view === "activity" ? "tonal" : "")}
-          aria-pressed={view === "activity"}
-          onClick={() => setView("activity")}
-        >
-          Member activity
-        </button>
       </div>
       {demo ? (
         <p className="field-hint">Demo data · Fictional people and activity.</p>

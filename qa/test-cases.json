@@ -341,7 +341,7 @@
         {
           "id": "MOBILE-ACCOUNT-LEAD-ACTIONS",
           "fixture": "Synthetic workspace and lead-header admin fixture in scripts/review-mobile.mjs and apps/web/test/lead-toolbar.test.tsx.",
-          "expected": "Profile actions expand above the profile within the same drawer. Tap again to collapse. Close restores focus to the navigation trigger. Settings opens after dismissal. A permitted Send email action keeps its accessible name and at least 44 pixels of touch area on phones. Desktop shows the label."
+          "expected": "The bottom sheet spans the phone width. Close, Escape and backdrop taps restore profile focus. Choosing Settings closes the sheet and drawer. Desktop actions open beside either rail width and respect unsaved settings. A permitted Send email action keeps its accessible name and at least 44 pixels of touch area on phones. Desktop shows the label."
         },
         {
           "id": "WORKSPACE-TABLE-FILTERS",

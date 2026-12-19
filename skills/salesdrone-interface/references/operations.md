@@ -4,7 +4,7 @@ Use the current source and [shared contract](../../SHARED.md) when applying thes
 
 ## Local design review and verification
 
-Check the phone profile from both More and the top menu. Keep navigation present while actions expand above the profile. Toggle twice, test Escape and verify focus returns. On desktop check the profile beside each rail width, outside dismissal and computed action sizes. Close navigation before showing another dialog. Test the shared LeadToolbar in design-admin.html?preview=lead-header with synthetic data. The app alone decides when email and edit actions are allowed. Use the semantic Astryx size tokens and keep the phone envelope labelled. Check that the lead avatar sheet opens at the top on short screens, its actions scroll into reach and Cancel returns focus to the pencil.
+Check the phone profile from both More and the top menu. Check that the bottom sheet covers the full viewport width and suspends drawer interaction. Test Close, backdrop and Escape, verify focus returns, then open Appearance and test unsaved edits. On desktop check the profile beside each rail width, outside dismissal and computed action sizes. Close navigation before showing another dialog. Test the shared LeadToolbar in design-admin.html?preview=lead-header with synthetic data. The app alone decides when email and edit actions are allowed. Use the semantic Astryx size tokens and keep the phone envelope labelled. Check that the lead avatar sheet opens at the top on short screens, its actions scroll into reach and Cancel returns focus to the pencil.
 
 [design-review.html](../../../apps/web/design-review.html) is a development viewport
 canvas. [AdminReview.tsx](../../../apps/web/src/review/AdminReview.tsx) renders real
@@ -135,16 +135,20 @@ ImportReviewPanel shows paginated history and row candidate/current/incoming com
 
 ## Layout and typography recipes
 
-The v2 surface uses Material colour pairs, 16px body/forms, 14px labels/supporting,
-12px metadata and 32px page headlines (28px compact). Standard keeps self-hosted
+Use 14/20 desktop body and input text, 12px metadata, 16px section headings and
+20px page headlines. Phone form text stays at 16px. Standard keeps self-hosted
 Astryx Neutral Figtree; personal font choices remap the same roles.
 Caveat remains on sign-in conversation lettering. Phone identifiers stay monospace.
 Book mode remaps palette/type roles without changing geometry. No default global
 zoom reduction: retain the explicit personal scale setting with usable touch targets.
 
-Desktop uses a 232px drawer or 88px collapsed rail. Medium screens use the labelled
+Desktop uses a 216px drawer or 88px collapsed rail. Medium screens use the labelled
 rail; <600px uses a modal drawer and bottom navigation. Settings uses a section
-selector below 900px; table cards appear below 768px. Breakpoints serve content,
+selector below 900px. Phone tables keep their headers and scroll horizontally.
+Check whole screens at default scale. The synthetic demo should show 14 complete
+lead rows at 1280 × 800 and 17 at 1440 × 900 with no second vertical scrollbar.
+At 390 × 844 verify the activity tabs fit above bottom navigation on the sample
+lead. Keep taller rows possible with enlarged text and extra fields. Breakpoints serve content,
 not platform detection. Escape, focus restoration, skip link, reduced motion and
 local scrolling remain required. Keep SalesDrone and Avinya branding.
 

@@ -544,10 +544,10 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    gap: 16px 10px;
+    gap: 8px;
   }
   :is(.leads-main,.companies-page):has(.table-viewport) > .page-title {
-    grid-column: 1 / -1; margin: 0 0 4px;
+    grid-column: 1 / -1; margin: 0;
   }
   .companies-page:has(.table-viewport) > .query-bar { margin: 0; }
   :is(.leads-table,.company-directory):has(.table-viewport) { display: contents; }
@@ -557,15 +557,15 @@
   .table-tools .column-nav button.icon-button { width: 32px; min-width: 32px; height: 32px; min-height: 32px; }
   .table-viewport { max-height: max(280px, calc(100dvh / var(--interface-scale, 1) - 264px)); }
   :is(.leads-table,.company-directory) > .table-viewport { border: 1px solid var(--line); border-radius: var(--radius); }
-  .workspace-table :is(th,td) { padding: 4px 12px; }
-  .workspace-table thead th { height: 36px; font-size: .8125rem; padding-block: 1px; }
-  .workspace-table tbody td { height: 44px; }
-  .workspace-table .lead-avatar { width: 26px; height: 26px; }
-  .workspace-table .phone-number { font-size: .75rem; }
+  .workspace-table :is(th,td) { padding: 1px 12px; }
+  .workspace-table thead th { height: 37px; font-size: var(--md-type-label); padding-block: 1px; }
+  .workspace-table tbody td { height: 37px; }
+  .workspace-table .lead-avatar { width: 24px; height: 24px; }
+  .workspace-table .phone-number { font-size: .8125rem; }
   .workspace-table .button, .workspace-table .icon-button { min-height: var(--control-height); border-radius: var(--control-radius); }
   .tasks-panel .workspace-table .task-check { min-width: 32px; min-height: 32px; width: 32px; height: 32px; }
   .leads-table .panel-footer { padding: 0; border: none; }
-  .workspace-table .lead-stage-trigger { min-height: 26px; padding: 3px 8px; border-radius: 6px; font-size: var(--md-type-caption); }
+  .workspace-table .lead-stage-trigger { min-height: 24px; padding: 2px 6px; border-radius: 6px; font-size: var(--md-type-caption); }
   .workspace-table .lead-stage-trigger svg { width: 13px; }
   .workspace-table .lead-stage-trigger > span:first-child { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
   .workspace-table .lead-stage-trigger[data-tone] {
@@ -582,7 +582,7 @@
   [data-tone="4"] { --stage-tone: #963abd; }
   [data-tone="5"] { --stage-tone: #bd4464; }
   [data-tone="6"] { --stage-tone: #318348; }
-  .column-picker li { padding-block: 2px; min-height: var(--field-height); }
+  .column-picker li { padding-block: 2px; min-height: 36px; }
   .column-picker .icon-button { min-height: var(--control-height); }
   .table-tools .column-nav .icon-button { padding: 6px; }
 }
@@ -613,7 +613,7 @@
   .workspace-table .score-badge .score-meter { display: block; width: 44px; border-radius: 2px; background: var(--line); overflow: hidden; }
   .score-meter > span { display: block; height: 5px; border-radius: inherit; background: var(--accent); }
   .score-risk .score-meter > span { background: currentColor; }
-  .tasks-page:has(.tasks-grid) .tasks-panel .table-viewport { max-height: max(260px,calc(100dvh / var(--interface-scale, 1) - 326px)); }
+  .tasks-page:has(.tasks-grid) .tasks-panel .table-viewport { max-height: max(260px,calc(100dvh / var(--interface-scale, 1) - 244px)); }
 }
 
 @media (max-width: 899px), (pointer: coarse) {
@@ -625,4 +625,38 @@
     line-height: 1.2;
     white-space: normal;
   }
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  /* Pin the scroll boundary to the table. Let alerts, extra filter lines and large text grow naturally. */
+  :root:not([data-reading-mode=book]) .main-shell:has(:is(.leads-main,.companies-page):not([hidden]) .table-viewport) {
+    display: flex; flex-direction: column;
+    height: calc(100dvh / var(--interface-scale, 1));
+  }
+  .main-shell:has(:is(.leads-main,.companies-page):not([hidden]) .table-viewport) > :not(main) { flex-shrink: 0; }
+  .main-shell:has(:is(.leads-main,.companies-page):not([hidden]) .table-viewport) > main { flex: 1; min-height: 0; }
+  :root:not([data-reading-mode=book]) :is(.leads-page, .leads-main, .companies-page):has(:not([hidden]) > .table-viewport):not(:has(.leads-main[hidden])) { height: 100%; }
+  :root:not([data-reading-mode=book]) .app-shell :is(.leads-main,.companies-page):has(.table-viewport):not([hidden]) {
+    grid-auto-rows: max-content;
+    grid-template-rows: auto auto minmax(220px,1fr) auto;
+    padding-bottom: 8px;
+  }
+  .app-shell :is(.leads-table,.company-directory) > .table-viewport {
+    align-self: stretch; max-height: none; min-height: 220px; border-radius: 6px;
+  }
+  .tasks-page .tasks-panel .table-topline { min-height: 36px; }
+  .tasks-panel .table-tools { padding-block: 2px; }
+  .tasks-page .task-state-tabs { margin: 0; gap: 16px; }
+  .tasks-page .task-list-toolbar { margin: 0; }
+  .tasks-page .tasks-panel { margin: 0; }
+  .app-shell .tasks-page {
+    display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr); gap: 8px 20px;
+  }
+  .tasks-page > :not(.task-state-tabs,.task-list-toolbar) { grid-column: 1 / -1; min-width: 0; }
+  .tasks-page > .page-title { margin-bottom: 0; }
+  .tasks-page .task-search { min-width: 0; }
+  .app-shell .column-picker .icon-button { width: 24px; min-width: 24px; height: 24px; min-height: 24px; }
+  .tasks-grid .task-time { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+  .tasks-panel .workspace-table .task-check svg { width: 17px; height: 17px; }
+  .workspace-table tbody .task-time small { font-size: .75rem; }
 }

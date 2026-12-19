@@ -24,9 +24,9 @@ Navigation includes Today, Leads, Tasks, Notifications, Documentation and Settin
 
 On desktop, open Settings in the sidebar and select a group to see its sections. Use the button near the breadcrumb to collapse or expand navigation.
 
-Select your profile at the bottom of the sidebar for Settings, Documentation, reminders if available and Sign out. On desktop, the actions appear beside your profile. Click outside, select your profile again or press Escape to close them. On a phone, open More and tap your profile. The actions expand just above it. Tap your profile again to fold them away.
+Select your profile at the bottom of the sidebar. Choose your name to open My profile or go directly to Appearance, Settings or Sign out. Help and reminders are above the profile when available. On desktop, click outside the menu or press Escape to close it. On a phone, open More and tap your profile. Tap Close or the shaded area to return to the drawer.
 
-The compact sidebar groups Workspace, Insights and Manage. Group headings collapse sections on desktop or in the phone drawer; the rail keeps destinations reachable. The product list scrolls independently from the profile and utilities, and Quick navigation uses the same registered modules. Team is Admin-only; unavailable modules stay hidden. Coarse-pointer targets remain at least 48px.
+The compact sidebar groups Workspace, Insights and Manage. Group headings collapse sections on desktop or in the phone drawer; the rail keeps destinations reachable. On phones, scroll the drawer to reach your profile. Quick navigation uses the same modules. Team is Admin-only; unavailable modules stay hidden. Coarse-pointer targets remain at least 48px.
 
 ![Getting started and signing in — synthetic demo only](../site/assets/screenshots/mobile-account-demo.jpg)
 

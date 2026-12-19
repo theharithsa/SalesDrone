@@ -48,14 +48,14 @@ it('accepts the first outside click and dismisses after an action or tabbing awa
     await user.click(trigger);
     await user.click(screen.getByText('Workspace'));
     expect(action).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('group')).toBeNull();
+    expect(screen.queryByRole('menu')).toBeNull();
     await user.click(trigger);
     await user.click(screen.getByText('Reminder'));
     expect(action).toHaveBeenCalledTimes(2);
-    expect(screen.queryByRole('group')).toBeNull();
+    expect(screen.queryByRole('menu')).toBeNull();
     await user.click(trigger);
     await user.keyboard('{End}{Tab}');
     expect(screen.getByText('Workspace')).toHaveFocus();
-    expect(screen.queryByRole('group')).toBeNull();
+    expect(screen.queryByRole('menu')).toBeNull();
   } finally { boxes.mockRestore(); }
 });

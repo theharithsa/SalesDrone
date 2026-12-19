@@ -45,7 +45,7 @@ import NotificationsPage from './features/NotificationsPage';
 import { setRumIdentity, rumPage } from './lib/rum';
 import NotificationOverlay from './components/NotificationOverlay';
 import LeadJourney from './components/LeadJourney';
-import { APP_VERSION } from './lib/version';
+
 import LeadScore, { ScoreBadge } from './components/LeadScore';
 import ThemeToggle from './components/ThemeToggle';
 import TaskEditForm from './components/TaskEditForm';
@@ -99,7 +99,9 @@ import {
   ArrowRight,
   RefreshCw,
   FileText,
-  BookOpen,
+  CircleHelp,
+  Building2,
+  SunMoon,
   ShieldCheck,
   PanelLeftClose,
   PanelLeftOpen,
@@ -107,7 +109,7 @@ import {
   LoaderCircle,
   X,
 } from 'lucide-react';
-import { auth, login, redirectLogin, finishRedirect } from './lib/firebase';
+import { auth, login, redirectLogin, finishRedirect, preproductionBuild } from './lib/firebase';
 import { api, ApiError, revokeThisDevice } from './lib/api';
 import {type Assignee, Lead, Task, Entity, Session, displayDate} from './lib/types';
 import { demoData, demoSummary } from './lib/demo';
@@ -1398,7 +1400,17 @@ export default function App({ onReady }: { onReady: () => void }) {
       setRouteLeadId(null);
     }
   }
-  function go(p: Page) {
+  const settingsNavigation = useRef<((section?: string) => void) | null>(null);
+  function openSettings(section?: 'profile' | 'appearance') {
+    setNavigationOpen(false);
+    if (settingsNavigation.current) {
+      // Use the settings editor's existing unsaved-changes guard.
+      settingsNavigation.current(section);
+      return;
+    }
+    go('settings', section);
+  }
+  function go(p: Page, section?: 'profile' | 'appearance') {
     if (p === 'notifications') {
       setInboxOpen(true);
       setNavigationOpen(false);
@@ -1415,7 +1427,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     setNavigationOpen(false);
     setError('');
     setNextCursor(null);
-    window.history.pushState({}, '', `/${p}`);
+    window.history.pushState({}, '', section ? `/settings?section=${section}` : `/${p}`);
     window.scrollTo(0, 0);
   }
   useEffect(() => {
@@ -1603,6 +1615,9 @@ export default function App({ onReady }: { onReady: () => void }) {
     session?.identity.uid,
     session?.member?.version,
   ]);
+  const accountName = demo ? 'Demo User' : session?.identity.name || 'My profile';
+  const workspaceName = demo ? 'Demo workspace' : preproductionBuild ? 'SalesDrone pre-prod' : 'SalesDrone';
+  const accountRole = compact ? undefined : 'menuitem';
   const tableOwner=session?.identity.uid || 'demo';
   const tasksTable=useWorkspaceTable('tasks',taskColumns,'title',tableOwner);
   const loadedTasks = (
@@ -1712,77 +1727,63 @@ export default function App({ onReady }: { onReady: () => void }) {
           <kbd>⌘ K</kbd>
         </button>
         <WorkspaceNavigation page={page} onNavigate={id=>go(id as Page)} admin={!!(admin||demo)} imports={!!importAccess} can={c=>!!can(c)} taskCount={todayTasks.length} unread={inboxHasUnread}/>
-        <AccountDock key={compact ? String(menu) : 'desktop'} compact={compact} profile={<>
-            <Avatar
-              small
-              name={session?.identity.name || 'Demo User'}
-              photoURL={session?.identity.photoURL}
-            />
-            <div>
-              <strong>
-                {demo
-                  ? 'Demo workspace'
-                  : session?.identity.name?.split(' ')[0]}
-              </strong>
-              <small>{demo ? 'Sample data only' : session?.member?.role}</small>
-            </div>
-          </>}>
-          {can('tasks:write') ? (
-            <button
-              className="account-action"
-              aria-label="Set a reminder"
-              title="Set a reminder"
-              onClick={() => {
-                setNavigationOpen(false);
-                setModal('task');
-              }}
-            >
-              <Bell size={16} />
-              <span>Set a reminder</span>
+        <div className="sidebar-tools">
+          {can('tasks:write') && (
+            <button type="button" aria-label="Set a reminder" title="Set a reminder"
+              onClick={() => { setNavigationOpen(false); setModal('task'); }}>
+              <Bell size={18} /><span>Set a reminder</span>
             </button>
-          ) : null}
-          <button
-            className="account-action desktop-only"
+          )}
+          <a href="https://theharithsa.github.io/SalesDrone/product.html"
+            target="_blank" rel="noopener noreferrer" aria-label="Documentation" title="Documentation">
+            <CircleHelp size={18} /><span>Help &amp; documentation</span>
+          </a>
+          <button className="sidebar-resize" type="button"
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!sidebarCollapsed}
-            onClick={() => {
-              setModal(null);
+            aria-expanded={!sidebarCollapsed} onClick={() => {
               setSidebarCollapsed(!sidebarCollapsed);
               writeStored('localStorage', 'salesdrone.sidebarCollapsed', String(!sidebarCollapsed));
-            }}
-          >
-            {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-            <span>{sidebarCollapsed ? 'Expand menu' : 'Collapse menu'}</span>
+            }}>
+            {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            <span>Collapse sidebar</span>
           </button>
-          <a
-            className="account-action documentation-link"
-            href="https://theharithsa.github.io/SalesDrone/product.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Documentation"
-            title="Documentation"
-          >
-            <BookOpen size={16} />
-            <span>Documentation</span>
-          </a>
-          <button
-            aria-label="Settings"
-            title="Settings"
-            className={'account-action ' + (['settings', 'members'].includes(page) ? 'active' : '')}
-            onClick={() => {
-              setModal(null);
-              setNavigationOpen(false);
-              go('settings');
-            }}
-          >
-            <Settings size={16} />
-            <span>Settings</span>
+        </div>
+        <AccountDock key={compact ? String(menu) : 'desktop'} compact={compact} profile={<>
+          <Avatar small name={accountName} photoURL={session?.identity.photoURL} />
+          <div data-dtrum-mask="" data-dt-mask="">
+            <strong>{accountName}</strong>
+            <small>{workspaceName}</small>
+          </div>
+        </>}>
+          <button className="account-action account-identity" type="button" role={accountRole}
+            aria-label="My profile" onClick={() => openSettings('profile')}>
+            <Avatar small name={accountName} photoURL={session?.identity.photoURL} />
+            <span className="account-lines" data-dtrum-mask="" data-dt-mask="">
+              <strong>{accountName}</strong>
+              <small>{demo ? 'Sample data only' : session?.identity.email}</small>
+            </span>
+            <ChevronRight size={16} />
           </button>
-          <button className="account-action" onClick={() => void logout()}>
-            <LogOut size={16} /> Sign out
+          <hr />
+          <div className="account-workspace">
+            <Building2 size={20} />
+            <span className="account-lines"><small>Workspace</small><strong>{workspaceName}</strong></span>
+            <span className="account-role">{demo ? 'Demo' : session?.member?.role}</span>
+          </div>
+          <hr />
+          <button className="account-action" type="button" role={accountRole} aria-label="Appearance"
+            onClick={() => openSettings('appearance')}>
+            <SunMoon size={20} />Appearance<ChevronRight size={16} />
           </button>
-          <small>SalesDrone · v{APP_VERSION}</small>
+          <button className="account-action" type="button" role={accountRole} aria-label="Settings"
+            onClick={() => openSettings()}>
+            <Settings size={20} />Settings<ChevronRight size={16} />
+          </button>
+          <hr />
+          <button className="account-action" type="button" role={accountRole} onClick={() => void logout()}>
+            <LogOut size={20} />Sign out
+          </button>
         </AccountDock>
       </aside>
       {menu ? (
@@ -3134,6 +3135,7 @@ export default function App({ onReady }: { onReady: () => void }) {
             ):null}
             {page === 'settings' || page === 'members' ? (
               <SettingsPage
+                navigationRef={settingsNavigation}
                 onOpenLead={inspectLead}
                 onWorkspacePolicyChanged={() => void resolveSession()}
                 initialSection={page === 'members' ? 'access' : undefined}
