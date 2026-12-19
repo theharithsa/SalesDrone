@@ -134,7 +134,8 @@ try {
       const r=a.getBoundingClientRect(), side=document.querySelector('.sidebar').getBoundingClientRect();
       const item=a.querySelector('button');
       return !document.querySelector('[role="dialog"]') && Math.abs(r.left-side.right)<2 &&
-        innerHeight-r.bottom<12 && item.offsetHeight===32 && document.activeElement===item &&
+        Math.abs(innerHeight-r.bottom)<1 && r.width===296 && item.offsetHeight===48 &&
+        a.matches('[role=menu]') && a.querySelector('[aria-label=Appearance]').offsetHeight===32 && document.activeElement===item &&
         item.contains(document.elementFromPoint(r.left+24,r.top+18)) && !document.querySelector('.main-shell').inert;
     })()`), 'Account controls must sit beside the profile and leave the workspace interactive');
     await escape();
@@ -154,5 +155,26 @@ try {
   await capture('dark-account');
   await escape();
   await click('.topbar .theme-toggle');
+  for (const [label, section] of [['My profile','profile'],['Appearance','appearance'],['Settings','']]) {
+    await click('.sidebar-profile');
+    await click('.account-actions [aria-label="'+label+'"]');
+    await wait('!!document.querySelector(".settings-page") && !document.querySelector(".account-actions")');
+    assert.equal(await js('document.querySelector(".settings-page").dataset.section || ""'),section);
+    if (section === 'appearance') {
+      await js(`(() => {
+        const scale = document.querySelector('[aria-describedby=display-scale-help]');
+        scale.value = '110';
+        scale.dispatchEvent(new Event('change',{bubbles:true}));
+      })()`);
+      await click('.sidebar-profile');
+      await click('.account-actions [aria-label="My profile"]');
+      await click('.dialog button','Keep editing');
+      assert.equal(await js('document.querySelector("[aria-describedby=display-scale-help]").value'), '110');
+      await click('.sidebar-profile');
+      await click('.account-actions [aria-label="My profile"]');
+      await click('.dialog button','Discard changes');
+      await wait('!!document.querySelector(".settings-page[data-section=profile]")');
+    }
+  }
   console.log('Desktop demo review passed');
 } finally { await close(); }

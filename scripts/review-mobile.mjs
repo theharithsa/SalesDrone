@@ -433,19 +433,33 @@ try {
     })()`);
     assert.ok(end.remaining <= 1 && end.last <= end.drawer, JSON.stringify(end));
     await tap('.sidebar button.sidebar-profile');
-    await wait('!!document.querySelector(".sidebar-bottom .account-actions")');
+    await wait('!!document.querySelector(".account-sheet[open]")');
+    await delay(240);
     assert.ok(await js(`(() => {
-      const first = document.querySelector('.account-actions .account-action');
-      const r = first.getBoundingClientRect();
-      const trigger = document.querySelector('.sidebar-profile').getBoundingClientRect();
-      return !document.querySelector('[role="dialog"]') && document.activeElement === first &&
-        first.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2)) &&
-        r.height >= 44 && trigger.bottom <= innerHeight && r.bottom < trigger.top &&
-        !!document.querySelector('.sidebar.mobile-open .navigation-scroll');
-    })()`), 'Account actions must expand inside navigation and receive taps above the visible profile');
-    await tap('.sidebar-profile');
+      const sheet = document.querySelector('.account-sheet:modal');
+      const rect = sheet.getBoundingClientRect();
+      const rows = [...sheet.querySelectorAll('.account-action')];
+      return Math.abs(rect.left)<1 && Math.abs(rect.right-innerWidth)<1 &&
+        Math.abs(rect.bottom-innerHeight)<1 && document.activeElement===rows[0] &&
+        rows.length===4 && rows.every(row => {
+          const r=row.getBoundingClientRect();
+          return r.height>=44 && row.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }) && !!document.querySelector('.sidebar.mobile-open');
+    })()`), 'Phone profile must open at the bottom with reachable actions');
+    if (width === 390) await screenshot('test-results/mobile/account.jpg');
+    await tap('[aria-label="Close profile"]');
     await wait('!document.querySelector(".account-actions") && document.activeElement.matches(".sidebar-profile")');
     await tap('.sidebar-profile');
+    for (const type of ['keyDown','keyUp']) {
+      await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+    }
+    await wait('!!document.querySelector(".sidebar.mobile-open") && !document.querySelector(".account-sheet")');
+    await tap('.sidebar-profile');
+    await wait('!!document.querySelector(".account-sheet[open]")');
+    await delay(240);
+    await send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x:64,y:36}]});
+    await send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    await wait('!document.querySelector(".account-sheet") && document.activeElement.matches(".sidebar-profile")');
     await action('Close navigation');
     await wait('!document.querySelector(".main-shell").inert && document.activeElement.getAttribute("aria-label")==="Open navigation"');
     await action('Open navigation');
@@ -499,6 +513,8 @@ try {
     assert.ok(taskBounds.left >= 0 && taskBounds.right <= 390 && taskBounds.menuRight <= 390 && taskBounds.target >= 44, JSON.stringify({scale,...taskBounds}));
     await action('Open navigation');
     await tap('.sidebar-profile');
+    await wait('!!document.querySelector(".account-sheet[open]")');
+    await delay(240);
     assert.ok(await js(`Array.from(document.querySelectorAll('.account-actions .account-action')).every(el => {
       const r = el.getBoundingClientRect();
       return !r.width || el.contains(document.elementFromPoint(r.left + r.width/2, r.top + r.height/2));

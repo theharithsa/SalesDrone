@@ -34,7 +34,7 @@ Never weaken Google/App Check, membership or scoped file/token access for a prev
 Preserve immutable comments/corrections, reminder privacy, import replay, optimistic
 versions and cancellation epochs. No private records or credentials in screenshots.
 
-Anchor desktop account actions beside the rail. Expand in place on phones. Check [focus and lead actions](references/operations.md#local-design-review-and-verification).
+Anchor desktop account actions beside the rail. Use a bottom sheet on phones. Check [focus and lead actions](references/operations.md#local-design-review-and-verification).
 
 Use Astryx Neutral Figtree by default, with saved font choices and monospace phone identifiers. Book mode and personal font/scale choices must preserve accessible touch targets, focus, Escape and independent scrolling. Breakpoints follow content rather than platform detection. Keep synthetic preview transports isolated from production.
 
@@ -78,7 +78,7 @@ LeadHeaderContext wraps company and masked monospace phone links without changin
 
 LeadHeaderContext uses the canonical phone-number utility; mono was undefined in Material styles and inherited the body font. Check computed font-family against mono-font in real browser themes. Main Tasks adds responsibility with shared column geometry and a 1100px panel stacking threshold; preserve link independence, access-gated actions and compact phone layout.
 
-Settings uses a searchable directory with permission-filtered categories, focused pages and draft feedback. WorkspaceNavigation shares the capability-gated sidebar and quick navigation registry. Desktop actions use 24/32px and tables use 37px rows. Phone targets stay 48px. Phones and short rails scroll through Settings and account actions as one surface. Keep safe-area padding and all permitted links in collapsed rail mode.
+Settings uses a searchable directory with permission-filtered categories, focused pages and draft feedback. WorkspaceNavigation shares the capability-gated sidebar and quick navigation registry. Desktop actions use 24/32px and tables use 37px rows. Phone targets stay 48px. Phones and short rails scroll the entire drawer. Keep safe-area padding and all permitted links in collapsed rail mode.
 
 Use LeadPage for every lead at all breakpoints. Comments is the initial activity tab. LeadCardOrder renders Journey, Details and Activity in saved DOM order with a touch grip and keyboard/button equivalents. Card order is personal on the current browser, and reduced motion disables the animated rearrangement. Card controls share the heading row. Lead loading reserves the page shape and qualification and timeline updates fade briefly with reduced-motion support. Stage and assignee are read-only outside Edit enquiry.
 

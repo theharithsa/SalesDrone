@@ -27,7 +27,7 @@ serves approved testers with synthetic data. Use [live app metadata](https://sal
 and [pre-production metadata](https://sales-drone-avinya-preprod.web.app/version.json)
 to identify the builds in each environment.
 
-In the pre-production workspace, select your profile for account actions beside the sidebar. On phones, open **More** and tap the profile to expand or collapse its actions in place.
+In pre-production, select your sidebar profile to open **My profile**, **Appearance**, **Settings** or **Sign out**. On phones, open **More** and tap your profile. Close the sheet to return to the same place in the drawer.
 
 ![The dashboard shows lead counts grouped by the selected field. Synthetic demo data only.](site/assets/screenshots/dashboard-demo.jpg)
 

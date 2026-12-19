@@ -22,7 +22,7 @@ import ScoringSettings from './ScoringSettings';
 import LeadFieldManager from './LeadFieldManager';
 import FieldOptionsEditor from './FieldOptionsEditor';
 import { FieldOptions } from '../lib/field-options';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useImperativeHandle, type Ref } from 'react';
 import { SettingsDirectory, settingsGroups, type SettingsLocation } from './SettingsDirectory';
 import {
   ArrowLeft,
@@ -46,6 +46,7 @@ function readSettingsLocation(): SettingsLocation {
   return { section: params.get('section') || undefined, group: params.get('group') || undefined };
 }
 export default function SettingsPage({
+  navigationRef,
   previewOnly = false,
   onOpenLead,
   session,
@@ -60,6 +61,7 @@ export default function SettingsPage({
   initialSection,
   onWorkspacePolicyChanged,
 }: {
+  navigationRef?: Ref<(section?: string) => void>;
   previewOnly?: boolean;
   onOpenLead?: (lead: Lead) => void;
   initialSection?: string;
@@ -223,6 +225,7 @@ export default function SettingsPage({
       setPendingDestination(next);
     } else navigate(next);
   }
+  useImperativeHandle(navigationRef, () => (section?: string) => chooseDestination({ section }));
   navigationHandler.current = () => {
     if (window.location.pathname !== settingsPath.current) return;
     const next = readSettingsLocation();
