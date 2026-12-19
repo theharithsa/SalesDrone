@@ -301,6 +301,11 @@
           "fixture": "Synthetic demo, phone and desktop in the same tab"
         },
         {
+          "id": "INTERFACE-FEEDBACK-01",
+          "expected": "Keyboard focus is immediate, typing keeps editor height stable and posting twice creates one entry. A failed request retains its draft. A failed refresh after success offers reload. Reduced motion skips travel. Phone task sheets keep actions visible and return focus on dismissal.",
+          "fixture": "Isolated synthetic guest in Chromium and WebKit, desktop and mobile. Component tests simulate failures."
+        },
+        {
           "id": "INTERFACE-01",
           "expected": "At each desktop scale check navigation, overlays, resizing, dialogs and no document overflow.",
           "fixture": "synthetic demo or demo-salesdrone emulator; no customer data"

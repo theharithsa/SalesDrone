@@ -2581,9 +2581,6 @@ input[type='tel'] {
 }
 .full-lead-page .worksheet-details .lead-email-field { grid-column: 1 / -1; }
 .full-lead-page .lead-order-card .lead-work-panel { min-height: 0; }
-.full-lead-page .lead-order-card .lead-work-panel .timeline {
-  animation: md-fade var(--md-sys-motion-short) both;
-}
 .lead-page-loading {
   display: grid;
   gap: 12px;
@@ -2617,8 +2614,7 @@ input[type='tel'] {
 @media (prefers-reduced-motion: reduce) {
   .lead-card-disclosure svg { transition: none; }
   .lead-page-loading,
-  .full-lead-page .lead-qualification:not([hidden]),
-  .full-lead-page .lead-order-card .lead-work-panel .timeline { animation: none; }
+  .full-lead-page .lead-qualification:not([hidden]) { animation: none; }
 }
 
 .import-history { scroll-margin-block-start: 80px; }
@@ -2803,9 +2799,8 @@ input[type='tel'] {
   }
   .inline-comment-composer > :is(label,textarea,.error,.composer-status) { grid-column: 1 / -1; }
   .full-lead-page .inline-comment-composer #lead-inline-comment {
-    height: 3.5rem; min-height: 3.5rem; line-height: 1.43; resize: vertical;
+    height: 4.5rem; min-height: 4.5rem; line-height: 1.43; resize: vertical;
   }
-  .full-lead-page .inline-comment-composer #lead-inline-comment:is(:focus,:not(:placeholder-shown)) { min-height: 6rem; }
   .full-lead-page .inline-comment-composer :is(label, .field-hint, .composer-footer) { margin: 0; font-size: .75rem; line-height: 1rem; }
   .full-lead-page .inline-comment-composer .composer-footer { gap: 12px; }
   .full-lead-page .lead-work-panel .lead-conversations { padding: 12px 14px; }

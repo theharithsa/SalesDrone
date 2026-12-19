@@ -270,7 +270,7 @@ export default function CalendarPage({ request, timezone, refreshKey, onTask, on
         </div>
       </div>
       <div className="calendar-period">
-        <h2 aria-live="polite">{calendarHeading(day, view)}</h2>
+        <h2 aria-live="polite"><span key={calendarHeading(day, view)}>{calendarHeading(day, view)}</span></h2>
         <p>{timezone.replaceAll('_', ' ')}</p>
       </div>
       <div className="calendar-content" onTouchStart={event => {
