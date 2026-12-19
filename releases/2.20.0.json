@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2.20.0",
-  "summary": "Pre-production opt-in Calendar subscriptions with revocation, fresh eligibility checks and URL privacy controls. Compact desktop workspace, lead side panel, task search, scoped company summaries, configurable tables with guided filters, private lead photos, shared choices and import review.",
+  "summary": "Pre-production opt-in Calendar subscriptions with revocation, fresh eligibility checks and URL privacy controls. Compact controls, sidebar account actions, lead side panel, task search, scoped company summaries, configurable tables with guided filters, private lead photos, shared choices and import review.",
   "modules": [
     "salesdrone-calendar",
     "salesdrone-api-ingress",
@@ -102,7 +102,7 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the phone profile, focus return, quick navigation and email icon. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion.",
+  "manualVerification": "Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the anchored desktop account actions, inline phone actions, focus return, compact buttons, quick navigation and email icon. These UI changes reuse permissions and add no API calls, reads, writes or business events. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion.",
   "milestone": {
     "number": 80,
     "title": "v2.20.0 — Calendar subscriptions and client verification",
@@ -113,7 +113,8 @@
       275,
       349,
       351,
-      353
+      353,
+      358
     ],
     "readiness": "planning"
   },

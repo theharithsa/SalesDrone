@@ -59,9 +59,9 @@ Four palettes cover day/night and Book day/night. Text role pairs require >=4.5:
 Legacy variable names are aliases to these roles for functional component compatibility.
 
 Spacing uses a 4px grid. Field labels sit above the control and can wrap. Element and container radii use the Astryx theme tokens. Panels and dialogs use a visible neutral border. Filled primary, tonal, outlined and text buttons carry distinct emphasis.
-From 900px on a fine pointer, use 32px minimum actions, 36px minimum fields and 44px standard data rows. Let text scaling and long values increase the height. Keep touch actions at least 44px and preserve the existing 48px targets on phones.
+From 600px with a fine pointer, use 32px standard actions and 24px compact actions for repeated table commands and reorder controls. Use 14/20 medium labels, 16px icons and 6px corners. At desktop widths, use 36px minimum fields and 44px standard data rows. Let text scaling and long values increase the height. Keep touch actions at least 44px and preserve the existing 48px targets on phones.
 
-Use the desktop rail to open Settings. Keep the profile menu anchored at the foot of the sidebar. The lead editor opens against the right edge with a scrollable form and reachable save controls. The record keeps its saved card order. When the journey separates two cards, keep all three stacked.
+Use the desktop rail to open Settings. Anchor account actions beside the expanded or collapsed sidebar without a backdrop or focus trap. In a phone drawer, expand actions directly above the profile. Escape closes the actions before the drawer. The lead editor opens against the right edge with a scrollable form and reachable save controls. The record keeps its saved card order. When the journey separates two cards, keep all three stacked.
 
 Run `npm run review:desktop` with the isolated browser from `scripts/local-browser.mjs`. Verify the default tables at 1280, 1440 and 1680 pixels, keyboard dismissal, light and dark lead records, search, Calendar and Settings. Use `npm run review:mobile` for touch geometry, Book mode and the phone drawer.
 Focus rings are visible, 3px with offset. Reduced motion disables transitions; normal

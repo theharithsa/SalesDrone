@@ -4,7 +4,7 @@ Use the current source and [shared contract](../../SHARED.md) when applying thes
 
 ## Local design review and verification
 
-Check the phone profile from both More and the top menu. Keep one active panel in the drawer. Back restores profile focus and Close returns to the opener. Close navigation before showing another dialog. Test the shared LeadToolbar in design-admin.html?preview=lead-header with synthetic data. The app alone decides when email and edit actions are allowed. Use the semantic Astryx size tokens and keep the phone envelope labelled. Check that the lead avatar sheet opens at the top on short screens, its actions scroll into reach and Cancel returns focus to the pencil.
+Check the phone profile from both More and the top menu. Keep navigation present while actions expand above the profile. Toggle twice, test Escape and verify focus returns. On desktop check the profile beside each rail width, outside dismissal and computed action sizes. Close navigation before showing another dialog. Test the shared LeadToolbar in design-admin.html?preview=lead-header with synthetic data. The app alone decides when email and edit actions are allowed. Use the semantic Astryx size tokens and keep the phone envelope labelled. Check that the lead avatar sheet opens at the top on short screens, its actions scroll into reach and Cancel returns focus to the pencil.
 
 [design-review.html](../../../apps/web/design-review.html) is a development viewport
 canvas. [AdminReview.tsx](../../../apps/web/src/review/AdminReview.tsx) renders real
