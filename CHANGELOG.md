@@ -9,6 +9,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 ## [2.20.0] - 2026-12-18
 
 ### Changed
+- Follow the moving underline in lead activity and task status tabs. The journey highlights a newly saved stage, and pipeline bars grow from a common baseline. Reduced motion keeps changes instant.
 - See more leads, companies and tasks at once on desktop. Search tasks beside the status tabs and view recent activity alongside lead details. The phone lead view keeps more room for activity and actions.
 - Select your profile for quick access to Appearance and Settings. The menu opens beside the desktop sidebar and slides up from the bottom on phones. Workspace buttons use smaller icons and tighter spacing while keeping full phone tap areas.
 - Companies shows your accessible lead count, contact, latest call, owner and open shared tasks. Counts marked ≥ continue on the next page.
