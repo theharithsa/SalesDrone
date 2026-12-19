@@ -71,6 +71,8 @@ Use [Motion Mini](https://motion.dev/docs/animate) on the selected underline in 
 
 ### Workspace feedback
 
+On desktop, reserve a grid row for the actual height of the pre-production notice above Leads and Companies. Only the table should scroll vertically when the rows exceed the available space. Check the banner at both one and two lines.
+
 Use the shared rules in `material/motion.css`. Keep labels 4px from their controls, a 12px row gap, 16px from a dialog heading to the first field and 20px on phones or 24px on desktop before grouped actions. Keep touch targets and text scale independent of those gaps.
 
 - Show keyboard focus immediately. Ease the outer ring over 120ms. Press for 75ms and release over 140ms. Reserve the larger of the action and pending labels so saving never moves the button.

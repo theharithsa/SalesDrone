@@ -40,7 +40,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
       {import.meta.env.VITE_DEPLOYMENT_ENVIRONMENT === 'pre-production' && (
-        <aside aria-label="Environment" style={{
+        <aside className="environment-banner" aria-label="Environment" style={{
           padding: '0.4rem 1rem', textAlign: 'center',
           background: '#fff0c9', color: '#332503', fontWeight: 600,
         }}>Pre-production · Synthetic data</aside>
