@@ -1,3 +1,4 @@
+import {LeadAppearanceProvider} from './components/LeadAppearance';
 import { LeadAvatarEditor } from './components/LeadAvatar';
 import { commitLeadAvatar, type AvatarChange } from './lib/lead-avatar-mutation';
 import { Mail } from 'lucide-react';
@@ -60,7 +61,8 @@ import {
 import LeadFilters from './components/LeadFilters';
 import MobileLeadFilters from './components/MobileLeadFilters';
 import MobileLeadSearch from './components/MobileLeadSearch';
-import LeadBatchEditor from './features/LeadBatchEditor';
+import WorksheetLeads from './components/WorksheetLeads';
+import {TableOwner, taskColumns, useWorkspaceTable} from './components/WorkspaceTable';
 import {
   ColumnFilter,
   matchesColumnFilters,
@@ -207,6 +209,7 @@ export default function App({ onReady }: { onReady: () => void }) {
       | 'call'
       | 'task'
       | 'note'
+      | 'account'
       | 'command'
       | 'edittask'
       | 'deletetask'
@@ -1590,6 +1593,8 @@ export default function App({ onReady }: { onReady: () => void }) {
     session?.identity.uid,
     session?.member?.version,
   ]);
+  const tableOwner=session?.identity.uid || 'demo';
+  const tasksTable=useWorkspaceTable('tasks',taskColumns,'title',tableOwner);
   const visibleTasks = (
     demo ? data.tasks.map((t,i)=>({...t,responsible:{name:i===0?'You':i%2?'Maya Chen':'Alex Morgan'},canManage:true,canEditOwn:i===0,...(t.leadId?{sharedLeadContext:t.leadId}:{})})).filter((t) => t.state === taskFilter) : data.tasks
   ).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
@@ -1642,6 +1647,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     />;
   }
   return (
+    <TableOwner.Provider value={tableOwner}><LeadAppearanceProvider key={tableOwner} owner={tableOwner}>
     <div
       className={'app-shell ' + (sidebarCollapsed ? 'sidebar-collapsed' : '')}
     >
@@ -1675,6 +1681,23 @@ export default function App({ onReady }: { onReady: () => void }) {
         </button>
         <WorkspaceNavigation page={page} onNavigate={id=>go(id as Page)} admin={!!(admin||demo)} imports={!!importAccess} can={c=>!!can(c)} taskCount={todayTasks.length} unread={inboxHasUnread}/>
         <div className="sidebar-bottom">
+          <button className="sidebar-profile" aria-label="Account and settings" aria-haspopup="dialog" onClick={()=>setModal('account')}>
+            <Avatar
+              small
+              name={session?.identity.name || 'Demo User'}
+              photoURL={session?.identity.photoURL}
+            />
+            <div>
+              <strong>
+                {demo
+                  ? 'Demo workspace'
+                  : session?.identity.name?.split(' ')[0]}
+              </strong>
+              <small>{demo ? 'Sample data only' : session?.member?.role}</small>
+            </div>
+          </button>
+          <Modal title="Account and settings" description={session?.identity.name || "Demo workspace"} open={modal==='account'} onClose={()=>setModal(null)}>
+            <div className="account-actions">
           {can('tasks:write') ? (
             <button
               className="nav-item"
@@ -1697,7 +1720,7 @@ export default function App({ onReady }: { onReady: () => void }) {
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!sidebarCollapsed}
             onClick={() => {
-              setSidebarCollapsed(!sidebarCollapsed);
+              setModal(null); setSidebarCollapsed(!sidebarCollapsed);
               writeStored(
                 'localStorage',
                 'salesdrone.sidebarCollapsed',
@@ -1730,36 +1753,15 @@ export default function App({ onReady }: { onReady: () => void }) {
               'nav-item ' +
               (['settings', 'members'].includes(page) ? 'active' : '')
             }
-            onClick={() => go('settings')}
+            onClick={() => {setModal(null);setMenu(false);go('settings');}}
           >
             <Settings size={19} />
             <span>Settings</span>
           </button>
-          <div className="sidebar-profile">
-            <Avatar
-              small
-              name={session?.identity.name || 'Demo User'}
-              photoURL={session?.identity.photoURL}
-            />
-            <div>
-              <strong>
-                {demo
-                  ? 'Demo workspace'
-                  : session?.identity.name?.split(' ')[0]}
-              </strong>
-              <small>{demo ? 'Sample data only' : session?.member?.role}</small>
+            <button className="nav-item" onClick={logout}><LogOut size={18}/> Sign out</button>
+            <small>AvinyaTech · Avinya Enterprises · v{APP_VERSION}</small>
             </div>
-            <button
-              className="icon-button"
-              onClick={logout}
-              aria-label="Sign out"
-            >
-              <LogOut size={16} />
-            </button>
-          </div>
-          <small className="sidebar-attribution">
-            by AvinyaTech · Avinya Enterprises · v{APP_VERSION}
-          </small>
+          </Modal>
         </div>
       </aside>
       {menu ? (
@@ -1862,11 +1864,6 @@ export default function App({ onReady }: { onReady: () => void }) {
                   ) : null}
                 </button>
               }
-            />
-            <Avatar
-              name={session?.identity.name || 'Demo User'}
-              photoURL={session?.identity.photoURL}
-              small
             />
             <ThemeToggle
               appearance={appearance}
@@ -2289,36 +2286,17 @@ export default function App({ onReady }: { onReady: () => void }) {
                       />
                     </div>
                   </details>
-                  <div
-                    className="stage-tabs"
-                    role="group"
-                    aria-label="Quick stage filter"
-                  >
-                    {['', ...fieldOptions.values.stage.slice(0, 4)].map((s) => (
-                      <button
-                        key={s}
-                        className={stage === s ? 'active' : ''}
-                        aria-pressed={stage === s}
-                        onClick={() => setStage(s)}
-                      >
-                        {s || 'All leads'}
-                      </button>
-                    ))}
-                  </div>
                   <section className="panel leads-table">
                     {loading && !visibleLeads.length ? (
                       <Loading />
                     ) : visibleLeads.length ? (
-                      <LeadBatchEditor
+                      <WorksheetLeads
+                        assignees={assignees}
                         key={leadQueryKey}
-                        canEdit={!compactLeads && !!can('leads:edit')}
-                        canAssign={!!can('assignments:write')}
                         stageBusy={mutationBusy}
                         onStageChange={can('leads:edit')
                           ? (lead, value) => void leadAction({ stage: value }, lead)
                           : undefined}
-                        request={request}
-                        onDone={() => void load()}
                         config={fieldOptions}
                         scores={leadScores}
                         showScores={canUseIntelligence}
@@ -2999,6 +2977,8 @@ export default function App({ onReady }: { onReady: () => void }) {
                           {routeLeadId && leadTab === 'files' ? (
                             <LeadFiles
                               key={'files:' + selected.id}
+                              photoId={selected.photoId}
+                              onPhotoChanged={()=>void refresh()}
                               leadId={selected.id}
                               request={request}
                               demo={demo}
@@ -3155,7 +3135,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                   className="panel tasks-panel"
                   aria-label={`${taskFilter} tasks`}
                 >
-                  <div className="task-list-context">
+                  <div className="table-topline"><div className="task-list-context">
                     <Clock size={14} aria-hidden="true" />
                     <span>Times in {timezone}</span>
                     {taskWindow && taskFilter === 'Completed' && !demo ? <>
@@ -3166,14 +3146,12 @@ export default function App({ onReady }: { onReady: () => void }) {
                       }}>Show all completed tasks</button>
                     </> : null}
                   </div>
-                  <div className="task-list-head" aria-hidden="true">
-                    <span /><span>Task</span><span>Lead</span><span>Responsible</span><span>Due</span><span>Actions</span>
-                  </div>
+                  {tasksTable.toolbar}</div>
                   {loading && !visibleTasks.length ? (
                     <Loading />
                   ) : visibleTasks.length ? (
-                    visibleTasks.map((t) => (
-                      <TaskRow
+                    tasksTable.render(tasksTable.sorted(visibleTasks,(t,key)=>key==='lead'?(t.lead || data.leads.find(l=>l.id===t.leadId))?.name:key==='responsible'?t.responsible?.name:key==='dueAt'?t.dueAt:t.title).map((t) => (
+                      <TaskRow columns={tasksTable.columns}
                         key={t.id}
                         task={t}
                         lead={t.lead || data.leads.find((l) => l.id === t.leadId)}
@@ -3195,7 +3173,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                         canComplete={demo || !!t.canManage}
                         disabled={mutationBusy}
                       />
-                    ))
+                    )))
                   ) : (
                     <Empty title="A little breathing room.">
                       {nextCursor ? "No accessible tasks in this page. Load more to keep checking." : "Your "+taskFilter.toLowerCase()+" accessible tasks will appear here."}
@@ -3708,6 +3686,7 @@ export default function App({ onReady }: { onReady: () => void }) {
         </div>
       </Modal>
     </div>
+    </LeadAppearanceProvider></TableOwner.Provider>
   );
 }
 

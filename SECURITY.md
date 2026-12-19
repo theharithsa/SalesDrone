@@ -185,3 +185,7 @@ into support tickets, monitoring, analytics or screenshots. Replace a suspected
 leak or revoke it in Calendar. Existing copies may persist in third-party
 calendars. Pre-production requires verified log routing before activation.
 See the [privacy gate](docs/observability.md#calendar-link-verification).
+
+## Workspace tables and lead data
+
+KYC, billing documents and photos share existing lead file permissions. Confirm every reader is authorized for the document before uploading it. Categories do not restrict visibility. No public photo URL is issued.

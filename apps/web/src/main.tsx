@@ -78,3 +78,4 @@ import './material/login.css';
 
 import './material/personalization.css';
 import './material/book.css';
+import './material/workspace-table.css';

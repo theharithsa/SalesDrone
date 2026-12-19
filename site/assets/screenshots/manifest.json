@@ -938,5 +938,75 @@
     "capturePixels": "390 x 844",
     "version": "2.20.0",
     "review": "Reviewed fictional Calendar preview. No credentials, external calendars or customer data."
+  },
+  {
+    "file": "workspace-leads-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "849179eb71422d38a0e152f2fe2257751aa57dd70ddbc01fa30af32ed408ac34",
+    "capturedAt": "2026-12-19T08:24:20.558Z",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1440 x 900",
+    "version": "2.20.0",
+    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+  },
+  {
+    "file": "workspace-columns-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "a389b09336840b663d140b57ec09d5928163b1fc483b3d4dda25b79126e43a12",
+    "capturedAt": "2026-12-19T08:24:21.959Z",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1440 x 900",
+    "version": "2.20.0",
+    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+  },
+  {
+    "file": "mobile-columns-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "833dfb769a9d8ed2c839349f38b6ca659d8ccbe61dceb36353c79e6f1dbc8b7e",
+    "capturedAt": "2026-12-19T08:24:23.178Z",
+    "viewport": "375 x 812 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "375 x 812",
+    "version": "2.20.0",
+    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+  },
+  {
+    "file": "workspace-tasks-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "4598771138eeb77e38520a416b3af979af0cab38d2cb5067e600b57b28cd4304",
+    "capturedAt": "2026-12-19T08:24:35.570Z",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1440 x 900",
+    "version": "2.20.0",
+    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+  },
+  {
+    "file": "workspace-companies-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "c603069a93dc592f8eb508da53b9d926c743823863eb072701d928747919a4b6",
+    "capturedAt": "2026-12-19T08:24:32.420Z",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1440 x 900",
+    "version": "2.20.0",
+    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+  },
+  {
+    "file": "mobile-leads-table-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "9477df4306d3a7fc1740f3c22799344253310ce9fa3c16fe6c1ac2221889d72e",
+    "capturedAt": "2026-12-19T08:24:24.529Z",
+    "viewport": "375 x 812 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "375 x 812",
+    "version": "2.20.0",
+    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+  },
+  {
+    "file": "mobile-tasks-table-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "df1c299bc808a26b6a5dec7473e7a6b97488f8789e57e54f2554b6766e82a2f1",
+    "capturedAt": "2026-12-19T08:24:36.707Z",
+    "viewport": "375 x 812 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "375 x 812",
+    "version": "2.20.0",
+    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
   }
 ]

@@ -32,3 +32,7 @@ its asynchronous reload. Opening a different lead starts at All activity.
 ## API and deployment hardening (2.3.1)
 
 Binary PUT admission initializes the attachments:write PAT requirement before authorization and body parsing. Tokens with only attachments:read cannot upload/remove bytes. Emulator integration covers token reservation, upload and download against real Auth/Firestore/Storage, with direct-client Storage denial retained.
+
+## Workspace tables and lead data
+
+Choose Document, KYC, Billing or Lead photo in Files. Categories organize files. All categories inherit the lead file access policy. The web client crops photos to a 256 × 256 JPEG. The photo reservation accepts up to 128 KiB. Only a completed upload becomes active. Removing that file restores the lead icon.

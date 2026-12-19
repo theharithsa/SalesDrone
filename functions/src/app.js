@@ -95,6 +95,7 @@ import {
 } from './scoring.js';
 import { dashboardSnapshot, dashboardBrief } from './dashboard.js';
 import { queueLeadNotification, notificationVisible } from './notifications.js';
+import {updateReferences} from './choice-references.js';
 import { CHOICE_RENAME_PATH, readChoiceRename, startChoiceRename } from './field-choice-rename.js';
 import {
   readFieldOptions,
@@ -102,7 +103,6 @@ import {
   validateCustomValues,
   assertFieldOption,
   FieldOptionsPatch,
-  FIELD_SETTINGS_PATH,
 } from './field-options.js';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -1215,14 +1215,14 @@ export function createApp({
         throw new AppError(409, 'CHOICE_RENAME_PENDING', 'Wait for the current choice rename before editing field settings.');
       const updated = {
         version: current.version + 1,
-        ...mergeFieldSettings(current, input),
+        ...structuredClone(mergeFieldSettings(current, input)),
         updatedAt: now(),
         updatedByUid: m.uid,
       };
-      const choiceRename = input.renameChoice
-        ? await startChoiceRename(tx, current, updated, input.renameChoice, uid(), now())
-        : null;
-      tx.set(FIELD_SETTINGS_PATH, updated);
+      if (input.renameChoice) startChoiceRename(current,updated,input.renameChoice);
+      const renamed = await updateReferences(tx,current,updated,input.renameChoice);
+      const choiceRename = renamed ? {status:'Completed',updatedLeads:0} : null;
+      if (renamed) tx.set(CHOICE_RENAME_PATH,{...choiceRename,id:uid(),completedAt:now()});
       return choiceRename ? { ...updated, choiceRename } : updated;
     });
   });
@@ -2278,7 +2278,7 @@ export function createApp({
       const names=new Map(owners.map((id,i)=>[id,typeof members[i]?.name==='string'&&!members[i].name.includes('@')?members[i].name:'Member unavailable']));
       return {...result,items:rows.map(t=>{
         const l=leads.get(t.leadId),own=t.recipientUid===req.member.uid&&req.member.capabilities.includes('tasks:write');
-        return {...t,lead:l?{id:l.id,name:l.name,company:l.company||'',avatarId:leadAvatarId(l)}:null,responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},canManage:t.leadId?req.member.capabilities.includes('leads:edit'):own,canEditOwn:own,...(t.leadId?{sharedLeadContext:t.leadId}:{})};
+        return {...t,lead:l?{id:l.id,name:l.name,company:l.company||'',...(l.photoId?{photoId:l.photoId}:{}),avatarId:leadAvatarId(l)}:null,responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},canManage:t.leadId?req.member.capabilities.includes('leads:edit'):own,canEditOwn:own,...(t.leadId?{sharedLeadContext:t.leadId}:{})};
       })};
     }
     const filters = [['recipientUid', '==', req.member.uid]];
@@ -2299,7 +2299,7 @@ export function createApp({
         );
         return { ...result, items: items.map(t => {
           const lead = leads.get(t.leadId);
-          return {...t, lead: lead ? {id: t.leadId, name: lead.name, company: lead.company || '', avatarId: leadAvatarId(lead)} : null};
+          return {...t, lead: lead ? {id: t.leadId, name: lead.name, company: lead.company || '', ...(lead.photoId?{photoId:lead.photoId}:{}), avatarId: leadAvatarId(lead)} : null};
         }) };
       },
     );

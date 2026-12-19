@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import {useWorkspaceTable,TableCells} from '../components/WorkspaceTable';
 import { Building2, Plus, Search } from 'lucide-react';
 import WorkspacePageHeader from '../components/WorkspacePageHeader';
 import { ErrorMessage } from '../components/UI';
@@ -15,6 +16,7 @@ export default function CompaniesPage({ request, refreshKey, hidden, demoLeads, 
   onLeads: (name: string) => void;
   onAdd?: (name: string) => void;
 }) {
+  const table=useWorkspaceTable('companies',onAdd?[['name','Company'],['actions','Actions']]:[['name','Company']],'name');
   const [draft, setDraft] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState<Page>({ items: [], nextCursor: null });
@@ -74,11 +76,13 @@ export default function CompaniesPage({ request, refreshKey, hidden, demoLeads, 
         <button className="button" type="submit"><Search size={16} />Search</button>
       </form>
       <div className="panel company-directory" aria-busy={busy} data-dtrum-mask="" data-dt-mask="">
-        {page.items.map(company => <div className="company-row" key={company.key}>
-          <Building2 size={20} aria-hidden="true" />
-          <button className="text-button company-name" onClick={() => onLeads(company.name)}>{company.name}</button>
-          {onAdd && <button className="button" aria-label={'Add lead to ' + company.name} onClick={() => onAdd(company.name)}><Plus size={16} />Add lead</button>}
-        </div>)}
+        {table.toolbar}
+        {table.render(table.sorted(page.items,c=>c.name).map(company=><tr key={company.key}>
+            <TableCells columns={table.columns} cells={{
+              name:<button className="text-button company-name" title={company.name} onClick={()=>onLeads(company.name)}><Building2 size={17}/>{company.name}</button>,
+              actions:onAdd && <button className="button" aria-label={'Add lead to '+company.name} onClick={()=>onAdd(company.name)}><Plus size={16}/>Add lead</button>
+            }}/>
+          </tr>))}
         {!busy && !error && !page.items.length && <p>{search ? 'No companies match this name.' : 'Companies appear here when you add a company name to a lead.'}</p>}
         {busy && <p role="status">Loading companies…</p>}
         <ErrorMessage error={error} />

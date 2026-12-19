@@ -46,7 +46,7 @@ and the route handler in [app.js](../../functions/src/app.js) when changing an A
 
 leads, dedupeKeys, requests, leadTransitions, activities, tasks, reminderDeliveries, auditEvents; creation and assignment can enqueue recipient notifications.
 
-- Normalize contact values without discarding original input; Manual browser creation requires phone and date and permits an empty name. Scoped PAT creation and legacy/import review retain their compatible contact rules. Duplicate overrides must be intentional.
+- Lead choices resolve centrally. Preserve raw contact input, phone-first import review, existing legacy contacts and explicit duplicate overrides. Manual creation needs phone and date. Name is optional.
 - Keep stage, call outcome, legacy status and disposition distinct. Archive retains records; the scoped Settings archive browser is read-only and restore is not implemented (#4).
 - Use expectedVersion, reauthorize idempotent replays, and preserve contact-key ownership. Admins with assignment permission may assign new leads to an eligible member.
 - Do-not-contact and needsReview suppress outreach, while administrative tasks can remain. Assignment changes invalidate old inference and delivery eligibility. Archive and reassignment currently cancel all pending tasks; outreach-only behavior is an unresolved policy (#15/#21).

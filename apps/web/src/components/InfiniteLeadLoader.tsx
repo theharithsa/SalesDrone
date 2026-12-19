@@ -29,15 +29,19 @@ export default function InfiniteLeadLoader({
       !('IntersectionObserver' in window)
     )
       return;
+    // When rows have their own scrollport, the footer stays in view. Observe
+    // the final row so a stationary browser does not drain every cursor.
+    const viewport = marker.current.closest('.leads-table')?.querySelector('.table-viewport');
+    const last = viewport?.querySelector('tbody tr:last-child');
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting || attempted.current === cursor) return;
         attempted.current = cursor;
         action.current();
       },
-      { rootMargin: '0px 0px 300px 0px' },
+      { root: last ? viewport : null, rootMargin: '0px 0px 300px 0px' },
     );
-    observer.observe(marker.current);
+    observer.observe(last || marker.current);
     return () => observer.disconnect();
   }, [autoLoad, cursor, busy, error]);
   return (

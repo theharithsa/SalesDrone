@@ -73,7 +73,7 @@ export const CustomField = z
   });
 const choiceName = z.string().trim().min(1).max(100);
 export const ChoiceRename = z.object({
-  fieldId: z.string().regex(/^cf_[a-z0-9_]{1,60}$/),
+  fieldId: z.union([z.string().regex(/^cf_[a-z0-9_]{1,60}$/),z.enum(Object.keys(DEFAULT_FIELD_OPTIONS).filter(key=>key!=='countryCode'))]),
   from: choiceName,
   to: choiceName,
 }).strict();

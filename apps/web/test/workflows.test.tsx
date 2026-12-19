@@ -9,7 +9,7 @@ import userEvent from "@testing-library/user-event";
 import LeadBlade from "../src/components/LeadBlade";
 import LeadFilters from "../src/components/LeadFilters";
 import MobileLeadFilters from "../src/components/MobileLeadFilters";
-import LeadBatchEditor from "../src/features/LeadBatchEditor";
+import WorksheetLeads from "../src/components/WorksheetLeads";
 import ImportPage from "../src/features/ImportPage";
 import { defaultFieldOptions as config } from "../src/lib/field-options";
 import type { Lead } from "../src/lib/types";
@@ -144,61 +144,42 @@ describe("lead filters", () => {
     expect(apply).toHaveBeenCalledWith({ ...applied, searchField: "all", stage: "" });
   });
 });
-describe("batch editor", () => {
-  it("requires reviewed changes and invalidates review when the edit changes", async () => {
-    const user = userEvent.setup();
-    const request = vi.fn(async () => ({
-      count: 1,
-      changedCount: 1,
-      items: [
-        {
-          id: lead.id,
-          name: lead.name,
-          changed: true,
-          before: { stage: "New" },
-          after: { stage: "Won" },
-        },
-      ],
-    }));
-    render(
-      <LeadBatchEditor
-        leads={[lead]}
-        config={config}
-        scores={{}}
-        selectedId={null}
-        onSelect={vi.fn()}
-        request={request}
-        onDone={vi.fn()}
-        canEdit
-        canAssign={false}
-      />,
-    );
-    await user.click(screen.getByLabelText("Select loaded leads"));
-    await user.click(screen.getByRole("button", { name: "Batch edit" }));
-    const dialog = screen.getByRole("dialog");
-    const apply = within(dialog).getByRole("button", {
-      name: "Apply reviewed changes",
-    });
-    expect(apply).toBeDisabled();
-    await user.selectOptions(
-      within(dialog).getByLabelText("New Sales stage"),
-      "Won",
-    );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Preview changes" }),
-    );
-    await waitFor(() => expect(apply).toBeEnabled());
-    expect(request).toHaveBeenCalledWith("/leads/batch/preview", "POST", {
-      items: [{ id: lead.id, expectedVersion: 3 }],
-      changes: { stage: "Won" },
-    });
-    await user.selectOptions(
-      within(dialog).getByLabelText("New Sales stage"),
-      "Working",
-    );
-    expect(apply).toBeDisabled();
+describe('workspace columns',()=>{
+  it('sorts loaded rows, resizes from the keyboard and discards cancelled changes', async ()=>{
+    const user=userEvent.setup();
+    const {container}=render(<WorksheetLeads leads={[{...lead,id:'z',name:'Zara'},{...lead,id:'a',name:'Ari'}]} config={config} selectedId={null} onSelect={vi.fn()}/>);
+    const name=container.querySelector('th[data-field=name]')!;
+    await user.click(name.querySelector('button')!);
+    expect(container.querySelector('tbody tr')?.textContent).toContain('Ari');
+    const handle=name.querySelector<HTMLElement>('[role=slider]')!;
+    const first=Number(handle.getAttribute('aria-valuenow'));
+    handle.focus(); await user.keyboard('{ArrowRight}');
+    expect(Number(handle.getAttribute('aria-valuenow'))).toBe(first+16);
+    await user.keyboard('{Enter}');
+    expect(Number(handle.getAttribute('aria-valuenow'))).toBe(first);
+    const trigger=screen.getByRole('button',{name:/hidden columns/});
+    await user.click(trigger);
+    await user.click(screen.getByRole('button',{name:'Hide all'}));
+    await user.keyboard('{Escape}');
+    expect(container.querySelector('th[data-field=stage]')).toBeTruthy();
+    expect(document.activeElement).toBe(trigger);
+  });
+  it('can hide, reorder and restore columns without enabling batch changes', async ()=>{
+    const user=userEvent.setup();
+    const {container}=render(<WorksheetLeads leads={[lead]} config={config} selectedId={null} onSelect={vi.fn()}/>);
+    expect(screen.queryByText('Batch edit')).toBeNull();
+    await user.click(screen.getByRole('button',{name:/hidden columns/}));
+    await user.click(screen.getByRole('button',{name:/Show Company/i}));
+    await user.click(screen.getByRole('button',{name:/Move Company.* up/i}));
+    await user.click(screen.getByRole('button',{name:'Apply'}));
+    expect(container.querySelector('th[data-field="company"]')).toBeTruthy();
+    await user.click(screen.getByRole('button',{name:/hidden columns/}));
+    await user.click(screen.getByRole('button',{name:'Reset to default'}));
+    await user.click(screen.getByRole('button',{name:'Apply'}));
+    expect(container.querySelector('th[data-field="company"]')).toBeNull();
   });
 });
+
 describe("import mapping", () => {
   it("maps CSV columns and requires validation before committing", async () => {
     const user = userEvent.setup(),

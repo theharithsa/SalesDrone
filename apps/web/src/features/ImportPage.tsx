@@ -8,7 +8,7 @@ import { unmatchedImportFields, resolveImportFields, fieldNameKey } from '../lib
 import ImportReviewPanel from './ImportReviewPanel';
 import { readStored, writeStored, removeStored } from '../lib/browser-storage';
 import { matchStage } from '../../../../functions/src/stage-match.js';
-import { isCommentHeader, mapImportRows, matchWorkbookColumns, importColumns as columns } from '../lib/import-mapping';
+import { templateHeaders, isCommentHeader, mapImportRows, matchWorkbookColumns, importColumns as columns } from '../lib/import-mapping';
 import {
   defaultFieldOptions,
   FieldOptions,
@@ -29,7 +29,8 @@ import {
 import { Entity } from '../lib/types';
 import { ErrorMessage } from '../components/UI';
 type Sheet = { name: string; rows: string[][]; report?: boolean; fieldKeys?: string[] };
-function csvParse(text: string) {
+export function csvParse(text: string) {
+  text=text.replace(/^\uFEFF/,'');
   const rows: string[][] = [];
   let row: string[] = [],
     cell = '',
@@ -60,16 +61,9 @@ function csvParse(text: string) {
     throw Error('Use at most 5,000 data rows and 40 columns.');
   return rows;
 }
-export function downloadTemplate() {
-  const headers = [
-    ...Object.keys(columns),
-    'Initial discussion',
-    'First follow-up',
-    'Second follow-up',
-    'Third follow-up',
-    'Fourth follow-up',
-  ].join(',');
-  const blob = new Blob([headers + '\n'], { type: 'text/csv;charset=utf-8;' });
+export function downloadTemplate(config: FieldOptions = defaultFieldOptions) {
+  const headers = templateHeaders(config).join(',');
+  const blob = new Blob(['\uFEFF'+headers + '\r\n'], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'SalesDrone-enquiry-template.csv';
@@ -364,7 +358,7 @@ export default function ImportPage({
         actions={
           <div className="title-actions">
             {!demo ? <Button label="View history" href="#import-job-history" /> : null}
-            <Button label="Get template" onClick={downloadTemplate} icon={<Download size={16} aria-hidden="true" />} />
+            <Button label="Get template" onClick={() => downloadTemplate(config)} icon={<Download size={16} aria-hidden="true" />} />
           </div>
         }
       />
@@ -444,10 +438,17 @@ export default function ImportPage({
                 ) : null}
               </div>
             </div>
+            {!sheets.length && <div className="import-tips">
+              <div><strong>Adding leads?</strong><p>Get the template. Use one mobile per row, format numbers as text and enter dates as YYYY-MM-DD.</p></div>
+              <div><strong>Updating leads?</strong><p>Use Export Excel from Leads. Keep the ID and version together. A blank cell keeps the saved value.</p></div>
+              <div><strong>Matching contacts</strong><p>Different mobiles can share a name. We use email only when the mobile is blank. Review changes before saving.</p></div>
+            </div>}
           </section>
         </>
       ) : null}
       <ErrorMessage error={error} />
+      {invalidCells && <p role="alert" className="error-message">Replace formulas and links with values in worksheet rows {populatedRows.filter(({row})=>row.some(unsafeCell)).slice(0,12).map(r=>r.sourceRow).join(', ')}.</p>}
+      {missingStage && <p role="alert">Choose a sales stage for each unmatched value below before validating.</p>}
       {sheet && !job ? (
         <section className="panel">
           <div className="section-heading">
@@ -524,8 +525,7 @@ export default function ImportPage({
             </select>
           </label>
           <p className="field-hint">
-            Exact name and phone matches can identify updates. Partial matches
-            require review. Blank cells leave saved values unchanged. Existing
+            We match by mobile number, including the country code. Names can repeat. With no phone, we check email. Exported lead IDs take priority. Blank cells leave saved values unchanged. Existing
             history and contact restrictions stay intact.
           </p>
           {sourceImportId ? (

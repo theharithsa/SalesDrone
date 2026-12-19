@@ -173,6 +173,7 @@ schemas.Attachment = {
     id: { type: 'string' },
     leadId: { type: 'string' },
     name: { type: 'string' },
+    category: {type:'string', enum:['document','kyc','billing','photo']},
     size: { type: 'integer', maximum: 8388608 },
     contentType: { type: 'string' },
     state: { type: 'string', enum: ['Pending', 'Ready'] },
@@ -430,6 +431,7 @@ schemas.Lead = object(
   {
     ...schemas.LeadInput.properties,
     avatarId,
+    photoId: {type:['string','null'], description:'Private lead photo attachment. Retrieve through authenticated attachment content.'},
     id: string,
     version: integer,
     assignedToUid: { type: ['string', 'null'] },
@@ -462,7 +464,7 @@ schemas.Task = object({
   changeHistory: {type:'array',maxItems:100,items:{type:'object',properties:{
     action:{type:'string',enum:['Rescheduled','Completed','Reopened']},comment:{type:'string',maxLength:500},actorUid:string,createdAt:instant,
   },required:['action','comment','actorUid','createdAt']}}, updatedAt: instant,
-  lead: {type: ['object', 'null'], description: 'Task list only: current authorized linked lead summary, independent of the loaded lead page. Null for personal reminders.', required: ['id', 'name', 'company'], additionalProperties: false, properties: {id: string, name: string, company: string, avatarId}},
+  lead: {type: ['object', 'null'], description: 'Task list only: current authorized linked lead summary, independent of the loaded lead page. Null for personal reminders.', required: ['id', 'name', 'company'], additionalProperties: false, properties: {id: string, name: string, company: string, avatarId, photoId:{type:['string','null']}}},
   ...schemas.TaskInput.properties,
   id: string,
   leadId: { type: ['string', 'null'] },
@@ -1347,7 +1349,7 @@ for (const e of endpoints) {
         },
       },
     };
-  if (e.url === '/field-options') operation.description += ' The active Product dropdown uses multi-select. Legacy single values remain readable. Admins can submit renameChoice with expectedVersion to replace an existing choice on all matching active and archived leads. Pending renames complete in bounded batches. Another field settings write while a rename is pending returns 409 CHOICE_RENAME_PENDING.';
+  if (e.url === '/field-options') operation.description += ' The active Product dropdown uses multi-select. Legacy single values remain readable. Admins can submit renameChoice with expectedVersion to replace an existing choice on all matching active and archived leads. Renames update a central label. The physical write count can be zero. Only legacy pending jobs run in batches. Another field settings write while a rename is pending returns 409 CHOICE_RENAME_PENDING.';
   if (e.url.endsWith('/restore')) operation.description += ' Restore an accessible archived lead using expectedVersion. Retains suppression, assignment and shared contact ownership. Conflicting newly acquired contacts return DUPLICATE. Atomically records an actor-attributed restore activity and lifecycle event. Cancelled outreach is never rescheduled.';
   if (e.url.endsWith('/archive')) operation.description += ' The first archive transition atomically records an actor-attributed Lead archived activity. Repeating with the current archived version returns OK without another activity. Only Pending outreach tasks are cancelled; administrative tasks retain their state.';
   if (e.url.endsWith('/archive') || e.url.endsWith('/restore'))
@@ -1558,7 +1560,7 @@ const spec = {
   openapi: '3.1.0',
   info: {
     title: 'SalesDrone by AvinyaTech API',
-    version: '1.47.0',
+    version: '1.48.0',
     description:
       'Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data.',
   },

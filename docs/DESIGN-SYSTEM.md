@@ -137,8 +137,7 @@ follows the actual resizable blade/full-page width, independently of the viewpor
 
 The actual `.leads-table` section is the grid item and spans all columns. Test its
 width against the grid content box; no page overflow alone does not prove the
-layout fills available space. Phone cards align identity, company and score across the full row. Batch editing
-and its checkboxes are available on wider screens.
+layout fills available space. Use one semantic table at every width in the standard workspace. Keep the first column pinned by default. Horizontal overflow stays inside the table. Test touch, keyboard resizing, narrow screens, long labels, actions at the last row and the column picker. The account button opens an overlay for secondary actions.
 
 Below 768 CSS pixels, the title actions include separate search and filter icons.
 Search opens with input focus. Filters include stage and use explicit Apply, Cancel

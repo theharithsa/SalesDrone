@@ -193,15 +193,13 @@ Personal desktop display zoom lives in Settings → Appearance & time. The compa
 
 ![Compact lead identity, score, stage and assignment. Fictional demo only.](site/assets/screenshots/journey-demo.jpg?sha=b0ac59a1ad45)
 
-Batch edit up to 25 explicitly selected leads with a before/after review and atomic version checks. Lead pages now include a Files tab for private Firebase Storage attachments, with upload progress, retry and forced downloads. See [file architecture](docs/ATTACHMENTS.md) and [the product handbook](docs/PRODUCT-GUIDE.md).
+### Compare leads and follow-ups
 
-### Review a batch. Keep its files with the lead.
+Choose visible fields, reorder columns and resize them in Leads, Companies and Tasks. On a phone, swipe across the table while keeping the first column visible. Open the account menu at the bottom of the sidebar for Settings. Lead photos and categorized documents live under Files. See [file access](docs/ATTACHMENTS.md) and the [product handbook](docs/PRODUCT-GUIDE.md).
 
-Select loaded leads, preview shared changes and apply the reviewed batch. Open a lead’s Files tab for private Firebase Storage attachments.
+![SalesDrone lead table with fictional customers](site/assets/screenshots/workspace-leads-demo.jpg)
 
-![Batch edit dialog with fictional lead selections; no changes applied](site/assets/screenshots/batch-edit-demo.jpg)
-
-![Fictional lead Files tab in its empty state](site/assets/screenshots/lead-files-demo.jpg)
+![Arrange and show columns on a phone](site/assets/screenshots/mobile-columns-demo.jpg)
 
 ### Clearer tasks and observable releases
 
