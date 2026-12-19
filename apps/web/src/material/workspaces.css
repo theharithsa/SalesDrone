@@ -2774,11 +2774,11 @@ input[type='tel'] {
   .task-calendar-link.button { display: inline-flex; margin-inline-start: auto; }
   .task-state-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
   .task-state-tabs button {
-    position: relative;
     border: none; padding: 4px 0 12px; color: var(--muted); background: none;
     border-bottom: 2px solid transparent; font-weight: 550;
   }
   .task-state-tabs button[aria-pressed=true] { color: var(--accent); }
+  .task-state-tabs button { position: relative; }
   .task-state-tabs .selection-ink { inset: auto 0 -2px; height: 2px; }
   .tasks-page .task-list-toolbar > .query-bar { display: none; }
   .task-search { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; }
