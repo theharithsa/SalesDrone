@@ -97,7 +97,7 @@ export function Modal({
   description?: string;
   children: ReactNode;
   wide?: boolean;
-  placement?: 'editor' | 'account';
+  placement?: 'editor';
   returnFocusRef?: { current: HTMLElement | null };
   initialFocusRef?: { current: HTMLElement | null };
 }) {

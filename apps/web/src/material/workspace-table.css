@@ -1,27 +1,6 @@
-.app-shell .sidebar-bottom {
-  padding: 6px 0;
-}
-button.sidebar-profile {
-  width: 100%;
-  text-align: left;
-  padding-block: 12px;
-  margin: 0;
-  background: none;
-  color: inherit;
-}
-button.sidebar-profile:hover,
 .column-picker li:hover,
 .workspace-table tr:hover td {
   background: var(--md-sys-color-surface-container-low);
-}
-.account-actions {
-  display: grid;
-  gap: 4px;
-}
-.account-actions small {
-  color: var(--muted);
-  border-top: 1px solid var(--line);
-  padding: 14px 12px 0;
 }
 .table-tools,
 .column-actions,
@@ -115,13 +94,9 @@ button.sidebar-profile:hover,
     padding-inline: 10px;
   }
 }
-.workspace-table th button,
-button.sidebar-profile {
+.workspace-table th button {
   border: 0;
   cursor: pointer;
-}
-button.sidebar-profile {
-  border-top: 1px solid var(--line);
 }
 .column-picker .column-actions label input[type='search'] {
   padding-inline-start: 36px;

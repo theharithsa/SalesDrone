@@ -782,33 +782,7 @@
 /* A single navigation surface owns taps, scrolling and keyboard focus on phones. */
 @media (max-width: 599.99px) {
   body:has(.sidebar.mobile-open) { overflow: hidden; }
-  .mobile-account {
-    min-width: 0;
-    padding-inline: 4px;
-    overflow-wrap: anywhere;
-  }
-  .mobile-account-bar,
-  .mobile-account-identity {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .mobile-account-bar { justify-content: space-between; }
-  .mobile-account h2 { margin: 20px 12px 12px; }
-  .mobile-account-identity {
-    padding: 12px;
-    border-radius: 14px;
-    background: var(--md-sys-color-surface-container-low);
-    margin-bottom: 12px;
-  }
-  .mobile-account-identity > div { min-width: 0; }
-  .mobile-account-identity small {
-    display: block;
-    margin-top: 2px;
-    color: var(--muted);
-  }
-  .mobile-account .account-actions { grid-template-columns: minmax(0, 1fr); }
-  .mobile-account .account-actions .nav-item { min-height: 48px; }
+
 }
 
 @media (min-width: 900px) and (pointer: fine) {
@@ -832,5 +806,94 @@
   @media (min-width: 1200px) {
     .desktop-rail-toggle.icon-button { display: inline-flex; }
     .app-shell:not(.sidebar-collapsed) .sidebar { padding-inline: 12px; }
+  }
+}
+
+/* Account commands stay attached to the dock. They do not own a modal layer. */
+/* Keep the status message behind the drawer and desktop account actions. */
+.sidebar:is(.mobile-open, :has(.account-actions)) ~ .toast {
+  z-index: 28;
+}
+.sidebar .sidebar-bottom {
+  position: relative;
+  padding: 6px 0 0;
+  gap: 0;
+}
+.sidebar button.sidebar-profile {
+  margin: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  min-height: max(40px, var(--md-touch-target, 0px));
+  text-align: start;
+  background: transparent;
+  color: var(--text);
+}
+.sidebar-profile > svg { color: var(--muted); flex: none; }
+.sidebar-profile small { margin: 0; }
+.sidebar button.sidebar-profile:is(:hover, [aria-expanded=true]),
+.account-action:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.account-actions {
+  position: fixed;
+  inset-inline-start: var(--nav-width);
+  bottom: 8px;
+  display: grid;
+  width: 264px;
+  max-height: calc(100dvh / var(--interface-scale, 1) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  box-shadow: 0 3px 16px #11182720, 0 1px 3px #1118270a;
+}
+.account-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  min-height: max(32px, var(--md-touch-target, 0px));
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-decoration: none;
+  text-align: start;
+  color: var(--text);
+  font-size: var(--md-type-label);
+  line-height: 1.4286;
+  font-weight: 500;
+}
+.account-action svg { color: var(--muted); flex: none; }
+.account-action:focus-visible { outline-offset: -2px; }
+.account-actions small {
+  padding: 7px 12px 3px;
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--md-type-caption);
+}
+@media (min-width: 600px) {
+  .sidebar-collapsed .sidebar-profile > svg { display: none; }
+}
+@media (min-width: 600px) and (max-width: 1199.99px) {
+  .sidebar-profile > svg, .account-actions .desktop-only { display: none; }
+}
+@media (max-width: 599.99px) {
+  .sidebar:has(.account-actions) #navigation-manage .nav-item[aria-label="Settings"] { display: none; }
+  .sidebar:has(.account-actions) .navigation-group:has(#navigation-manage > :only-child) { display: none; }
+  .sidebar .account-actions {
+    position: static;
+    grid-row: 1;
+    width: 100%;
+    max-height: calc(100dvh / var(--interface-scale, 1) - 104px - env(safe-area-inset-bottom, 0px));
+    padding: 0 0 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 }

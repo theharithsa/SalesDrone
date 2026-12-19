@@ -54,6 +54,7 @@ try {
   assert.ok(await js('document.querySelector(".dashboard-kpis").offsetWidth > document.querySelector(".chart-panel").offsetWidth * 1.8'));
   await page('Companies');
   await grid('Companies');
+  assert.equal(await js('document.querySelector(".company-directory td[data-field=actions] .button").offsetHeight'),24);
   await wait('document.querySelector(".company-directory td[data-field=contactName]")?.textContent.trim().length > 1');
   assert.equal(await js('document.querySelector(".company-directory td[data-field=leadCount]").textContent'), '1');
   await viewport(390,844);
@@ -106,11 +107,40 @@ try {
   await capture('edit');
   assert.ok(await js('Math.abs(document.querySelector(".dialog").getBoundingClientRect().right-innerWidth)<2'));
   await escape();
+  for (const [selector, target] of [
+    ['.detail-edit-button',32], ['.topbar .theme-toggle',32],
+    ['.lead-page-actions .button',32], ['.lead-card-controls .icon-button',24],
+  ]) {
+    assert.equal(await js('document.querySelector('+JSON.stringify(selector)+')?.offsetHeight'), target, selector);
+  }
+  for (const collapsed of [false,true]) {
+    if (collapsed) await click('.desktop-rail-toggle');
+    await click('.sidebar-profile');
+    await capture(collapsed ? 'account-rail' : 'account');
+    assert.ok(await js(`(()=>{
+      const a=document.querySelector('.account-actions');
+      const r=a.getBoundingClientRect(), side=document.querySelector('.sidebar').getBoundingClientRect();
+      const item=a.querySelector('button');
+      return !document.querySelector('[role="dialog"]') && Math.abs(r.left-side.right)<2 &&
+        innerHeight-r.bottom<12 && item.offsetHeight===32 && document.activeElement===item &&
+        item.contains(document.elementFromPoint(r.left+24,r.top+18)) && !document.querySelector('.main-shell').inert;
+    })()`), 'Account controls must sit beside the profile and leave the workspace interactive');
+    await escape();
+    assert.ok(await js('!document.querySelector(".account-actions") && document.activeElement.matches(".sidebar-profile")'));
+    await click('.sidebar-profile');
+    await click('.sidebar-profile');
+    assert.ok(await js('!document.querySelector(".account-actions")'));
+  }
+  await click('.desktop-rail-toggle');
   await click('.sidebar-profile');
-  await capture('account');
-  await escape();
+  await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',x:500,y:15,clickCount:1});
+  await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:500,y:15,clickCount:1});
+  await wait('!document.querySelector(".account-actions")');
   await click('.topbar .theme-toggle');
   await capture('dark-record');
+  await click('.sidebar-profile');
+  await capture('dark-account');
+  await escape();
   await click('.topbar .theme-toggle');
   console.log('Desktop demo review passed');
 } finally { await close(); }

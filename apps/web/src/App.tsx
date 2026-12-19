@@ -1,6 +1,7 @@
 import {LeadAppearanceProvider} from './components/LeadAppearance';
 import { LeadAvatarEditor } from './components/LeadAvatar';
 import { commitLeadAvatar, type AvatarChange } from './lib/lead-avatar-mutation';
+import AccountDock from './components/AccountDock';
 import { Mail } from 'lucide-react';
 import type { EmailTarget, EmailThread } from './features/EmailBetaPage';
 import { normalizeAccent } from './lib/accent';
@@ -88,7 +89,6 @@ import {
   Search,
   ArrowUpRight,
   ChevronRight,
-  ChevronLeft,
   Phone,
   MoreHorizontal,
   Upload,
@@ -205,7 +205,6 @@ export default function App({ onReady }: { onReady: () => void }) {
       | 'call'
       | 'task'
       | 'note'
-      | 'account'
       | 'command'
       | 'edittask'
       | 'deletetask'
@@ -231,7 +230,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     [nextCursor, setNextCursor] = useState<string | null>(null),
     [demoLeadLimit, setDemoLeadLimit] = useState(30),
     [listLoadError, setListLoadError] = useState(false),
-    [drawer, setDrawer] = useState<'navigation' | 'account' | null>(null),
+    [navigationOpen, setNavigationOpen] = useState(false),
     [leadMoreOpen, setLeadMoreOpen] = useState(false),
     [sidebarCollapsed, setSidebarCollapsed] = useState(
       () =>
@@ -295,28 +294,20 @@ export default function App({ onReady }: { onReady: () => void }) {
     () => window.matchMedia('(max-width: 599.99px)').matches,
   );
   const active = guest || !!session;
-  const menu = compact && drawer !== null;
+  const menu = compact && navigationOpen;
   const navigationTrigger = useRef<HTMLElement | null>(null);
-  const profileTrigger = useRef<HTMLButtonElement>(null);
   const drawerClose = useRef<HTMLButtonElement>(null);
-  const accountBack = useRef<HTMLButtonElement>(null);
   function openNavigation(event: React.MouseEvent<HTMLButtonElement>) {
     navigationTrigger.current = event.currentTarget;
-    setDrawer('navigation');
+    setNavigationOpen(true);
   }
   function dismissNavigation() {
-    setDrawer(null);
+    setNavigationOpen(false);
     requestAnimationFrame(() => navigationTrigger.current?.focus({ preventScroll: true }));
   }
-  function backToNavigation() {
-    setDrawer('navigation');
-    requestAnimationFrame(() => profileTrigger.current?.focus());
-  }
   useEffect(() => {
-    if (!compact || !active) return;
-    if (drawer === 'account') accountBack.current?.focus();
-    else if (drawer === 'navigation') drawerClose.current?.focus({ preventScroll: true });
-  }, [compact, drawer, active]);
+    if (menu && active) drawerClose.current?.focus({ preventScroll: true });
+  }, [menu, active]);
   const [compactLeads, setCompactLeads] = useState(
     () => window.matchMedia('(max-width: 767.99px)').matches,
   );
@@ -325,7 +316,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     const leads = window.matchMedia('(max-width: 767.99px)');
     const change = () => {
       setCompact(shell.matches);
-      if (!shell.matches) setDrawer(null);
+      if (!shell.matches) setNavigationOpen(false);
       setCompactLeads(leads.matches);
     };
     shell.addEventListener('change', change);
@@ -591,8 +582,7 @@ export default function App({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     const keyboard = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && menu) {
-        if (drawer === 'account') backToNavigation();
-        else dismissNavigation();
+        dismissNavigation();
         return;
       }
       if (
@@ -605,13 +595,13 @@ export default function App({ onReady }: { onReady: () => void }) {
         )
       ) {
         e.preventDefault();
-        setDrawer(null);
+        setNavigationOpen(false);
         setModal('command');
       }
     };
     window.addEventListener('keydown', keyboard);
     return () => window.removeEventListener('keydown', keyboard);
-  }, [active, menu, drawer]);
+  }, [active, menu]);
   useEffect(() => {
     if (!session || demo) return;
     let off: (() => void) | undefined;
@@ -1411,7 +1401,7 @@ export default function App({ onReady }: { onReady: () => void }) {
   function go(p: Page) {
     if (p === 'notifications') {
       setInboxOpen(true);
-      setDrawer(null);
+      setNavigationOpen(false);
       return;
     }
     listEpoch.current++;
@@ -1422,7 +1412,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     selectedIdRef.current = undefined;
     setRouteLeadId(null);
     setSelected(null);
-    setDrawer(null);
+    setNavigationOpen(false);
     setError('');
     setNextCursor(null);
     window.history.pushState({}, '', `/${p}`);
@@ -1451,7 +1441,7 @@ export default function App({ onReady }: { onReady: () => void }) {
   }
   async function logout() {
     setTaskSearch('');
-    setDrawer(null);
+    setNavigationOpen(false);
     setModal(null);
     try {
       if (!demo) await revokeThisDevice();
@@ -1686,66 +1676,6 @@ export default function App({ onReady }: { onReady: () => void }) {
       </section>}
     />;
   }
-  const accountActions = (
-    <div className="account-actions">
-      {can('tasks:write') ? (
-        <button
-          className="nav-item"
-          aria-label="Set a reminder"
-          title="Set a reminder"
-          onClick={() => {
-            setDrawer(null);
-            setModal('task');
-          }}
-        >
-          <Bell size={19} />
-          <span>Set a reminder</span>
-        </button>
-      ) : null}
-      <button
-        className="nav-item sidebar-collapse-control desktop-only"
-        aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        aria-expanded={!sidebarCollapsed}
-        onClick={() => {
-          setModal(null);
-          setSidebarCollapsed(!sidebarCollapsed);
-          writeStored('localStorage', 'salesdrone.sidebarCollapsed', String(!sidebarCollapsed));
-        }}
-      >
-        {sidebarCollapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
-        <span>{sidebarCollapsed ? 'Expand menu' : 'Collapse menu'}</span>
-      </button>
-      <a
-        className="nav-item documentation-link"
-        href="https://theharithsa.github.io/SalesDrone/product.html"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Documentation"
-        title="Documentation"
-      >
-        <BookOpen size={19} />
-        <span>Documentation</span>
-      </a>
-      <button
-        aria-label="Settings"
-        title="Settings"
-        className={'nav-item ' + (['settings', 'members'].includes(page) ? 'active' : '')}
-        onClick={() => {
-          setModal(null);
-          setDrawer(null);
-          go('settings');
-        }}
-      >
-        <Settings size={19} />
-        <span>Settings</span>
-      </button>
-      <button className="nav-item" onClick={() => void logout()}>
-        <LogOut size={18} /> Sign out
-      </button>
-      <small>AvinyaTech · Avinya Enterprises · v{APP_VERSION}</small>
-    </div>
-  );
   return (
     <TableOwner.Provider value={tableOwner}><LeadAppearanceProvider key={tableOwner} owner={tableOwner}>
     <div
@@ -1758,78 +1688,103 @@ export default function App({ onReady }: { onReady: () => void }) {
       <aside
         className={'sidebar ' + (menu ? 'mobile-open' : '')}
         inert={compact && !menu}
-        aria-label={drawer === 'account' ? 'Account and settings' : 'Workspace navigation'}
+        aria-label="Workspace navigation"
       >
-        {drawer === 'account' ? (
-          <section className="mobile-account">
-            <div className="mobile-account-bar">
-              <button className="text-button" ref={accountBack} onClick={backToNavigation}>
-                <ChevronLeft size={20} /> Back
-              </button>
-              <button className="icon-button" aria-label="Close navigation" onClick={dismissNavigation}>
-                <X size={20} />
-              </button>
+        <div className="sidebar-brand">
+          <Brand />
+          <button
+            className="icon-button mobile-only"
+            aria-label="Close navigation"
+            ref={drawerClose}
+            onClick={dismissNavigation}
+          >
+            <X size={20} />
+          </button>
+        </div>
+        <button
+          aria-label="Quick navigation"
+          title="Quick navigation"
+          className="quick-search"
+          onClick={() => { setNavigationOpen(false); setModal('command'); }}
+        >
+          <Search size={16} />
+          <span>Quick navigation</span>
+          <kbd>⌘ K</kbd>
+        </button>
+        <WorkspaceNavigation page={page} onNavigate={id=>go(id as Page)} admin={!!(admin||demo)} imports={!!importAccess} can={c=>!!can(c)} taskCount={todayTasks.length} unread={inboxHasUnread}/>
+        <AccountDock key={compact ? String(menu) : 'desktop'} compact={compact} profile={<>
+            <Avatar
+              small
+              name={session?.identity.name || 'Demo User'}
+              photoURL={session?.identity.photoURL}
+            />
+            <div>
+              <strong>
+                {demo
+                  ? 'Demo workspace'
+                  : session?.identity.name?.split(' ')[0]}
+              </strong>
+              <small>{demo ? 'Sample data only' : session?.member?.role}</small>
             </div>
-            <h2>Account and settings</h2>
-            <div className="mobile-account-identity">
-              <Avatar small name={session?.identity.name || 'Demo User'} photoURL={session?.identity.photoURL} />
-              <div>
-                <strong>{demo ? 'Demo workspace' : session?.identity.name}</strong>
-                <small>{demo ? 'Sample data only' : session?.member?.role}</small>
-              </div>
-            </div>
-            {accountActions}
-          </section>
-        ) : (
-          <>
-            <div className="sidebar-brand">
-              <Brand />
-              <button
-                className="icon-button mobile-only"
-                aria-label="Close navigation"
-                ref={drawerClose}
-                onClick={dismissNavigation}
-              >
-                <X size={20} />
-              </button>
-            </div>
+          </>}>
+          {can('tasks:write') ? (
             <button
-              aria-label="Quick navigation"
-              title="Quick navigation"
-              className="quick-search"
-              onClick={() => { setDrawer(null); setModal('command'); }}
+              className="account-action"
+              aria-label="Set a reminder"
+              title="Set a reminder"
+              onClick={() => {
+                setNavigationOpen(false);
+                setModal('task');
+              }}
             >
-              <Search size={16} />
-              <span>Quick navigation</span>
-              <kbd>⌘ K</kbd>
+              <Bell size={16} />
+              <span>Set a reminder</span>
             </button>
-            <WorkspaceNavigation page={page} onNavigate={id=>go(id as Page)} admin={!!(admin||demo)} imports={!!importAccess} can={c=>!!can(c)} taskCount={todayTasks.length} unread={inboxHasUnread}/>
-            <div className="sidebar-bottom">
-              <button className="sidebar-profile" aria-label="Account and settings" ref={profileTrigger}
-                aria-haspopup={compact ? undefined : 'dialog'}
-                onClick={() => compact ? setDrawer('account') : setModal('account')}>
-                <Avatar
-                  small
-                  name={session?.identity.name || 'Demo User'}
-                  photoURL={session?.identity.photoURL}
-                />
-                <div>
-                  <strong>
-                    {demo
-                      ? 'Demo workspace'
-                      : session?.identity.name?.split(' ')[0]}
-                  </strong>
-                  <small>{demo ? 'Sample data only' : session?.member?.role}</small>
-                </div>
-              </button>
-            </div>
-          </>
-        )}
+          ) : null}
+          <button
+            className="account-action desktop-only"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!sidebarCollapsed}
+            onClick={() => {
+              setModal(null);
+              setSidebarCollapsed(!sidebarCollapsed);
+              writeStored('localStorage', 'salesdrone.sidebarCollapsed', String(!sidebarCollapsed));
+            }}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            <span>{sidebarCollapsed ? 'Expand menu' : 'Collapse menu'}</span>
+          </button>
+          <a
+            className="account-action documentation-link"
+            href="https://theharithsa.github.io/SalesDrone/product.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Documentation"
+            title="Documentation"
+          >
+            <BookOpen size={16} />
+            <span>Documentation</span>
+          </a>
+          <button
+            aria-label="Settings"
+            title="Settings"
+            className={'account-action ' + (['settings', 'members'].includes(page) ? 'active' : '')}
+            onClick={() => {
+              setModal(null);
+              setNavigationOpen(false);
+              go('settings');
+            }}
+          >
+            <Settings size={16} />
+            <span>Settings</span>
+          </button>
+          <button className="account-action" onClick={() => void logout()}>
+            <LogOut size={16} /> Sign out
+          </button>
+          <small>SalesDrone · v{APP_VERSION}</small>
+        </AccountDock>
       </aside>
-      <Modal placement="account" title="Account and settings" description={session?.identity.name || "Demo workspace"}
-        open={modal==='account'} onClose={()=>setModal(null)} returnFocusRef={profileTrigger}>
-        {accountActions}
-      </Modal>
       {menu ? (
         <div className="mobile-nav-scrim" onClick={dismissNavigation} />
       ) : null}

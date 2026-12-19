@@ -180,12 +180,17 @@
   }
 }
 
-@media (min-width: 900px) and (pointer: fine) {
+@media (min-width: 600px) and (pointer: fine) {
   :root {
     --control-height: max(32px, 2rem);
+    --compact-action: max(24px, 1.5rem);
     --field-height: max(36px, 2.25rem);
     --icon-size: var(--control-height);
-    --control-radius: 7px;
+    --control-radius: 6px;
+  }
+}
+@media (min-width: 900px) and (pointer: fine) {
+  :root {
     --radius: var(--radius-element, 10px);
     --workspace-gutter: clamp(20px, 2vw, 32px);
   }

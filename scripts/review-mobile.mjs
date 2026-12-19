@@ -417,21 +417,24 @@ try {
     })()`);
     assert.ok(end.remaining <= 1 && end.last <= end.drawer, JSON.stringify(end));
     await tap('.sidebar button.sidebar-profile');
-    await wait('!!document.querySelector(".mobile-account")');
+    await wait('!!document.querySelector(".sidebar-bottom .account-actions")');
     assert.ok(await js(`(() => {
-      const back = document.querySelector('.mobile-account-bar button');
-      const r = back.getBoundingClientRect();
-      return !document.querySelector('[role="dialog"]') && document.activeElement === back &&
-        back.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
-    })()`), 'Account actions must be visible and receive input on the same layer');
-    await action('Back');
-    await wait('document.activeElement.matches(".sidebar-profile")');
+      const first = document.querySelector('.account-actions .account-action');
+      const r = first.getBoundingClientRect();
+      const trigger = document.querySelector('.sidebar-profile').getBoundingClientRect();
+      return !document.querySelector('[role="dialog"]') && document.activeElement === first &&
+        first.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2)) &&
+        r.height >= 44 && trigger.bottom <= innerHeight && r.bottom < trigger.top &&
+        !!document.querySelector('.sidebar.mobile-open .navigation-scroll');
+    })()`), 'Account actions must expand inside navigation and receive taps above the visible profile');
+    await tap('.sidebar-profile');
+    await wait('!document.querySelector(".account-actions") && document.activeElement.matches(".sidebar-profile")');
     await tap('.sidebar-profile');
     await action('Close navigation');
     await wait('!document.querySelector(".main-shell").inert && document.activeElement.getAttribute("aria-label")==="Open navigation"');
     await action('Open navigation');
     await tap('.sidebar-profile');
-    await action('Settings');
+    await tap('.account-actions [aria-label=Settings]');
     await wait('!!document.querySelector(".settings-page") && !document.querySelector(".sidebar.mobile-open")');
     evidence.push({case:'mobile-drawer-scrolls-to-footer',width,height,result:'passed'});
   }
@@ -480,7 +483,12 @@ try {
     assert.ok(taskBounds.left >= 0 && taskBounds.right <= 390 && taskBounds.menuRight <= 390 && taskBounds.target >= 44, JSON.stringify({scale,...taskBounds}));
     await action('Open navigation');
     await tap('.sidebar-profile');
-    await action('Settings');
+    assert.ok(await js(`Array.from(document.querySelectorAll('.account-actions .account-action')).every(el => {
+      const r = el.getBoundingClientRect();
+      return !r.width || el.contains(document.elementFromPoint(r.left + r.width/2, r.top + r.height/2));
+    })`), 'Account actions must remain tappable after saving display scale ' + scale);
+    await tap('.account-actions [aria-label=Settings]');
+    await wait('!!document.querySelector(".settings-page") && !document.querySelector(".sidebar.mobile-open")');
     await settingsSection('appearance');
 
   }
