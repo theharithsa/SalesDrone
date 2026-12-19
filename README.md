@@ -175,6 +175,8 @@ Layouts and typography across phones, tablets, laptops and desktops follow the [
 
 ## Reviewed across screen sizes
 
+[Workspace feedback](docs/DESIGN-SYSTEM.md#workspace-feedback) keeps the comment editor steady while you type, preserves a draft on failure and highlights the saved entry. Phone task confirmations open at the bottom. System reduced motion keeps the same actions and status messages.
+
 Workspace type roles use 16px body text, compact table labels and content-width forms while preserving personal font choices. The [v2.0 review](docs/MATERIAL-3-REVIEW.md) records measured layouts from 360 to 1920px, real infinite-scroll behavior, form checks and browser-only verification limits.
 
 ![Desktop lead table with synthetic data and editing available inside opened lead details.](site/assets/screenshots/workspace-leads-demo.jpg)

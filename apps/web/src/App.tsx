@@ -16,6 +16,7 @@ import WorkspaceNavigation, { availableNavigation, navigationPages, type Navigat
 import { teamDemo, demoAssignees } from './lib/team-demo';
 import LeadHeaderContext, { dialNumber } from './components/LeadHeaderContext';
 import TaskRow from './components/TaskRow';
+import { useFeedMotion } from './lib/use-feed-motion';
 import './research.css';
 import LeadFiles from './features/LeadFiles';
 import InfiniteLeadLoader from './components/InfiniteLeadLoader';
@@ -211,9 +212,7 @@ export default function App({ onReady }: { onReady: () => void }) {
       | 'command'
       | 'edittask'
       | 'deletetask'
-      | 'reschedule'
-      | 'complete'
-      | 'reopen'
+      | 'taskchange'
       | 'taskdetail'
       | 'correction'
       | null
@@ -243,6 +242,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     ),
     [mutationBusy, setMutationBusy] = useState(false);
   const [focusedTask, setFocusedTask] = useState<Task | null>(null),
+    [taskAction, setTaskAction] = useState<'reschedule' | 'complete' | 'reopen'>('complete'),
     [taskProposedDue, setTaskProposedDue] = useState<string | undefined>(undefined),
     [selectedActivity, setSelectedActivity] = useState<Entity | null>(null);
   const [fieldOptions, setFieldOptions] =
@@ -1186,7 +1186,7 @@ export default function App({ onReady }: { onReady: () => void }) {
       window.removeEventListener('salesdrone:inbox', onInboxEvent);
     };
   }, [active, demo, session?.identity.uid, session?.member?.version, session?.member?.accessPolicyVersion, request]);
-  async function refresh() {
+  async function refresh(confirmedActivityId?: string, reportTimelineError = false) {
     readCache.current.clear();
     setDashboardRefreshKey((k) => k + 1);
     const currentGeneration = generation.current;
@@ -1210,6 +1210,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           currentDetail !== detailEpoch.current
         )
           return;
+        activityMotion.confirm(confirmedActivityId ? 'activity:' + confirmedActivityId : undefined);
         setSelected(l);
         setTimeline(a.items);
         setTimelineCursor(a.nextCursor);
@@ -1224,6 +1225,7 @@ export default function App({ onReady }: { onReady: () => void }) {
             setSelected(null);
             setTimeline([]);
           }
+          if (reportTimelineError && !(e instanceof ApiError && [401, 403, 404].includes(e.status))) throw e;
           setError((e as Error).message);
         }
       }
@@ -1259,6 +1261,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     ? leadEmail.items.map(thread => ({ kind: 'email' as const, id: thread.id, date: thread.updatedAt, thread })) : [])]
     .sort((left, right) => (right.date || '').localeCompare(left.date || ''));
 
+  const activityMotion = useFeedMotion(activityEntries.map(entry => entry.id));
   const pendingAutomatic = timeline.some(
     (a) => a.autoReminder?.status === 'Pending',
   );
@@ -1348,7 +1351,9 @@ export default function App({ onReady }: { onReady: () => void }) {
   function changeTask(t: Task, action: 'reschedule' | 'complete' | 'reopen', dueAt?: string) {
     setTaskProposedDue(dueAt);
     setFocusedTask(t);
-    setModal(action);
+    // Keep the same form and title mounted through the phone sheet exit.
+    setTaskAction(action);
+    setModal('taskchange');
   }
   const taskDetailTrigger = useRef<HTMLElement>(null);
   async function openTask(t: Task, trigger?: HTMLElement) {
@@ -2647,7 +2652,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                                 leadId={selected.id}
                                 version={selected.version}
                                 request={request}
-                                onSaved={refresh}
+                                onSaved={id => refresh(id, true)}
                                 disabled={detailBusy}
                               />
                             </div>
@@ -2688,6 +2693,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                               ) : activityEntries.length ? (
                                 <ol
                                   className={showCombinedTimeline ? 'timeline combined-lead-timeline' : 'timeline'}
+                                  ref={activityMotion.list}
                                   aria-label="Lead activity"
                                   key={leadTab}
                                 >
@@ -3248,7 +3254,7 @@ export default function App({ onReady }: { onReady: () => void }) {
         </button>
       </nav>
       {toast ? (
-        <div className="toast" role="status">
+        <div key={toast} className="toast" role="status">
           <span>
             <Check size={14} />
           </span>
@@ -3318,13 +3324,13 @@ export default function App({ onReady }: { onReady: () => void }) {
             canTask={can('tasks:write')}
             onCancel={() => setModal(null)}
             onSave={async (d, k) => {
-              await request(
+              const result = await request(
                 '/leads/' + selected.id + '/activities',
                 'POST',
                 d,
                 k,
               );
-              await refresh();
+              await refresh(result?.activity?.id);
               notify(
                 'Call saved. Any dated follow-up in your comment will be checked in the background.',
               );
@@ -3366,7 +3372,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           <NoteForm
             onCancel={() => setModal(null)}
             onSave={async (d, k) => {
-              await request(
+              const result = await request(
                 '/leads/' + selected.id + '/activities',
                 'POST',
                 {
@@ -3376,7 +3382,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                 },
                 k,
               );
-              await refresh();
+              await refresh(result?.activity?.id);
               notify(
                 'Note saved. Any dated follow-up will be checked in the background.',
               );
@@ -3423,21 +3429,22 @@ export default function App({ onReady }: { onReady: () => void }) {
         ) : null}
       </Modal>
       <Modal
-        open={modal === 'reschedule' || modal === 'complete' || modal === 'reopen'}
+        placement="task"
+        open={modal === 'taskchange'}
         onClose={() => setModal(null)}
-        title={modal === 'complete' ? 'Complete task' : modal === 'reopen' ? 'Reopen task' : 'Reschedule task'}
+        title={taskAction === 'complete' ? 'Complete task' : taskAction === 'reopen' ? 'Reopen task' : 'Reschedule task'}
         description={focusedTask?.title}
       >
-        {focusedTask && (modal === 'reschedule' || modal === 'complete' || modal === 'reopen') ? (
+        {focusedTask ? (
           <RescheduleForm
-            action={modal}
+            action={taskAction}
             initialDueAt={taskProposedDue}
             task={focusedTask}
             onCancel={() => setModal(null)}
             onSave={async (d, key) => {
               await request(focusedTask.sharedLeadContext ? '/leads/'+encodeURIComponent(focusedTask.sharedLeadContext)+'/tasks/'+encodeURIComponent(focusedTask.id) : '/tasks/' + focusedTask.id, 'PATCH', d, key);
               await refresh();
-              notify(modal === 'complete' ? 'Task completed.' : modal === 'reopen' ? 'Task reopened.' : 'Reminder rescheduled.');
+              notify(taskAction === 'complete' ? 'Task completed.' : taskAction === 'reopen' ? 'Task reopened.' : 'Reminder rescheduled.');
             }}
           />
         ) : null}

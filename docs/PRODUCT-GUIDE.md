@@ -326,7 +326,7 @@ Members with activities:write for changes
 
 1. Open a lead and choose Log call. Select the actual outcome, add discussion notes and any supported disposition or follow-up fields, then save.
 
-2. On the full lead page, type directly into Write a comment in All or Comments and choose Post comment. Each successful post creates a separate entry.
+2. On the full lead page, type directly into Write a comment in All or Comments and choose Post comment. A saved comment appears once in the timeline. If posting fails, your draft stays in place. If the comment was saved but the timeline could not refresh, reload the workspace to see it without posting again.
 
 3. Check notes in Comments and logged calls in Calls; All combines both. The original author or an Admin with current lead access can choose Correct entry; the original revision remains part of the record.
 

@@ -14,6 +14,33 @@ const press = async selector => {
   await js('document.querySelector('+JSON.stringify(selector)+').click()');
   await delay(330);
 };
+async function postDemoComment(reduced) {
+  assert.ok(await js('!!document.querySelector(".demo-banner")'));
+  await wait('!!document.querySelector("#lead-inline-comment")');
+  const result = await js(`(async () => {
+    const field=document.querySelector('#lead-inline-comment');
+    const before=field.offsetHeight;
+    const note=${JSON.stringify(reduced ? 'Demo follow-up agreed' : 'Demo quotation approved')};
+    field.focus();
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(field,note);
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    await new Promise(requestAnimationFrame);
+    const action=field.form.querySelector('button[type=submit]');
+    const width=action.offsetWidth;
+    action.click();
+    for(let frame=0;frame<120;frame++){
+      await new Promise(requestAnimationFrame);
+      const rows=[...document.querySelectorAll('.timeline-item')].filter(item=>item.textContent.includes(note));
+      if(rows.length && action.getAttribute('aria-busy') !== 'true') {
+        return { count:rows.length, stable:before===field.offsetHeight && action.offsetWidth===width,
+          animated:rows[0].getAnimations().length>0, cleared:field.value==='' };
+      }
+    }
+    return null;
+  })()`);
+  assert.deepEqual(result, {count:1, stable:true, animated:!reduced, cleared:true});
+}
+
 async function select(selector, keyboard, reduced = false) {
   const result = await js(`(async () => {
     const target=document.querySelector(${JSON.stringify(selector)});
@@ -56,6 +83,10 @@ try {
   await press('.sidebar [aria-label="Leads"]');
   await press('.worksheet-name-button');
   await wait('!!document.querySelector(".lead-work-tabs [aria-selected=true]")');
+  await postDemoComment(true);
+  await preference('no-preference');
+  await postDemoComment(false);
+  await preference('reduce');
   await select('.lead-work-tabs [aria-selected=true] + button', true, true);
   await preference('no-preference');
   await select('.lead-work-tabs [aria-selected=true] + button', true);
@@ -94,7 +125,7 @@ try {
         document.documentElement.scrollWidth<=innerWidth+1;
     })()`), 'Final selected marker at '+width);
   }
-  console.log('Passed pipeline alignment, tab changes, interruptions, focus and reduced motion.');
+  console.log('Passed comment feedback, pipeline alignment, tab changes, interruptions, focus and reduced motion.');
 } finally {
   await preference('no-preference');
   await close();

@@ -570,7 +570,7 @@ export default function DashboardPage({
                   <span>{k.label}</span>
                   <k.icon size={18} />
                 </div>
-                <strong>{k.value ?? 0}</strong>
+                <strong key={k.value}>{k.value ?? 0}</strong>
                 <small>{k.note}</small>
               </div>
             ))}

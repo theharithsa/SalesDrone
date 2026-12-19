@@ -97,7 +97,7 @@ export function Modal({
   description?: string;
   children: ReactNode;
   wide?: boolean;
-  placement?: 'editor';
+  placement?: 'editor' | 'task';
   returnFocusRef?: { current: HTMLElement | null };
   initialFocusRef?: { current: HTMLElement | null };
 }) {
@@ -165,25 +165,27 @@ export function ErrorMessage({ error }: { error: string }) {
 export function SaveButton({
   busy,
   label = 'Save changes',
+  busyLabel = 'Saving…',
   disabled = false,
 }: {
   busy: boolean;
   label?: string;
+  busyLabel?: string;
   disabled?: boolean;
 }) {
   return (
     <button
-      className="button primary"
+      className="button primary save-action"
+      aria-label={busy ? busyLabel : label}
+      aria-busy={busy}
       disabled={busy || disabled}
       type="submit"
     >
-      {busy ? (
-        <>
-          <LoaderCircle size={16} className="spin" /> Saving…
-        </>
-      ) : (
-        label
-      )}
+      <span aria-hidden={busy}>{label}</span>
+      <span aria-hidden={!busy}>
+        <LoaderCircle size={14} className={busy ? "spin" : undefined} aria-hidden="true" />
+        {busyLabel}
+      </span>
     </button>
   );
 }

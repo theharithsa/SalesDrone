@@ -4,6 +4,8 @@ Use the current source and [shared contract](../../SHARED.md) when applying thes
 
 ## Local design review and verification
 
+Use material/motion.css for field spacing, focus, menus and phone sheets. Keep the pending action width stable. Use useFeedMotion only for a server-confirmed entry ID. Never replay history on refresh or animate a whole table. Preserve drafts on rejected writes, distinguish a failed read after a successful write and verify reduced motion and Book mode.
+
 Run scripts/review-motion.mjs against the isolated demo for SelectionStrip, LeadJourney and PipelineFunnel. Exercise fast keyboard input, interrupted motion, zero-value bars and OS reduced motion. Use motion/mini only for measured or state-driven transitions. Keep labels, final geometry and data independent of playback. Never reuse animation callbacks to drive persistence or telemetry.
 
 Check the phone profile from both More and the top menu. Check that the bottom sheet covers the full viewport width and suspends drawer interaction. Test Close, backdrop and Escape, verify focus returns, then open Appearance and test unsaved edits. On desktop check the profile beside each rail width, outside dismissal and computed action sizes. Close navigation before showing another dialog. Test the shared LeadToolbar in design-admin.html?preview=lead-header with synthetic data. The app alone decides when email and edit actions are allowed. Use the semantic Astryx size tokens and keep the phone envelope labelled. Check that the lead avatar sheet opens at the top on short screens, its actions scroll into reach and Cancel returns focus to the portrait.

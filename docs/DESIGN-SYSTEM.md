@@ -69,6 +69,18 @@ state changes use 160ms and entrances 240–260ms. Dragging follows the pointer 
 
 Use [Motion Mini](https://motion.dev/docs/animate) on the selected underline in lead activity and task status. Keep the labels and hit targets fixed. On fast keyboard changes, measure the current underline before cancelling its animation and adjust for display zoom. The selected button and focus change immediately. After a saved stage change, the destination dot briefly contracts to its normal size. Do not draw a path through unvisited stages. Pipeline bars scale from the left edge while exact counts stay visible. Respect reduced motion for all three and keep the same final state without animation support.
 
+### Workspace feedback
+
+Use the shared rules in `material/motion.css`. Keep labels 4px from their controls, a 12px row gap, 16px from a dialog heading to the first field and 20px on phones or 24px on desktop before grouped actions. Keep touch targets and text scale independent of those gaps.
+
+- Show keyboard focus immediately. Ease the outer ring over 120ms. Press for 75ms and release over 140ms. Reserve the larger of the action and pending labels so saving never moves the button.
+- Open menus from the trigger edge in 160ms. Phone task confirmations enter from below in 240ms and leave in 160ms. Keep the footer reachable, including short windows and zoom.
+- Confirm the write and match its returned ID in refreshed content. Only that entry enters over 200ms. Move up to eight adjacent timeline rows over 210ms without scrolling. Keep the draft if a write fails. If only refresh failed, explain that the post was saved and how to reload it.
+- Preserve table position and persistent selection. A 180ms return cue reinforces the selected lead. Do not stagger whole tables, count up metrics or simulate upload progress.
+- Never wait for an animation to finish before allowing an action. Respect reduced motion and let Book mode own its page transition. Keep readable text and final positions when animation support is unavailable.
+
+### Sign-in and startup
+
 On the signed-out homepage, a brief stagger introduces the hero and sign-in.
 Additional product screenshots enter once as they reach the viewport. Respect
 reduced motion for both these effects and anchor scrolling. Use paired screenshots
@@ -240,7 +252,7 @@ The 34px SalesDrone mark has an explicit width and height. When the wordmark hid
 
 The sidebar uses a 216px desktop drawer or 64px icon rail with 28px pointer rows, 17px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently on tall desktop screens. Phones and short windows scroll the entire drawer. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
 
-A lead opens as a dedicated page with the Comments tab active. Show Sales stage and Assigned to as read-only header values and keep their controls in Edit enquiry. Order the Journey, Details and Activity cards in the DOM so screen readers and keyboard navigation follow the same arrangement. Pointer dragging is confined to the grip, and move buttons offer an alternative. Use a brief Material easing on reposition and an immediate move under reduced motion.
+A lead opens as a dedicated page with the All tab active. Offer an inline stage picker to editors and keep assignment changes permission gated. Order the Journey, Details and Activity cards in the DOM so screen readers and keyboard navigation follow the same arrangement. Pointer dragging is confined to the grip, and move buttons offer an alternative. Use a brief Material easing on reposition and an immediate move under reduced motion.
 
 Full lead cards share one heading row with reorder controls. Group company, phone and configured header values in a wrapping line below the lead name, with configured field labels available to assistive technology. Give dial links an icon, monospace digits and a comfortable touch target. Keep workflow values beside the identity when there is room and below it on narrow screens. This presentation uses existing lead and field settings responses and needs no new API or business event. The detail loader reserves the header and journey shapes. Activity and qualification changes use a brief fade with the existing Material timing tokens and honor reduced motion. Use the distinct Field order and Lead page header settings under Lead fields for Admin layout changes.
 

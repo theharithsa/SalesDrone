@@ -265,7 +265,7 @@
       "audience": "Members with activities:write for changes",
       "steps": [
         "Open a lead and choose Log call. Select the actual outcome, add discussion notes and any supported disposition or follow-up fields, then save.",
-        "On the full lead page, type directly into Write a comment in All or Comments and choose Post comment. Each successful post creates a separate entry.",
+        "On the full lead page, type directly into Write a comment in All or Comments and choose Post comment. A saved comment appears once in the timeline. If posting fails, your draft stays in place. If the comment was saved but the timeline could not refresh, reload the workspace to see it without posting again.",
         "Check notes in Comments and logged calls in Calls; All combines both. The original author or an Admin with current lead access can choose Correct entry; the original revision remains part of the record.",
         "Use Earlier activity to retrieve older pages. Imported discussions show their source column; an unknown original conversation date is explicitly described as unknown."
       ],

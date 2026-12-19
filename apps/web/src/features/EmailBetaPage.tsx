@@ -1,4 +1,5 @@
 import { LeadAvatar } from '../components/LeadAvatar';
+import { useFeedMotion } from '../lib/use-feed-motion';
 import type { ComponentProps, ReactNode } from 'react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Inbox, MailOpen, Plus, RefreshCw, Reply, Send, Unlink } from 'lucide-react';
@@ -81,16 +82,25 @@ export default function EmailBetaPage({ request, admin, target, onConsumeTarget,
     }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [filter, listCursor, refresh, request]);
+  const active = thread?.id === selected ? thread : null;
+  const messages = active ? [...active.messages].reverse() : [];
+  const pendingMessage = useRef<{ threadId: string; messageId: string } | null>(null);
+  const inboxMotion = useFeedMotion(messages.map(message => message.id), false);
   useEffect(() => {
     if (!selected) return;
     const controller = new AbortController();
-    setThread(null);
+    // Retain the current reading position during the refresh after a reply.
+    if (pendingMessage.current?.threadId !== selected) setThread(null);
     setDetailError('');
     setDetailBusy(true);
     const url = '/email/threads/' + selected;
     void request(url, 'GET', undefined, undefined, controller.signal).then(async data => {
       if (controller.signal.aborted) return;
       const detail = data as ThreadDetail;
+      if (pendingMessage.current?.threadId === detail.id) {
+        inboxMotion.confirm(pendingMessage.current.messageId);
+      }
+      pendingMessage.current = null;
       setThread(detail);
       if (detail.unread) {
         await request(url + '/read', 'PATCH', { latestMessageId: detail.latestMessageId }, undefined, controller.signal);
@@ -98,17 +108,17 @@ export default function EmailBetaPage({ request, admin, target, onConsumeTarget,
       }
     }).catch(cause => {
       if (controller.signal.aborted) return;
+      pendingMessage.current = null;
       setThread(null);
       setDetailError(errorText(cause));
     }).finally(() => { if (!controller.signal.aborted) setDetailBusy(false); });
     return () => controller.abort();
-  }, [selected, refresh, request]);
+  }, [selected, refresh, request, inboxMotion]);
   useEffect(() => {
     if (!selected) return;
     if (readingPane.current) readingPane.current.scrollTop = 0;
     detailButton.current?.focus({ preventScroll: true });
   }, [selected]);
-  const active = thread?.id === selected ? thread : null;
   const activeIndex = items.findIndex(item => item.id === selected);
   const previous = activeIndex > 0 ? items[activeIndex - 1] : undefined;
   const following = activeIndex >= 0 ? items[activeIndex + 1] : undefined;
@@ -171,7 +181,7 @@ export default function EmailBetaPage({ request, admin, target, onConsumeTarget,
           </div>}
         </div>}
         <h2 ref={detailButton} tabIndex={-1}>{active?.subject || (selected ? 'Conversation' : 'Select a conversation')}</h2>
-        {detailBusy && <p role="status">Loading messages…</p>}
+        {detailBusy && !active && <p role="status">Loading messages…</p>}
         <ErrorMessage error={detailError} />
         {active && <>
           <p className="email-beta-correspondent">{active.correspondent}</p>
@@ -200,8 +210,8 @@ export default function EmailBetaPage({ request, admin, target, onConsumeTarget,
               setDetailError(errorText(cause));
             } finally { setDetailBusy(false); }
           }}>Load older messages</Button>}
-          <ol className="email-beta-messages" aria-label="Conversation messages">
-            {[...active.messages].reverse().map(message =>
+          <ol ref={inboxMotion.list} className="email-beta-messages" aria-label="Conversation messages">
+            {messages.map(message =>
               <EmailConversationMessage key={message.id} message={message} correspondent={active.correspondent}
                 timezone={timezone} latest={message.id === active.latestMessageId} />)}
           </ol>
@@ -213,7 +223,13 @@ export default function EmailBetaPage({ request, admin, target, onConsumeTarget,
     </div>
     {draft && <EmailComposer key={draft.reply?.id || draft.lead?.id || 'new'} {...draft}
       request={request} returnFocusRef={previousFocus} onClose={() => setDraft(null)}
-      onQueued={id => { setDraft(null); setFilter('all'); setSelected(id); refreshInbox(); }} />}
+      onQueued={(id, messageId) => {
+        pendingMessage.current = messageId ? { threadId: id, messageId } : null;
+        setDraft(null);
+        setFilter('all');
+        setSelected(id);
+        refreshInbox();
+      }} />}
     {manage && active && <ManageThread mode={manage} thread={active} request={request}
       returnFocusRef={previousFocus} onClose={() => setManage(null)}
       onSaved={() => { if (manage === 'delete') setSelected(''); setManage(null); refreshInbox(); }} />}
@@ -250,7 +266,7 @@ function LeadPicker({ request, onSelect }: { request: ApiClient; onSelect: (lead
 
 type DialogProps = { request: ApiClient; onClose: () => void; returnFocusRef: { current: HTMLElement | null } };
 function EmailComposer({ lead: initialLead, reply, request, onClose, onQueued, returnFocusRef }:
-  DialogProps & { lead?: LeadLink; reply?: ThreadDetail; onQueued: (id: string) => void }) {
+  DialogProps & { lead?: LeadLink; reply?: ThreadDetail; onQueued: (id: string, messageId?: string) => void }) {
   const [lead, setLead] = useState(initialLead);
   const [subject, setSubject] = useState('');
   const [draft, setDraft] = useState<RichDraft>({ body: '', html: '' });
@@ -270,8 +286,8 @@ function EmailComposer({ lead: initialLead, reply, request, onClose, onQueued, r
       setError('');
       try {
         const result = await request(reply ? '/email/threads/' + reply.id + '/replies' : '/email/threads', 'POST',
-          input, attempt.current.key) as { threadId: string };
-        onQueued(result.threadId);
+          input, attempt.current.key) as { threadId: string; messageId?: string };
+        onQueued(result.threadId, result.messageId);
       } catch (cause) { setError(errorText(cause)); }
       finally { setBusy(false); }
     }}>

@@ -682,7 +682,7 @@ h4 {
   .heading-count { font-size: var(--md-type-caption); margin-left: 10px; background: var(--sidebar); color: var(--muted); }
   .dialog { padding: 20px; border-radius: 12px; }
   .dialog-heading { align-items: center; }
-  .dialog[data-placement] { transform: none; top: auto; animation: md-fade 160ms both; }
+  .dialog[data-placement=editor] { transform: none; top: auto; animation: md-fade 160ms both; }
   .dialog.wide[data-placement=editor] {
     inset: 0 0 auto auto;
     width: min(36rem, 78vw);

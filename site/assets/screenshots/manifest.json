@@ -442,12 +442,12 @@
   {
     "file": "journey-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "7618cbbef74f335abcb071e1b45f590c0f55f5b14567e60aba11d85cb5a1f91f",
-    "capturedAt": "2026-12-19T15:33:01.413Z",
+    "sha256": "ed3955ebaf6f8e4529761e50867c2aabb8698205049e8eb758607c03e751016a",
+    "capturedAt": "2026-12-19T19:32:11.205Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Reviewed the settled journey view with synthetic data in Chromium. Animation behavior is checked separately."
+    "review": "Reviewed the lead layout and activity controls with synthetic demo data in isolated Chromium at the stated viewport."
   },
   {
     "file": "import-fields-demo.jpg",
@@ -1042,11 +1042,11 @@
   {
     "file": "mobile-lead-actions-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "32824f11f01d40a2d0a5d7b618c8f096f565664ba67d6dbc4826a25add5e6738",
-    "capturedAt": "2026-12-19T15:14:40.374Z",
+    "sha256": "34ce6458ff7c95cf35bfc2ff70db572fb9c1e61472f54ef3b0bb79b3fd89b45a",
+    "capturedAt": "2026-12-19T19:36:34.523Z",
     "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "390 x 844",
     "version": "2.20.0",
-    "review": "Visually reviewed synthetic admin lead-header fixture with email enabled. Chromium viewport only."
+    "review": "Reviewed the lead layout and activity controls with synthetic demo data in isolated Chromium at the stated viewport."
   }
 ]
