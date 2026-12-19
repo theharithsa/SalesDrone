@@ -102,22 +102,22 @@
   {
     "file": "lead-files-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "99aa3375bacfc1111cfc597b60aa68c00cbfe81b8c4deff0b18ed715f46a0200",
-    "capturedAt": "2026-12-19T16:56:00.124Z",
+    "sha256": "966f2ab8e9e2ae815d6b534fb35193d10a8aa580acffd037a9ffbcbbb9e65593",
+    "capturedAt": "2026-12-19T21:02:00.396Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
+    "review": "Reviewed the Files tab and upload controls in isolated Chromium with synthetic demo data only."
   },
   {
     "file": "lead-files-mobile.jpg",
     "mode": "synthetic-demo",
-    "sha256": "8c5bcfed3be129b0f63ed5faadb21a1d79d0020546f68327bf2ec43e8bd4b14c",
-    "capturedAt": "2026-12-19T16:56:01.258Z",
+    "sha256": "343201e2548e2bfe2d7b4b694fcb8dfee65c39853a12dd1487021c4a4801f21e",
+    "capturedAt": "2026-12-19T21:02:33.002Z",
     "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "390 x 844",
     "version": "2.20.0",
-    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
+    "review": "Reviewed the Files tab and upload controls in isolated Chromium with synthetic demo data only."
   },
   {
     "file": "mobile-tasks-demo.jpg",

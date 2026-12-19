@@ -286,7 +286,7 @@ The tab shows tasks linked to this lead within your current access, including wo
 
 Lead readers; editors for upload and removal
 
-1. Open a lead, choose Files, then select Document, KYC, Billing or Lead photo under File type. Choose Upload file. Everyone who can read the lead and its files can read every category. Only upload records appropriate for that audience.
+1. Open a lead, choose Files, then select Document, Billing or KYC under File type. Choose Upload file. Images added here stay as attachments. Everyone who can read the lead and its files can read every category. Only upload records appropriate for that audience.
 
 2. Wait for upload progress and File uploaded. A failed upload offers Retry upload or Discard pending upload; Cancel upload stops the transfer. Keep the tab open until completion.
 
@@ -302,7 +302,7 @@ Existing completed files follow the lead after reassignment. New/current authori
 
 Demo uploads stay in page memory and never go to Firebase. Demo photos last until you exit the demo. Other demo attachments clear when you leave Files.
 
-For a lead photo, select the picture beside the name and choose a JPEG, PNG or WebP. To remove it, open Files and confirm removal of the active lead photo. The lead returns to its illustration or initials. Older uploads remain in Files until removed.
+To add or replace a lead photo, select the picture or initials beside the name. Choose Upload photo or Replace photo, select a JPEG, PNG or WebP, check the square preview and choose Save photo. To remove it, open Files and confirm removal of the active lead photo. The lead returns to its illustration or initials. Older uploads remain in Files until removed.
 
 ![Lead files and attachments — synthetic demo only](../site/assets/screenshots/lead-files-demo.jpg)
 

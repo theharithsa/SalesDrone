@@ -17,7 +17,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 ### Changed
 - Forms use consistent spacing and keep actions steady during saves. Posted comments settle into the timeline once, and task confirmations open at the bottom on phones. Enable reduced motion on your device for instant updates (#373).
-- Select a lead’s picture or initials to upload, preview and save a photo. Turning off **Illustrated lead avatars** now shows initials only where a photo is missing. Existing photos stay visible.
+- Select a lead’s picture or initials to upload, preview and save a photo. Images uploaded through Files stay as attachments and never replace the portrait. Turning off **Illustrated lead avatars** now shows initials only where a photo is missing. Existing photos stay visible.
 - Shared headings, field labels and buttons use a compact sans serif across the website. Serif and handwriting choices stay available for reading and writing. Lead files now have an aligned upload toolbar.
 - Follow the moving underline in lead activity and task status tabs. The journey highlights a newly saved stage, and pipeline bars grow from a common baseline. Reduced motion keeps changes instant.
 - See more leads, companies and tasks at once on desktop. Search tasks beside the status tabs and view recent activity alongside lead details. The phone lead view keeps more room for activity and actions.

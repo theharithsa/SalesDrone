@@ -845,7 +845,7 @@
         {
           "id": "LEAD-PICTURE-01",
           "fixture": "Synthetic lead and PNG in isolated demo",
-          "expected": "Disable illustrations. Click initials, preview a square crop and save. Verify the photo in the header and list with either preference. Remove the active file to restore initials when illustrations are off."
+          "expected": "Disable illustrations. Click initials, preview a square crop and save. Verify the photo in the header and list with either preference. Files offers only Document, Billing and KYC. Upload an image attachment and verify the portrait is unchanged. Remove the active photo to restore initials when illustrations are off."
         },
         {
           "id": "ATTACHMENTS-01",

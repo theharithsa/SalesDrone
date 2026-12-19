@@ -231,7 +231,7 @@
       "title": "Lead files and attachments",
       "audience": "Lead readers; editors for upload and removal",
       "steps": [
-        "Open a lead, choose Files, then select Document, KYC, Billing or Lead photo under File type. Choose Upload file. Everyone who can read the lead and its files can read every category. Only upload records appropriate for that audience.",
+        "Open a lead, choose Files, then select Document, Billing or KYC under File type. Choose Upload file. Images added here stay as attachments. Everyone who can read the lead and its files can read every category. Only upload records appropriate for that audience.",
         "Wait for upload progress and File uploaded. A failed upload offers Retry upload or Discard pending upload; Cancel upload stops the transfer. Keep the tab open until completion.",
         "Choose Download to save a file to your device. There is no permanent public sharing link. Refresh files retrieves current metadata; Load more files follows the next page.",
         "Choose Remove, then Confirm removal. The file becomes unavailable in SalesDrone immediately. Removal has no in-app restore button; underlying Storage cleanup happens later."
@@ -241,7 +241,7 @@
         "Pending reservations expire after one hour. Cleanup grants an additional hour before deleting expired pending bytes, protecting against late uploads. Explicit removal hides access immediately and waits an hour for physical deletion. Failed cleanup retries.",
         "Existing completed files follow the lead after reassignment. New/current authorized owners may download them; former assigned-only owners lose access. Only the reserving user can finish a pending upload, and assignment changes invalidate it.",
         "Demo uploads stay in page memory and never go to Firebase. Demo photos last until you exit the demo. Other demo attachments clear when you leave Files.",
-        "For a lead photo, select the picture beside the name and choose a JPEG, PNG or WebP. To remove it, open Files and confirm removal of the active lead photo. The lead returns to its illustration or initials. Older uploads remain in Files until removed."
+        "To add or replace a lead photo, select the picture or initials beside the name. Choose Upload photo or Replace photo, select a JPEG, PNG or WebP, check the square preview and choose Save photo. To remove it, open Files and confirm removal of the active lead photo. The lead returns to its illustration or initials. Older uploads remain in Files until removed."
       ],
       "faq": [
         [
