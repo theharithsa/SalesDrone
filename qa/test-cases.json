@@ -939,7 +939,7 @@
         },
         {
           "id": "NAV-TEAM-01",
-          "expected": "Compact grouped sidebar, collapsed rail, permission gates and Quick navigation keep all allowed modules reachable. A swipe anywhere inside the phone drawer can reach Settings, account controls and attribution using one scroll surface; phone targets retain 48px.",
+          "expected": "The collapsed logo fits its wrapper and aligns with the navigation icons in WebKit and Chromium. Compact grouped sidebar, collapsed rail, permission gates and Quick navigation keep all allowed modules reachable. A swipe anywhere inside the phone drawer can reach Settings, account controls and attribution using one scroll surface; phone targets retain 48px.",
           "fixture": "synthetic demo across phone/tablet/laptop/wide, short windows, themes and large text"
         }
       ]

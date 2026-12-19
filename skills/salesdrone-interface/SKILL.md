@@ -34,6 +34,8 @@ Never weaken Google/App Check, membership or scoped file/token access for a prev
 Preserve immutable comments/corrections, reminder privacy, import replay, optimistic
 versions and cancellation epochs. No private records or credentials in screenshots.
 
+Set a 34px logo width and check rail alignment in WebKit.
+
 Anchor desktop menus beside the rail. Use phone sheets. Check [SelectionStrip and motion](references/operations.md#local-design-review-and-verification).
 
 Use Astryx Neutral Figtree by default, with saved font choices and monospace phone identifiers. Book mode and personal font/scale choices must preserve accessible touch targets, focus, Escape and independent scrolling. Breakpoints follow content rather than platform detection. Keep synthetic preview transports isolated from production.

@@ -216,7 +216,9 @@
 .accent-swatches > span { width: 18px; height: 18px; border: 1px solid #777; border-radius: 50%; }
 
 .brand .brand-drone {
-  flex: 0 0 34px;
+  /* WebKit needs an explicit width when the collapsed rail hides the wordmark. */
+  flex: none;
+  width: 34px;
   height: 34px;
   background: linear-gradient(140deg, var(--accent) 35%, color-mix(in srgb, var(--accent) 58%, var(--panel)));
   -webkit-mask: url('/brand/salesdrone-mark.png') center / 120% no-repeat;

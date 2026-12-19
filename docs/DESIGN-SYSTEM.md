@@ -236,6 +236,8 @@ Lead Hygiene shares the page-body wrapper: desktop 32px side gutters, intermedia
 
 ## Compact product navigation and Team
 
+The 34px SalesDrone mark has an explicit width and height. When the wordmark hides, keep the mark centered on the navigation icons and fully inside its wrapper.
+
 The sidebar uses a 216px desktop drawer or 64px icon rail with 28px pointer rows, 17px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently on tall desktop screens. Phones and short windows scroll the entire drawer. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
 
 A lead opens as a dedicated page with the Comments tab active. Show Sales stage and Assigned to as read-only header values and keep their controls in Edit enquiry. Order the Journey, Details and Activity cards in the DOM so screen readers and keyboard navigation follow the same arrangement. Pointer dragging is confined to the grip, and move buttons offer an alternative. Use a brief Material easing on reposition and an immediate move under reduced motion.
