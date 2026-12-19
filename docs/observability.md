@@ -422,9 +422,24 @@ reply headers, provider payloads and provider IDs are excluded from telemetry.
 
 ## Choice rename completion
 
-One `settings.choice_renamed` business event reports the lead count after
-the final indexed batch commits. The pre-production ingestion probe is marked
-synthetic. Use the emitted event ID for tenant verification.
+Run `node --test functions/test/preprod-product-event.test.js` offline.
+The probe calls the versioned Admin field-options API in memory, checks the
+resolved selections and unchanged stored keys, and isolates the single committed
+rename event. No Firebase records are read or written.
+
+After the pre-production workflow, open the `preproduction-monitoring-<run>-<attempt>`
+artifact and check `product-event-verification.json` for the merged commit,
+`updatedLeads: 0` and HTTP 202. The monitoring step is non-blocking. Verify
+searchability separately in Grail by substituting the receipt values below.
+Expect one event with a zero physical write count.
+
+```dql
+fetch bizevents, from: now()-2h
+| filter event.type == "com.avinyatech.salesdrone.settings.choice_renamed"
+| filter event.id == "<eventId>" and build.commit == "<commit>"
+| filter deployment.environment.name == "pre-production" and data.synthetic == true
+| summarize events = count(), writes = max(leads.updated)
+```
 
 ### Shared lead avatar changes
 

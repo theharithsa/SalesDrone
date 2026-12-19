@@ -311,13 +311,11 @@ The lead header uses the saved `headerFields` sequence. Quick stage changes go t
 
 ### Product choice renames
 
-A versioned Admin edit updates the choice definition and up to forty
-matching leads in one transaction. It uses separate indexed lookups for legacy
-strings and arrays. A durable pending record lets the existing worker continue
-in bounded transactions. The source choice is retired immediately, so new
-leads cannot add obsolete selections. Active and archived matches receive a new
-lead version, and the same research invalidation and workspace freshness
-mechanisms run for each batch. Pending jobs resume on the next worker pass.
+A versioned Admin edit updates the shared choice dictionary and records
+completion in one transaction. The original keys on active and archived leads
+resolve to the new label. Other selections, stored lead values and lead versions
+stay unchanged. The worker only processes pending jobs from the older batch
+migration. See [choice rename completion](BUSINESS-EVENTS.md#choice-rename-completion).
 
 ### Default notification email
 

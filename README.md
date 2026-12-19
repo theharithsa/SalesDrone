@@ -265,7 +265,7 @@ The Import enquiries page uses Astryx for its upload, mapping, review and histor
 
 Collaborative import review supports history, visible duplicate matches and linked workbook updates preserving team edits. Admins can grant member import access and explicitly delete retained details. See [Imports](docs/IMPORTS.md).
 
-Product accepts multiple choices and keeps each lead’s previous selection. Admins can use **Settings → Leads Management → Field definitions → Edit Product → Rename a saved choice** to update that choice on active and archived leads. See the [mobile form preview](site/assets/screenshots/lead-product-multi-select-mobile-demo.jpg) and [Excel round-trip guide](docs/IMPORTS.md#update-leads-from-an-excel-export).
+Product accepts multiple choices and keeps each lead’s previous selection. Admins can use **Settings → Leads Management → Field definitions → Edit Product → Rename a saved choice** to change the shared label on active and archived leads while keeping their stored selections. See the [mobile form preview](site/assets/screenshots/lead-product-multi-select-mobile-demo.jpg) and [Excel round-trip guide](docs/IMPORTS.md#update-leads-from-an-excel-export).
 
 Column filters include an indexed **Exact match** option for enquiry source, sales stage and custom dropdowns. It compares the saved case, spacing and Unicode literally; existing **Equals** retains tolerant matching. See the [product handbook](docs/PRODUCT-GUIDE.md#leads).
 
