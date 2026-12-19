@@ -640,3 +640,14 @@ button.sidebar-profile {
   .score-risk .score-meter > span { background: currentColor; }
   .tasks-page:has(.tasks-grid) .tasks-panel .table-viewport { max-height: max(260px,calc(100dvh / var(--interface-scale, 1) - 326px)); }
 }
+
+@media (max-width: 899px), (pointer: coarse) {
+  .workspace-table .company-name svg { display: none; }
+  .workspace-table .company-name .worksheet-cell {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}

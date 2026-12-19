@@ -84,4 +84,4 @@ Use LeadPage for every lead at all breakpoints. Comments is the initial activity
 
 Use [workspace structure](../../docs/DESIGN-SYSTEM.md#workspace-structure) to align headings and contextual controls.
 
-Companies uses Workspace navigation and the lead form. Check wrapping, exact-company navigation and prefill on narrow and wide screens.
+Check Companies on phone and desktop. Keep the name pinned, flag partial counts and verify prefill and exact-company navigation.

@@ -253,7 +253,7 @@ Stage and assignment stack on compact lead surfaces. Outreach tick labels share 
 
 ## Companies and daily Excel updates
 
-Open **Companies** to find an organization and see the active leads you can access. **Add lead** fills in its company name. Empty lead values display as **N/A**.
+Open **Companies** to find an organization and see the active leads you can access. Check the latest call, contact, owner and pending shared tasks. Use **Load more leads** to finish counts marked ≥. **Add lead** fills in the company name. Empty lead values display as **N/A**.
 
 For a daily update, use **Leads → Export Excel**, edit the **Leads** sheet, then upload it under **Import enquiries**. Keep each exported ID and version with its row. The preview shows the resulting sales stage and flags changes made after export. See the [workbook instructions](docs/IMPORTS.md#update-leads-from-an-excel-export).
 

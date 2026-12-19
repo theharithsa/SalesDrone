@@ -55,6 +55,10 @@ native client releases are managed independently.
 Admins can send `renameChoice: { fieldId, from, to }` on the existing
 `PATCH /api/v1/field-options` with the current `expectedVersion` and `values`.
 A successful rename updates matching saved selections, including archived leads.
+Contract 1.49.0 adds optional `GET /api/v1/companies?view=summary` for signed-in Google members with App Check and `leads:read`. Omit the view for the existing names-only response, including scoped tokens. An invalid view or cursor returns 400. Personal tokens cannot request summaries (403). A hidden company field returns no rows. Search by case-insensitive prefix with `search`.
+
+The limit applies to active leads in scope (default 30, maximum 100). Each row counts leads and pending shared tasks on that page. When `hasMoreLeads` is true, show a lower bound. Follow `nextCursor` with the same view and search. Merge the repeated key once, sum both counts and retain the newest call and associated name. Without calls, keep the first available name. Distinct assignments, including a mix with unassigned leads, set `multipleOwners` and clear the common UID. Restart on access or filter changes. The directory is a live read and pages can change between requests.
+
 Contract 1.48.0 resolves indexed choice keys to current labels on read, including custom multi-selects. Replacing one value in a list also renames that choice. Save removals separately. A completed rename can report zero physical lead rewrites. Earlier pending jobs must drain before editing. Duplicate or invalid values return 400 and stale settings return 409.
 
 File reservations optionally accept `category` (document, billing, kyc or photo). An active photo is referenced by `photoId`. Fetch content through the authenticated lead attachment endpoint. Existing file access and version checks apply.

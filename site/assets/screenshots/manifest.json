@@ -1002,12 +1002,12 @@
   {
     "file": "workspace-companies-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "5987fe89dd76afa16c9f041dac2267fcf03315dc747e3613974997f441b47b32",
-    "capturedAt": "2026-12-19T10:43:16.378Z",
+    "sha256": "20260007cd44e2b1fa8b6c94f0179edaf8fdfab0e2f5eff541155017b754b5a5",
+    "capturedAt": "2026-12-19T12:19:48.854Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Visually reviewed the synthetic Companies table at desktop width in isolated Chromium."
+    "review": "Visually reviewed scoped company counts in the synthetic workspace in isolated Chromium."
   },
   {
     "file": "workspace-tasks-demo.jpg",

@@ -433,6 +433,17 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
   assert.equal((await store.get(path('leads',fixture.id))).stage, 'Qualified');
   const directory = (await req('get','/companies?search=fieldwork').expect(200)).body;
   assert.deepEqual(directory.items, [{key:'fieldwork group',name:'Fieldwork Group'}]);
+  const summaryUrl = '/companies?view=summary&search=fieldwork';
+  await db.doc(path('tasks', 'summary-fixture')).set({id:'summary-fixture', leadId:fixture.id, state:'Pending'});
+  try {
+    const summary = (await req('get', summaryUrl).expect(200)).body.items;
+    assert.equal(summary.length, 1);
+    assert.equal(summary[0].leadCount, 1);
+    assert.equal(summary[0].openTaskCount, 1);
+    assert.equal(summary[0].hasMoreLeads, false);
+  } finally {
+    await db.doc(path('tasks', 'summary-fixture')).delete();
+  }
   assert.equal(committed.duplicates, 1);
   const current = (await req('get', '/leads/' + lead.id).expect(200)).body;
   const note = (

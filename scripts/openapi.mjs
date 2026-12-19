@@ -826,6 +826,20 @@ const responseFor = (method, url) => {
     if(url==='/lead-assistant/conversations'&&method==='get')return pageOf('AssistantConversation');
     return ref('AssistantConversation');
   }
+  if (url === '/companies') {
+    const names = { key: string, name: string };
+    const summary = object({
+      ...names, leadCount: integer, openTaskCount: { ...integer, description: 'Pending shared lead tasks only.' },
+      assignedToUid: { type: ['string','null'], description: 'Common assignee, null when mixed or unassigned.' },
+      multipleOwners: { type: 'boolean' }, hasMoreLeads: { type: 'boolean' },
+      contactName: { type: ['string','null'], description: 'Most recent call contact, otherwise first named lead. Null when hidden or unavailable.' },
+      lastContactAt: nullableInstant,
+    });
+    return object({
+      items: { type: 'array', items: { oneOf: [{ ...object(names), additionalProperties: false }, summary] } },
+      nextCursor: { type: ['string', 'null'] },
+    });
+  }
   if (url === '/personal-access-tokens')
     return ref(method === 'get' ? 'TokenPage' : 'TokenCreated');
   if (url.startsWith('/personal-access-tokens/')) return ref('Ok');
@@ -1239,9 +1253,8 @@ for (const e of endpoints) {
   if (e.url === '/companies') {
     operation.description += ' Distinct company names from accessible active leads. The company field must be visible. Results group by trimmed lowercase name, using one bounded lead index page. Follow nextCursor for more companies.';
     operation.parameters.push({ in: 'query', name: 'search', schema: { type: 'string', maxLength: 200 }, description: 'Case-insensitive company name prefix.' });
-    operation.responses[200].content['application/json'].schema = { type: 'object', required: ['items', 'nextCursor'], properties: {
-      items: { type: 'array', items: { type: 'object', required: ['key', 'name'], properties: { key: string, name: string } } }, nextCursor: { type: ['string', 'null'] },
-    }};
+    operation.parameters.push({ in: 'query', name: 'view', schema: { type: 'string', enum: ['summary'] },
+      description: 'Google member and App Check only. Omit for names only. Summary totals count this page of leads. Merge repeated keys across pages until hasMoreLeads is false.' });
   }
   if (e.url === '/imports/preview') operation.description += ' Reviewed spreadsheet rows can include leadId and leadVersion. In update mode an exact current version permits bulk approval of changed fields. Stale differences require row review. Blank values preserve existing fields. Sales stages must resolve to an active workspace choice.';
   if(e.url==='/lead-assignees'){operation.description+=' Admin-only minimal assignee directory, including inactive members. leadAssignable identifies active recipients with lead access. Google sessions require members:write; PATs require explicit people:read scope. No account email or capabilities are returned.';operation.responses[200].content['application/json'].schema=pageOf('LeadAssignee');}
@@ -1560,7 +1573,7 @@ const spec = {
   openapi: '3.1.0',
   info: {
     title: 'SalesDrone by AvinyaTech API',
-    version: '1.48.0',
+    version: '1.49.0',
     description:
       'Part of Avinya Enterprises. Versioned REST API supporting GET, POST, PUT, PATCH and DELETE. Data operations accept expiring scoped Personal Access Tokens (Authorization: Bearer), or Firebase Google ID token plus App Check. Administration, token management, identity, device management and AI-generation endpoints require Google sign-in and App Check. Tokens inherit the active admin owner’s current capabilities and assigned/all lead scope; revoked or expired tokens fail authorization. Writes may require expectedVersion and Idempotency-Key as documented. Individual lead removal uses archive. The separate Google/Admin-only lead-data reset permanently clears lead data while retaining users and configuration. All responses are no-store; paginate until nextCursor is null. Demo identities cannot read live data.',
   },

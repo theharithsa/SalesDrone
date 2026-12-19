@@ -103,7 +103,7 @@ LeadHeaderContext groups label-free values with masked monospace dial links. Kee
 
 Use the [navigation and search reference](references/operations.md) for lead filters, scoped cursors and the default All timeline.
 
-Companies groups accessible active leads by trimmed, case-insensitive company key. Preserve existing company indexes, prefix search, member-bound pagination and the normal create-lead permission. Test repeated names, scope isolation and exact-company list navigation. Visible empty lead fields render N/A without storing that string. Retain real zero and false values.
+Companies groups accessible active leads by trimmed, case-insensitive company key. Keep prefix indexes and scoped cursors. Merge summary pages by key, counting visible leads and pending linked work. Test split totals, privacy and navigation. Visible empty lead fields render N/A without storing that string. Retain real zero and false values.
 
 Render multi-select arrays as a readable list and evaluate column filters against individual choices. Existing access checks and bounded reads apply. Editing an optional multi-select can clear it.
 

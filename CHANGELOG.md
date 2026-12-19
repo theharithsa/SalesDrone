@@ -9,6 +9,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 ## [2.20.0] - 2026-12-18
 
 ### Changed
+- Companies shows your accessible lead count, contact, latest call, owner and open shared tasks. Counts marked ≥ continue on the next page.
 - Review the pipeline beside outreach on Today. Use compact desktop tables, edit leads in a side panel, and find Settings directly in the sidebar. Existing column preferences are preserved.
 - Switch task status with tabs and search loaded tasks on desktop. Open Calendar from Tasks, read task names in Month view and start a reminder from Calendar.
 - Open account shortcuts directly inside the phone menu. Back returns to navigation and Close returns to the workspace. Lead actions use a compact envelope on phones. The lead avatar picker opens as a scrollable sheet. Workspace headings, table text and controls follow the Astryx type scale.

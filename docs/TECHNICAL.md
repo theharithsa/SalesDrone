@@ -1,6 +1,6 @@
 # SalesDrone technical guide
 
-This guide describes the **v2.20.0** candidate and **OpenAPI 1.48.0**. Check the
+This guide describes the **v2.20.0** candidate and **OpenAPI 1.49.0**. Check the
 [published app version](https://salesdrone.in/version.json) and
 [pre-production build](https://sales-drone-avinya-preprod.web.app/version.json)
 separately. SalesDrone by AvinyaTech is part of Avinya Enterprises. The code
@@ -195,7 +195,10 @@ reminders remain private.
 company to return to Leads with its company filter applied. Creating an enquiry
 from that company prefills the company name and uses ordinary lead creation
 permissions. Company lookups and lists use bounded pages and the current
-workspace or assigned scope.
+workspace or assigned scope. The web directory requests the optional
+[company summary](API.md) and combines adjacent pages by company key. A
+summary cursor seeks by company key and lead ID. The existing lead and task
+indexes support these reads. No company records or stored counters are created.
 
 **Excel** writes the stable lead ID and optimistic version alongside edited
 fields. Review uses those identifiers to preserve identity, compare current
