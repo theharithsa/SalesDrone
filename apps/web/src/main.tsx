@@ -80,3 +80,4 @@ import './material/personalization.css';
 import './material/book.css';
 import './material/workspace-table.css';
 import './material/table-filter.css';
+import './material/actions.css';

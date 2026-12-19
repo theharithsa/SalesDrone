@@ -1032,12 +1032,12 @@
   {
     "file": "mobile-account-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "4705bb0249318deb1a37bba59d4c942f9bcf6ebfa7671903a3252db615d2055f",
-    "capturedAt": "2026-12-19T09:52:21.292Z",
+    "sha256": "48c093ce90896e6d86a1ac618285071510b33f5f5ab4c89271108412cbf50526",
+    "capturedAt": "2026-12-19T12:59:12.615Z",
     "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "390 x 844",
     "version": "2.20.0",
-    "review": "Visually reviewed synthetic account drawer. Chromium viewport only."
+    "review": "Reviewed inline account actions with synthetic data in isolated Chromium at phone width."
   },
   {
     "file": "mobile-lead-actions-demo.jpg",

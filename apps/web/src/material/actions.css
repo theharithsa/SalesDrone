@@ -1,0 +1,74 @@
+/* Two action sizes. Keep the user's font and scale, including when labels wrap. */
+@media (min-width: 600px) and (pointer: fine) {
+  :is(.app-shell, .dialog) :is(.button, .icon-button, .insights-action, .table-settings),
+  .full-lead-page .detail-top > .button,
+  .full-lead-page .lead-page-actions .button,
+  .full-lead-page .detail-admin-actions .button,
+  .full-lead-page .lead-stage-trigger {
+    min-height: var(--control-height);
+    border-radius: var(--control-radius);
+    padding: 5px 8px;
+    gap: 6px;
+    font-size: var(--md-type-label);
+    line-height: 1.428571;
+    font-weight: 500;
+  }
+  :is(.app-shell, .dialog) :is(.icon-button, .button, .text-button, .insights-action, .table-settings) > svg:not(.spinner) {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  :is(.app-shell, .dialog) .icon-button {
+    min-width: var(--control-height);
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+  }
+  .app-shell .workspace-table :is(.button, .icon-button),
+  .app-shell .lead-card-controls .icon-button,
+  .app-shell .lead-avatar-pencil.icon-button,
+  .app-shell .demo-banner .text-button,
+  .app-shell .detail-admin-actions .button,
+  .app-shell .table-tools .column-nav button.icon-button {
+    min-height: var(--compact-action);
+    padding: 1px 4px;
+    gap: 4px;
+    line-height: 1.428571;
+  }
+  .app-shell .lead-avatar-pencil.icon-button,
+  .app-shell :is(.workspace-table, .lead-card-controls, .table-tools .column-nav) .icon-button {
+    min-width: var(--compact-action);
+    width: var(--compact-action);
+    height: var(--compact-action);
+  }
+}
+
+/* A transparent outer edge keeps the full hit area around phone toolbar icons. */
+@media (max-width: 599.99px) {
+  .app-shell .leads-main :is(.mobile-lead-filter-trigger, .mobile-lead-search-trigger),
+  .app-shell .lead-collection-actions > .lead-create-button {
+    border: 6px solid transparent;
+    background-clip: padding-box;
+    border-radius: 13px;
+    padding-block: 0;
+    min-height: var(--md-touch-target);
+  }
+  .app-shell .lead-collection-actions > .lead-create-button { padding-inline: 8px; }
+  .app-shell .lead-collection-actions svg, .app-shell .detail-top > button svg { width: 16px; height: 16px; }
+}
+@container lead-surface (max-width: 560px) {
+  .app-shell .detail-top > .button {
+    position: relative;
+    border-color: transparent;
+    background: transparent;
+    padding: 0;
+  }
+  .app-shell .detail-top > .button::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    pointer-events: none;
+  }
+}

@@ -461,6 +461,7 @@ kbd {
   background-color: var(--md-sys-color-surface-container-lowest);
 }
 .toast {
+  pointer-events: none;
   position: fixed;
   z-index: 100;
   left: 50%;
@@ -672,9 +673,6 @@ h4 {
   .dialog { padding: 20px; border-radius: 12px; }
   .dialog-heading { align-items: center; }
   .dialog[data-placement] { transform: none; top: auto; animation: md-fade 160ms both; }
-  .dialog[data-placement=account] { left: 12px; bottom: 12px; width: 300px; }
-  .dialog[data-placement=account] h2 { font-size: var(--md-type-section); }
-  .dialog[data-placement=account] .nav-item { min-height: var(--field-height); padding-block: 6px; }
   .dialog.wide[data-placement=editor] {
     inset: 0 0 auto auto;
     width: min(34rem, 78vw);

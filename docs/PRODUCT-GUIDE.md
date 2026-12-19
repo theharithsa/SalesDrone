@@ -24,7 +24,7 @@ Navigation includes Today, Leads, Tasks, Notifications, Documentation and Settin
 
 On desktop, open Settings in the sidebar and select a group to see its sections. Use the button near the breadcrumb to collapse or expand navigation.
 
-On your phone, open More and tap your profile at the bottom of the menu. Choose Settings, Documentation, a reminder if available, or Sign out. Back returns to the menu. Close returns to your workspace. On desktop, click your profile in the sidebar and press Escape to dismiss the dialog.
+Select your profile at the bottom of the sidebar for Settings, Documentation, reminders if available and Sign out. On desktop, the actions appear beside your profile. Click outside, select your profile again or press Escape to close them. On a phone, open More and tap your profile. The actions expand just above it. Tap your profile again to fold them away.
 
 The compact sidebar groups Workspace, Insights and Manage. Group headings collapse sections on desktop or in the phone drawer; the rail keeps destinations reachable. The product list scrolls independently from the profile and utilities, and Quick navigation uses the same registered modules. Team is Admin-only; unavailable modules stay hidden. Coarse-pointer targets remain at least 48px.
 
@@ -828,7 +828,7 @@ Everyone
 
 1. Resize or rotate your window: charts and forms adapt to available content width, while main content has a bounded reading width on large screens.
 
-2. On middle-width screens the desktop sidebar stays readable; use Collapse menu to gain space. At short heights scroll the sidebar to reach account actions.
+2. At medium widths, use the navigation rail. In short windows, scroll the sidebar to reach your profile.
 
 3. Use browser zoom or your browser default-text preference as needed. The application keeps native zoom available; there is no separate in-app text-size setting.
 
