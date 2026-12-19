@@ -229,7 +229,14 @@
   height: 100%;
   background: var(--accent);
   border-radius: 999px;
-  transition: width 300ms var(--md-sys-motion-easing);
+  transform: scaleX(var(--stage-share));
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .funnel-bar {
+    transition: transform 240ms var(--md-sys-motion-easing);
+    @starting-style { transform: scaleX(0); }
+  }
 }
 .funnel-stage > button > svg {
   position: absolute;

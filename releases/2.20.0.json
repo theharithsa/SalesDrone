@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2.20.0",
-  "summary": "Pre-production opt-in Calendar subscriptions with revocation, fresh eligibility checks and URL privacy controls. Compact controls, desktop profile menu and mobile profile sheet, lead side panel, task search, scoped company summaries, configurable tables with guided filters, private lead photos, shared choices and import review.",
+  "summary": "Pre-production opt-in Calendar subscriptions with revocation, fresh eligibility checks and URL privacy controls. Motion for lead and task selection, stage changes and pipeline bars. Compact controls, desktop profile menu and mobile profile sheet, lead side panel, task search, scoped company summaries, configurable tables with guided filters, private lead photos, shared choices and import review.",
   "modules": [
     "salesdrone-calendar",
     "salesdrone-api-ingress",
@@ -71,7 +71,7 @@
     },
     "businessEvents": {
       "status": "existing",
-      "reason": "Reuse authenticated mutation audit events without URLs or response content. Filter suggestions stay local and masked. Applying uses the existing list reads and creates no business event.",
+      "reason": "Reuse authenticated mutation audit events without URLs or response content. Visual feedback adds no API calls or business events. Filter suggestions stay local and masked. Applying uses the existing list reads and creates no business event.",
       "tests": [
         "functions/test/observability.test.js"
       ]
@@ -102,7 +102,7 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the anchored desktop account actions, full-width phone sheet, dismissal, saved draft protection, focus return, compact buttons, quick navigation and email icon. These UI changes reuse permissions and add no API calls, reads, writes or business events. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion.",
+  "manualVerification": "Run scripts/review-motion.mjs with the isolated demo for keyboard navigation, reduced motion, stage changes and pipeline geometry. Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the anchored desktop account actions, full-width phone sheet, dismissal, saved draft protection, focus return, compact buttons, quick navigation and email icon. These UI changes reuse permissions and add no API calls, reads, writes or business events. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion.",
   "milestone": {
     "number": 80,
     "title": "v2.20.0 — Calendar subscriptions and client verification",
@@ -125,6 +125,8 @@
     "mobile-filters-demo.jpg",
     "workspace-columns-demo.jpg",
     "mobile-columns-demo.jpg",
+    "dashboard-stage-demo.jpg",
+    "journey-demo.jpg",
     "workspace-tasks-demo.jpg",
     "workspace-companies-demo.jpg",
     "mobile-leads-table-demo.jpg",

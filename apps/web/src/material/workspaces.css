@@ -681,15 +681,24 @@ tbody tr:last-child td {
 .lead-work-tabs button[aria-selected='true'] {
   color: var(--accent);
 }
-.lead-work-tabs button[aria-selected='true']::after {
-  content: '';
+.selection-ink {
   position: absolute;
+  transition-property: none;
+  visibility: hidden;
+  transform-origin: left center;
+  pointer-events: none;
+  background: var(--accent);
+}
+:is([aria-selected=true], [aria-pressed=true]) > .selection-ink { visibility: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .selection-ink, .current-stage > span { transform: none !important; }
+}
+.lead-work-tabs .selection-ink {
   bottom: 0;
   height: 3px;
   left: 20px;
   right: 20px;
   border-radius: 4px 4px 0 0;
-  background: var(--accent);
 }
 .lead-work-panel {
   min-width: 0;
@@ -1434,7 +1443,7 @@ tbody tr:last-child td {
   .full-lead-page .lead-work-tabs button {
     padding-inline: 12px;
   }
-  .full-lead-page .lead-work-tabs button[aria-selected='true']::after {
+  .full-lead-page .lead-work-tabs .selection-ink {
     left: 12px;
     right: 12px;
   }
@@ -1733,7 +1742,7 @@ tbody tr:last-child td {
     font-size: var(--md-type-label);
     min-height: 52px;
   }
-  .lead-work-tabs button[aria-selected='true']::after {
+  .lead-work-tabs .selection-ink {
     left: 10px;
     right: 10px;
   }
@@ -2768,7 +2777,9 @@ input[type='tel'] {
     border: none; padding: 4px 0 12px; color: var(--muted); background: none;
     border-bottom: 2px solid transparent; font-weight: 550;
   }
-  .task-state-tabs button[aria-pressed=true] { border-color: currentColor; color: var(--accent); }
+  .task-state-tabs button[aria-pressed=true] { color: var(--accent); }
+  .task-state-tabs button { position: relative; }
+  .task-state-tabs .selection-ink { inset: auto 0 -2px; height: 2px; }
   .tasks-page .task-list-toolbar > .query-bar { display: none; }
   .task-search { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; }
   .task-list-toolbar .task-search input[type=search] { min-height: var(--control-height); padding: 4px 10px 4px 34px; font-size: var(--md-type-body); }

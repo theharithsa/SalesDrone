@@ -334,6 +334,11 @@
           "expected": "Only active accessible leads and their pending tasks count. Retry the next page and check exact totals, latest caller, mixed ownership and hidden fields. Check mobile scrolling and Add lead."
         },
         {
+          "id": "WORKSPACE-MOTION",
+          "fixture": "Run scripts/review-motion.mjs on the isolated demo, then apps/web/test/workspace-motion.test.tsx.",
+          "expected": "Only the active underline moves. Rapid selection, keyboard focus and zoom preserve the final state. Reduced motion skips playback. A saved stage change emphasizes only the destination. Pipeline bars share a baseline and match the counts."
+        },
+        {
           "id": "DESKTOP-WORKSPACE-LAYOUT",
           "fixture": "Run scripts/review-desktop.mjs with the isolated Chromium demo at 100% scale.",
           "expected": "Default Leads, Tasks and Companies tables align without horizontal scrolling at 1280, 1440 and 1680 pixels. Task search filters loaded records and clears. Calendar opens the reminder form. Check 32 px primary and 24 px compact actions. Open the profile beside both desktop rail widths, test outside dismissal and Escape focus return, then check dark mode."

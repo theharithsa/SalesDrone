@@ -45,6 +45,7 @@ import NotificationsPage from './features/NotificationsPage';
 import { setRumIdentity, rumPage } from './lib/rum';
 import NotificationOverlay from './components/NotificationOverlay';
 import LeadJourney from './components/LeadJourney';
+import SelectionStrip from './components/SelectionStrip';
 
 import LeadScore, { ScoreBadge } from './components/LeadScore';
 import ThemeToggle from './components/ThemeToggle';
@@ -2500,7 +2501,8 @@ export default function App({ onReady }: { onReady: () => void }) {
                                 </button>
                               ) : null}
                             </div>
-                            <div
+                            <SelectionStrip
+                              value={leadTab}
                               className="lead-work-tabs"
                               role="tablist"
                               aria-label="Lead workspace"
@@ -2554,9 +2556,10 @@ export default function App({ onReady }: { onReady: () => void }) {
                                     reviewActivities(timeline).length > 0)
                                     ? ' •'
                                     : ''}
+                                  <span className="selection-ink" aria-hidden="true" />
                                 </button>
                               ))}
-                            </div>
+                            </SelectionStrip>
                           </>
                         ) : null}
                         <div
@@ -2976,12 +2979,14 @@ export default function App({ onReady }: { onReady: () => void }) {
                     ) : null}
                   </>}
                 />
-                <div className="task-state-tabs" role="group" aria-label="Task status">
+                <SelectionStrip value={taskFilter} className="task-state-tabs" role="group" aria-label="Task status">
                   {['Pending', 'Completed', 'Cancelled'].map(state => (
                     <button key={state} type="button" aria-pressed={state === taskFilter}
-                      onClick={() => setTaskFilter(state)}>{state}</button>
+                      onClick={() => setTaskFilter(state)}>
+                      {state}<span className="selection-ink" aria-hidden="true" />
+                    </button>
                   ))}
-                </div>
+                </SelectionStrip>
                 <div className="task-list-toolbar">
                   <label className="task-search" data-dt-mask="" data-dtrum-mask="">
                     <Search size={16} aria-hidden="true" />
