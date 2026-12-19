@@ -563,8 +563,10 @@
     color: color-mix(in srgb, var(--stage-tone) 58%, var(--text));
     background: color-mix(in srgb, var(--stage-tone) 11%, var(--panel));
   }
-  .workspace-table .lead-stage-trigger[data-tone]::before, .lead-stage-option[data-tone]::before {
-    content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--stage-tone);
+  /* Keep the dot slot for a legacy stage even when it has no configured tone. */
+  .lead-stage-option { grid-template-columns: 6px minmax(0, 1fr) 18px; }
+  .workspace-table .lead-stage-trigger[data-tone]::before, .lead-stage-option::before {
+    content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--stage-tone, transparent);
   }
   [data-tone="0"] { --stage-tone: #2563ca; }
   [data-tone="1"] { --stage-tone: #6950cb; }

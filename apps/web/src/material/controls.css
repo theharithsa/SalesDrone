@@ -1,5 +1,6 @@
 /* Shared filled fields. Native form submission, validation and keyboard behavior
    are preserved. Browsers with customizable select support also use our menu surface. */
+select, select option { text-align: start; }
 select {
   -webkit-appearance: none;
   appearance: none;
@@ -47,6 +48,7 @@ select:disabled {
     font: inherit;
   }
   select option {
+    justify-content: flex-start;
     padding: 12px 16px;
     min-height: max(var(--md-touch-target, 0px), 48px);
     gap: 12px;

@@ -61,7 +61,7 @@ These are tracked follow-ups, not implemented behavior: [#37](https://github.com
 
 Field-dependent dashboard copy must remain readable with 80-character configured labels at narrow widths and larger display scales. Import conflict messages use local focus links to existing controls; do not silently change column mappings or discard their data.
 
-Modal closed selects use appearance:none so control heights and separate labels remain CSS-controlled, including Country code/custom dropdowns. Keep the shared chevron and native open menu; appearance:auto belongs only to the picker pseudo-element. Check label/value separation in actual synthetic dialogs.
+Keep appearance:none and shared chevrons on closed modal selects. Preserve native menus. Align option labels at the start and reserve stage dot and check columns. Test long and legacy stages, keyboard use and display scales.
 
 Lead Hygiene and Lead Assistant are capability-gated navigation destinations with responsive private history/results, explicit loading/stale states and source links. Demo is isolated and disables live scans/AI. The shared ResearchPage marks private content for masking. Keep controls usable at narrow widths and protect async component state across identity/mode changes.
 

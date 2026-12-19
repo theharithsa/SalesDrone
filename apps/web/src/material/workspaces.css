@@ -2631,7 +2631,6 @@ input[type='tel'] {
 .lead-stage-trigger {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   max-width: 100%;
   min-height: var(--control-height);
@@ -2649,17 +2648,24 @@ input[type='tel'] {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.lead-stage-trigger svg, .lead-stage-option > span + span { flex: none; }
+.lead-stage-trigger svg { flex: none; margin-inline-start: auto; }
 .lead-stage-trigger:hover:not([aria-disabled='true']),
 .lead-stage-trigger[data-state='open'] { border-color: var(--md-sys-color-primary); }
 .lead-stage-trigger[aria-disabled='true'] { opacity: .65; cursor: wait; }
 
+/* Radix positions the portal in viewport pixels. Apply display scaling once, inside it. */
+[data-radix-popper-content-wrapper]:has(> .lead-stage-options) {
+  zoom: calc(1 / var(--interface-scale, 1));
+}
 .lead-stage-options {
+  zoom: var(--interface-scale, 1);
+  --stage-room-x: calc(var(--radix-select-content-available-width) / var(--interface-scale, 1));
+  --stage-room-y: calc(var(--radix-select-content-available-height) / var(--interface-scale, 1));
   z-index: 110;
   width: max-content;
-  min-width: min(190px, var(--radix-select-content-available-width));
-  max-width: min(280px, var(--radix-select-content-available-width));
-  max-height: min(360px, var(--radix-select-content-available-height));
+  min-width: min(190px, var(--stage-room-x));
+  max-width: min(280px, var(--stage-room-x));
+  max-height: min(360px, var(--stage-room-y));
   overflow: hidden;
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--radius);
@@ -2668,20 +2674,24 @@ input[type='tel'] {
   box-shadow: 0 6px 20px rgb(0 0 0 / .18);
 }
 .lead-stage-options-viewport {
-  max-height: min(358px, calc(var(--radix-select-content-available-height) - 2px));
+  max-height: min(358px, calc(var(--stage-room-y) - 2px));
   overscroll-behavior: contain;
   padding: 4px;
 }
+/* Reserve the checkmark column even when the selected label is short. */
 .lead-stage-option {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
   align-items: center;
-  justify-content: space-between;
+  text-align: start;
   gap: 10px;
   min-height: 44px;
   padding: 7px 10px;
   border-radius: 12px;
   cursor: pointer;
 }
+.lead-stage-option > span:first-child { overflow-wrap: anywhere; }
+.lead-stage-option > span + span { display: flex; }
 .lead-stage-option[data-state='checked'] {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
