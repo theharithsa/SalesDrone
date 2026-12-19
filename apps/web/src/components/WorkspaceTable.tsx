@@ -28,13 +28,20 @@ type Layout = {
   fixed?: boolean;
   widths?: Record<string, number>;
 };
+// At laptop widths keep the default worksheet visible without overriding a user's resize.
+const laptopWidths: Record<string, number> = {
+  title: 250, lead: 190, responsible: 150, dueAt: 180, actions: 195,
+  name: 160, company: 134, phone: 148, stage: 154, assignedToUid: 127, leadScore: 114, lastContactAt: 132,
+};
 const dimensions: Record<string, [number, number]> = {
-  name: [208, 154],
+  name: [185, 154],
   title: [280, 167],
-  stage: [184, 148],
-  leadScore: [132, 120],
-  phone: [166, 150],
-  company: [215, 174],
+  stage: [156, 148],
+  leadScore: [118, 120],
+  phone: [165, 150],
+  company: [172, 174],
+  assignedToUid: [150, 143],
+  lastContactAt: [146, 140],
   email: [230, 210],
   lead: [210, 172],
   responsible: [166, 143],
@@ -143,7 +150,9 @@ export function useWorkspaceTable(
       : 520;
   const preferred = (id: string) => {
     const stored = layout.widths?.[id];
-    const base = (dimensions[id] || [156, 145])[small ? 1 : 0];
+    const compact = (view === 'leads' && viewport.width >= 969 && viewport.width < 1092)
+      || (view === 'tasks' && viewport.width >= 965 && viewport.width < 1037);
+    const base = (compact && laptopWidths[id]) || (dimensions[id] || [156, 145])[small ? 1 : 0];
     return clamp(
       sizing?.id === id ? sizing.width : typeof stored === 'number' ? stored : base,
       lowerBound(id),

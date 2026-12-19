@@ -162,7 +162,7 @@
   font-size: 1.25rem;
 }
 .profile-panel p {
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   color: var(--muted);
   margin-top: 6px;
 }
@@ -178,7 +178,7 @@
 }
 .profile-facts dt {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
 }
 .profile-facts dd {
   margin: 0;
@@ -279,7 +279,7 @@
 }
 .book-mode-control small {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   font-weight: 400;
   color: var(--muted);
   margin-top: 4px;
@@ -384,7 +384,7 @@ button[role='switch'][aria-checked='true'] > span {
   line-height: 1.5;
 }
 .settings-field-row > span > small {
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -399,7 +399,7 @@ button[role='switch'][aria-checked='true'] > span {
   font-size: 0.9375rem;
 }
 .settings-field-row p {
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   color: var(--muted);
   margin-top: 4px;
 }
@@ -498,7 +498,7 @@ button[role='switch'][aria-checked='true'] > span {
   gap: 4px;
 }
 .insight-mode-choices small {
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   font-weight: 400;
   color: var(--muted);
 }
@@ -523,7 +523,7 @@ button[role='switch'][aria-checked='true'] > span {
   color: var(--muted);
   margin-top: 4px;
   font-weight: 400;
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
 }
 .people-settings .page-title h1 {
   font-size: 1.25rem;
@@ -600,7 +600,7 @@ button[role='switch'][aria-checked='true'] > span {
   padding: 16px;
   border-radius: 12px;
   background: var(--md-sys-color-surface-container-low);
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   cursor: pointer;
 }
 .token-scope input {
@@ -745,7 +745,7 @@ button[role='switch'][aria-checked='true'] > span {
   padding: 12px 16px;
   border-radius: 12px;
   background: var(--md-sys-color-surface-container);
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   color: var(--muted);
 }
 .import-steps .current {
@@ -768,7 +768,7 @@ button[role='switch'][aria-checked='true'] > span {
   color: var(--accent);
 }
 .upload-area h2 {
-  font-size: 1.375rem;
+  font-size: var(--md-type-title);
 }
 .upload-area p {
   font-size: 0.875rem;
@@ -792,7 +792,7 @@ button[role='switch'][aria-checked='true'] > span {
   border: 0;
 }
 .import-profile-note {
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   color: var(--muted);
   margin: 12px 0;
 }
@@ -922,7 +922,7 @@ button[role='switch'][aria-checked='true'] > span {
     padding: 20px;
   }
   .settings-section-header h2 {
-    font-size: 1.375rem;
+    font-size: var(--md-type-title);
   }
   .settings-field-row {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -974,7 +974,7 @@ button[role='switch'][aria-checked='true'] > span {
   }
   .import-steps > div,
   .import-steps > span {
-    font-size: 0.6875rem;
+    font-size: var(--md-type-caption);
     padding: 10px;
     flex-direction: column;
     text-align: center;
@@ -997,7 +997,7 @@ button[role='switch'][aria-checked='true'] > span {
   padding: 12px 24px;
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
 }
 .review-admin-banner > span {
   flex: 1;
@@ -1135,7 +1135,7 @@ button[role='switch'][aria-checked='true'] > span {
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
 }
 .import-result-card fieldset {
   margin-block: 16px;
@@ -1339,3 +1339,27 @@ button[role='switch'][aria-checked='true'] > span {
   overflow-wrap: anywhere;
 }
 .field-layout-actions { padding-top: 12px; border-top: 1px solid var(--line); }
+
+@media (min-width: 900px) and (pointer: fine) {
+  .settings-page .settings-masthead { margin-bottom: 20px; }
+  .settings-layout { gap: 28px; }
+  .settings-directory-rail {
+    padding: 0 12px 0 0; border: 0; border-right: 1px solid var(--line); border-radius: 0;
+    max-height: calc(100dvh / var(--interface-scale, 1) - 48px); overflow: auto; scrollbar-width: thin;
+  }
+  .settings-directory-rail a { min-height: var(--field-height); padding: 6px 10px; }
+  .settings-directory-rail .settings-subnav a { padding-inline-start: 36px; overflow-wrap:anywhere; }
+  .settings-directory-rail a[aria-current=page] { background: color-mix(in srgb, var(--accent) 9%, var(--panel)); color: var(--accent); }
+  .settings-search input { min-height: var(--field-height); font-size: var(--md-type-body); }
+  .settings-directory-group a { padding: 10px 16px; min-height: var(--field-height); }
+  .settings-page .panel { padding: 18px 20px; }
+  .settings-content .panel h2, .settings-directory-group h2 { font-size: var(--md-type-section); }
+  .settings-section-header h2 { font-size: var(--md-type-title); }
+  .settings-page .field-layout-settings li { padding: 5px 12px; min-height: 44px; }
+  .settings-page .appearance-options button { min-height: 60px; padding: 10px; border-radius: var(--radius); }
+  .settings-page .accent-option { padding: 10px; border-radius: var(--radius); }
+  .settings-page .settings-preference-fields { gap: 16px; }
+  .settings-preference-fields select { min-height: var(--field-height); padding-block: 6px; }
+  .settings-page .field-layout-settings ol { gap: 0; }
+  .settings-page .field-layout-settings li + li { border-top: 1px solid var(--line); }
+}

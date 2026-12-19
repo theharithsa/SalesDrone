@@ -94,7 +94,6 @@ export function LeadAvatarEditor({ lead, editable, onSave }: {
   const [error, setError] = useState('');
   const [needsChoice, setNeedsChoice] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const initialFocus = useRef<HTMLButtonElement>(null);
   const attempt = useRef<AvatarChange | null>(null);
   const saving = useRef(false);
   const {visible}=useContext(LeadAppearance);
@@ -150,7 +149,7 @@ export function LeadAvatarEditor({ lead, editable, onSave }: {
       </button>}
       {canEdit && <Modal open={open} onClose={() => { if (!saving.current) setOpen(false); }}
         title="Lead avatar" description="Choose the icon everyone with access to this lead will see."
-        initialFocusRef={initialFocus} returnFocusRef={trigger}>
+        returnFocusRef={trigger}>
         <form onSubmit={save} className="lead-avatar-picker">
           <fieldset disabled={busy}>
             <legend className="sr-only">Choose a SalesDrone avatar</legend>
@@ -167,7 +166,7 @@ export function LeadAvatarEditor({ lead, editable, onSave }: {
           </fieldset>
           <ErrorMessage error={error} />
           <div className="lead-avatar-actions">
-            <button ref={initialFocus} type="button" className="button"
+            <button type="button" className="button"
               aria-pressed={!needsChoice && choice === null} disabled={busy}
               onClick={() => choose(null)}>Use default</button>
             <button type="button" className="button" disabled={busy}

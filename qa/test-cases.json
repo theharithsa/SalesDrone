@@ -329,6 +329,16 @@
           "fixture": "development-only fictional admin form preview; no record writes; light/dark/Book and long fields"
         },
         {
+          "id": "DESKTOP-WORKSPACE-LAYOUT",
+          "fixture": "Run scripts/review-desktop.mjs with the isolated Chromium demo at 100% scale.",
+          "expected": "Default Leads, Tasks and Companies tables align without horizontal scrolling at 1280, 1440 and 1680 pixels. Task search filters loaded records and clears. Calendar opens the reminder form. Check Settings navigation, lead card columns, editor dismissal and account controls."
+        },
+        {
+          "id": "MOBILE-ACCOUNT-LEAD-ACTIONS",
+          "fixture": "Synthetic workspace and lead-header admin fixture in scripts/review-mobile.mjs and apps/web/test/lead-toolbar.test.tsx.",
+          "expected": "Profile actions appear in the same drawer. Back and Close restore focus. Settings opens after dismissal. A permitted Send email action keeps its accessible name and at least 44 pixels of touch area on phones. Desktop shows the label."
+        },
+        {
           "id": "WORKSPACE-TABLE-FILTERS",
           "fixture": "Synthetic Leads, Companies and Tasks. Run scripts/review-mobile.mjs and apps/web/test/table-filter.test.tsx.",
           "expected": "Use arrows and Enter to choose Sales stage = Working and Enquiry source = Website. Check the list stays unchanged until Apply. Remove one condition and then both. On phones confirm Cancel returns focus without submitting. Check company prefixes and a single task status. No lead or task writes."

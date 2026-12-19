@@ -60,3 +60,11 @@
     transition: none !important;
   }
 }
+
+@media (min-width: 900px) and (pointer: fine) {
+  .theme-toggle.mode-toggle { min-width: var(--control-height); width: var(--control-height); height: var(--control-height); padding: 0; }
+  .mode-toggle-track { display: grid; grid-template-columns: 1fr; padding: 0; width: var(--control-height); height: var(--control-height); background: none; box-shadow: none; }
+  .mode-toggle .mode-toggle-indicator, .mode-toggle[data-night=true] .mode-toggle-dark,
+  .mode-toggle:not([data-night=true]) .mode-toggle-light { display: none; }
+  .mode-toggle-option { height: 100%; }
+}

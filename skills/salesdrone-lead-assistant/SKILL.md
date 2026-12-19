@@ -13,7 +13,7 @@ Implementation for enhancement #96; production readiness is gated by release evi
 Follow [the agent plan](../../docs/LEAD-ASSISTANT-AGENT-PLAN.md) before publication.
 Production availability is recorded by the verified PR and release workflow.
 The access, retention and analytics contract is in [the feature contract](../../docs/LEAD-RESEARCH-CONTRACT.md).
-API ownership below follows the generated contract. Histories remain creator-private; lead/source edits conservatively invalidate saved results.
+API ownership below follows the generated contract. Histories remain creator-private; lead/source edits conservatively invalidate saved results. Check long replies.
 
 ## Policy and safety
 

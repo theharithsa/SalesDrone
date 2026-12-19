@@ -438,3 +438,12 @@
 @media (max-width: 389.99px) {
   .team-custom-range { grid-template-columns: minmax(0, 1fr); }
 }
+
+@media (min-width: 900px) and (pointer: fine) {
+  .team-controls { border: none; padding: 0; }
+  .team-toolbar select, .team-toolbar input { min-height: var(--field-height); padding-block: 6px; }
+  .team-page .card { padding: 18px 20px; border-radius: var(--radius); }
+  .team-page h2 { font-size: var(--md-type-section); }
+  .team-page table :is(th,td) { padding-block: 8px; font-size: var(--md-type-body); }
+  .team-page table th { font-size: .8125rem; }
+}

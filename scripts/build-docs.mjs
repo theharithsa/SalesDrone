@@ -97,6 +97,8 @@ const screenshots = [
   'workspace-companies-demo.jpg',
   'mobile-leads-table-demo.jpg',
   'mobile-tasks-table-demo.jpg',
+  'mobile-account-demo.jpg',
+  'mobile-lead-actions-demo.jpg',
   'calendar-day-mobile-demo.jpg',
   'profile-activity-desktop-demo.jpg',
   'profile-activity-mobile-demo.jpg',

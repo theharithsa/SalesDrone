@@ -92,7 +92,7 @@ select:disabled {
 .material-field > .field-label {
   position: static;
   color: var(--text);
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -190,4 +190,19 @@ select:disabled {
   max-block-size: 15rem;
   overflow: auto;
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  .material-field { gap: 6px; }
+  .material-field > .field-label { font-size: .8125rem; font-weight: 550; }
+  .material-field > input:not([type=checkbox]):not([type=radio]),
+  .material-field > select, .material-field > textarea, select, select option {
+    min-height: var(--field-height);
+    padding-block: 6px;
+    font-size: var(--md-type-body);
+    line-height: 1.4286;
+    border-color: color-mix(in srgb, var(--line) 90%, var(--text));
+  }
+  .material-field > textarea { min-height: 84px; }
+  .form-grid { gap: 16px; }
 }

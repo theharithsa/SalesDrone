@@ -1,0 +1,104 @@
+/** Run with the isolated Chromium and synthetic demo described in local-browser.mjs. */
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { close, delay, js, nav, screenshot, send, viewport, wait } from './local-browser.mjs';
+
+const output = 'test-results/desktop/';
+await mkdir(output, { recursive: true });
+const capture = async name => {
+  await js('window.scrollTo(0,0)');
+  await delay(260);
+  assert.ok(await js('document.documentElement.scrollWidth <= innerWidth + 1'), name + ' overflows the window');
+  await screenshot(output + name + '.jpg');
+};
+const click = async (selector, label = '') => {
+  const query = '[...document.querySelectorAll(' + JSON.stringify(selector) +
+    ')].find(e=>e.getClientRects().length && e.textContent.includes(' + JSON.stringify(label) + '))';
+  await wait('!!' + query);
+  await js(query + '.click()');
+  await delay(350);
+};
+const page = name => click('.sidebar .nav-item', name);
+const escape = async () => {
+  for (const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await delay(320);
+  assert.equal(await js('!!document.querySelector(".dialog")'), false);
+};
+async function grid(name) {
+  await wait('!!document.querySelector(".workspace-table tbody tr")');
+  for (const width of [1280, 1680, 1440]) {
+    await viewport(width, width === 1280 ? 800 : 900);
+    await delay(360);
+    const info = await js(`(()=>{
+      const el=document.querySelector('.table-viewport');
+      const rows=Array.from(el.querySelectorAll('tbody tr'));
+      const header=Array.from(el.querySelectorAll('th'),cell=>cell.getBoundingClientRect().left);
+      return {overflow:el.scrollWidth-el.clientWidth, height:rows[0].offsetHeight,
+        aligned:rows.every(row=>Array.from(row.children).every((cell,i)=>Math.abs(header[i]-cell.getBoundingClientRect().left)<1))};
+    })()`);
+    console.log(name, width, info);
+    assert.ok(info.overflow <= 1 && info.aligned && info.height === 44, name+' at '+width);
+    if(width===1280) await capture('laptop'+name);
+  }
+  await capture(name);
+}
+try {
+  await viewport(1440,900);
+  await nav('/');
+  await js("localStorage.setItem('salesdrone.guestDisplayScale','100');localStorage.setItem('salesdrone.guestBookMode','false');localStorage.setItem('salesdrone.theme','light')");
+  await nav('/');
+  await capture('login');
+  await click('.demo-button');
+  await wait('!!document.querySelector(".dashboard-kpis")');
+  await capture('Today');
+  assert.ok(await js('document.querySelector(".dashboard-kpis").offsetWidth > document.querySelector(".chart-panel").offsetWidth * 1.8'));
+  await page('Companies');
+  await grid('Companies');
+  await page('Tasks');
+  await grid('Tasks');
+  await click('.task-search input');
+  await js("document.querySelector('.task-search input').focus()");
+  await send('Input.insertText',{text:'Ananya'});
+  await wait('document.querySelectorAll(".tasks-grid tbody tr").length === 2');
+  await send('Input.insertText',{text:'xyz'});
+  await click('.tasks-page button','Clear search');
+  await click('.task-state-tabs button','Completed');
+  await wait('!!document.querySelector(".tasks-panel[aria-label^=Completed]")');
+  await click('.task-state-tabs button','Pending');
+  assert.ok(await js('document.querySelector(".task-create-button").getBoundingClientRect().left - document.querySelector(".task-calendar-link").getBoundingClientRect().right < 28'));
+  await click('.task-calendar-link');
+  await click('.calendar-add');
+  await wait('!!document.querySelector(".dialog input[name=title]")');
+  await escape();
+  await click('.calendar-view-buttons button','Month');
+  await wait('!!document.querySelector(".month-tasks")');
+  await capture('Calendar');
+  await page('Team');
+  await capture('Team');
+  await page('Lead Assistant');
+  await capture('Assistant');
+  await page('Settings');
+  await capture('settings');
+  await click('.settings-directory a[href*="section=appearance"]');
+  await wait('!!document.querySelector(".settings-subnav [aria-current=page]")');
+  await capture('appearance');
+  await page('Leads');
+  await grid('Leads');
+  await click('.lead-collection-actions .primary');
+  await capture('new');
+  await escape();
+  await click('.worksheet-name-button');
+  await capture('record');
+  assert.ok(await js('document.querySelector("[data-lead-card=details]").getBoundingClientRect().right <= document.querySelector("[data-lead-card=activity]").getBoundingClientRect().left'));
+  await click('.detail-edit-button');
+  await capture('edit');
+  assert.ok(await js('Math.abs(document.querySelector(".dialog").getBoundingClientRect().right-innerWidth)<2'));
+  await escape();
+  await click('.sidebar-profile');
+  await capture('account');
+  await escape();
+  await click('.topbar .theme-toggle');
+  await capture('dark-record');
+  await click('.topbar .theme-toggle');
+  console.log('Desktop demo review passed');
+} finally { await close(); }

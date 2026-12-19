@@ -63,7 +63,7 @@ Leads Management groups Feature access, Field definitions, Field order, Lead pag
 
 ## Change and diagnosis
 
-Test current versus retired values, duplicate choices, type changes, essential-field removal, stale versions and optional hidden fields. If a dropdown differs across screens, inspect shared adapters before hardcoding another list.
+Test current versus retired values, duplicate choices, type changes, essential-field removal, stale versions and optional hidden fields. If a dropdown differs across screens, inspect shared adapters before hardcoding another list. Use permitted sections for desktop links. Check deep links.
 
 ## Verification
 

@@ -96,7 +96,7 @@ try {
   for (const width of [320, 360, 390, 430, 600, 767, 768, 1000, 1280, 1440]) {
     await geometry('leads', width);
     const sizes = await js(
-      '({section:document.querySelector(".leads-table").getBoundingClientRect().width,area:document.querySelector(".leads-main").getBoundingClientRect().width-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingLeft)-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingRight)})',
+      '({section:document.querySelector(".leads-table .table-viewport").getBoundingClientRect().width,area:document.querySelector(".leads-main").getBoundingClientRect().width-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingLeft)-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingRight)})',
     );
     assert.ok(
       sizes.section / sizes.area > 0.98,
@@ -244,6 +244,22 @@ try {
     await geometry('lead-record', width);
   await viewport(390, 844);
   await screenshot('test-results/mobile/lead-record.jpg');
+  await viewport(320, 480);
+  await tap('.lead-avatar-pencil');
+  await wait('!!document.querySelector(".lead-avatar-picker")');
+  const avatarSheet = await js(`(() => {
+    const d = document.querySelector('.dialog');
+    const r = d.getBoundingClientRect();
+    const grid = d.querySelector('.lead-avatar-grid');
+    return {top:r.top, bottom:r.bottom, scroll:d.scrollTop, overflow:d.scrollWidth-d.clientWidth,
+      options:grid.querySelectorAll('input[type=radio]').length};
+  })()`);
+  assert.ok(avatarSheet.top >= 0 && avatarSheet.bottom <= 481 && avatarSheet.scroll < 1 &&
+    avatarSheet.overflow <= 1 && avatarSheet.options === 25, JSON.stringify(avatarSheet));
+  await tap('.lead-avatar-actions button:nth-child(2)');
+  await wait('document.activeElement.matches(".lead-avatar-pencil") && !document.querySelector(".dialog")');
+  evidence.push({case:'short-screen-avatar-cancel',width:320,height:480,passed:true});
+  await viewport(390,844);
   for (const tab of ['All', 'Comments', 'Calls', 'Tasks', 'Files', 'Review']) {
     await js(
       `[...document.querySelectorAll('.lead-work-tabs button')].find(e=>e.textContent.trim()===${JSON.stringify(tab)}).click()`,
@@ -401,6 +417,20 @@ try {
     })()`);
     assert.ok(end.remaining <= 1 && end.last <= end.drawer, JSON.stringify(end));
     await tap('.sidebar button.sidebar-profile');
+    await wait('!!document.querySelector(".mobile-account")');
+    assert.ok(await js(`(() => {
+      const back = document.querySelector('.mobile-account-bar button');
+      const r = back.getBoundingClientRect();
+      return !document.querySelector('[role="dialog"]') && document.activeElement === back &&
+        back.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+    })()`), 'Account actions must be visible and receive input on the same layer');
+    await action('Back');
+    await wait('document.activeElement.matches(".sidebar-profile")');
+    await tap('.sidebar-profile');
+    await action('Close navigation');
+    await wait('!document.querySelector(".main-shell").inert && document.activeElement.getAttribute("aria-label")==="Open navigation"');
+    await action('Open navigation');
+    await tap('.sidebar-profile');
     await action('Settings');
     await wait('!!document.querySelector(".settings-page") && !document.querySelector(".sidebar.mobile-open")');
     evidence.push({case:'mobile-drawer-scrolls-to-footer',width,height,result:'passed'});
@@ -448,8 +478,9 @@ try {
     await viewport(390, 844);
     const taskBounds = await js(`(()=>{const r=document.querySelector('.tasks-grid tbody tr');const v=r.closest('.table-viewport');v.scrollLeft=v.scrollWidth;const b=v.getBoundingClientRect();const m=r.querySelector('.task-menu summary').getBoundingClientRect();const c=r.querySelector('.task-check').getBoundingClientRect();return {left:b.left,right:b.right,menuRight:m.right,target:c.width};})()`);
     assert.ok(taskBounds.left >= 0 && taskBounds.right <= 390 && taskBounds.menuRight <= 390 && taskBounds.target >= 44, JSON.stringify({scale,...taskBounds}));
-    // Return navigation is programmatic; the saved preference form and task geometry are real.
-    await js("document.querySelector('.sidebar button.sidebar-profile').click()");await action('Settings');
+    await action('Open navigation');
+    await tap('.sidebar-profile');
+    await action('Settings');
     await settingsSection('appearance');
 
   }
@@ -542,6 +573,22 @@ try {
     "localStorage.setItem('salesdrone.guestBookMode','false');localStorage.setItem('salesdrone.theme','light')",
   );
   await nav('/');
+  // In-memory admin fixture uses the same permission-dependent lead toolbar.
+  await nav('/design-admin.html?preview=lead-header');
+  await wait('!!document.querySelector(".detail-email-button")');
+  for (const width of [320, 390, 600, 767, 1440]) {
+    await geometry('email-action', width);
+    const email = await js(`(() => {
+      const button=document.querySelector('.detail-email-button');
+      const label=button.querySelector('.lead-action-label');
+      const rect=button.getBoundingClientRect();
+      return {name:button.getAttribute('aria-label'), visible:!!label.offsetWidth,
+        size:Math.min(rect.width,rect.height),inside:rect.left>=0 && rect.right<=innerWidth};
+    })()`);
+    assert.equal(email.name,'Send email');
+    assert.equal(email.visible,width===1440);
+    assert.ok(email.inside && (width===1440 || email.size>=44),JSON.stringify(email));
+  }
   await writeFile(
     'test-results/mobile-review.json',
     JSON.stringify(

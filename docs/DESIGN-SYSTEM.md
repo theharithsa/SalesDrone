@@ -37,15 +37,15 @@ Astryx Neutral uses Figtree for headings, body text and controls. Alternate font
 
 | Role | Size / line height | Use |
 | --- | --- | --- |
-| Headline | 32 / 40; 28 / 35 on compact screens | Page heading, one per view |
-| Title large | 22 / 29 | Dialog/section titles |
-| Title medium | 16 / 24 | Named items and sub-sections |
-| Body | 16 / 24 | Forms, reading and general content |
-| Supporting | 14 / 22 | Conversation text and secondary content |
-| Label | 14 / 20, medium | Actions and field labels |
-| Metadata | 12 / 18 | Dates, table context and secondary identifiers |
+| Headline | 24 / 32 | Page heading, one per view |
+| Title large | 20 / 28 | Dialog and section titles |
+| Title medium | 17 / 24 | Sub-sections and lead cards |
+| Body | 14 / 20 | Workspace and table rows |
+| Label | 14 / 20, medium | Actions, filters and field labels |
+| Metadata | 12 / 20 | Dates and secondary identifiers |
 
-Compact tables use 13px cells and 14px identity actions, keeping rows scannable.
+These are the default desktop sizes. Astryx adjusts them on compact touch screens. Use the [Astryx semantic type tokens](https://astryx.atmeta.com/docs/tokens) through the workspace roles. Keep the user’s root text size, font preferences and separate Book scale. On phones, replace navigation with account actions inside the same drawer. Close the drawer before opening a command or reminder dialog. Test touch targets with hit testing because a focusable control can still be obscured. Keep Send email accessible by name even where only the envelope fits.
+
 Do not shrink the entire app by default. Personal display scale is 85–125% on all viewport sizes, applied after saving.
 Touch targets compensate at smaller scales rather than forcing mobile to 100%. Phone text inputs stay 16px. Monospace contact
 numbers are deliberate. Book mode uses handwriting roles, preserving monospace identifiers.
@@ -59,7 +59,11 @@ Four palettes cover day/night and Book day/night. Text role pairs require >=4.5:
 Legacy variable names are aliases to these roles for functional component compatibility.
 
 Spacing uses a 4px grid. Field labels sit above the control and can wrap. Element and container radii use the Astryx theme tokens. Panels and dialogs use a visible neutral border. Filled primary, tonal, outlined and text buttons carry distinct emphasis.
-Desktop form controls and primary actions have 42px visible containers; phone/coarse-pointer actions are 48px.
+From 900px on a fine pointer, use 32px minimum actions, 36px minimum fields and 44px standard data rows. Let text scaling and long values increase the height. Keep touch actions at least 44px and preserve the existing 48px targets on phones.
+
+Use the desktop rail to open Settings. Keep the profile menu anchored at the foot of the sidebar. The lead editor opens against the right edge with a scrollable form and reachable save controls. The record keeps its saved card order. When the journey separates two cards, keep all three stacked.
+
+Run `npm run review:desktop` with the isolated browser from `scripts/local-browser.mjs`. Verify the default tables at 1280, 1440 and 1680 pixels, keyboard dismissal, light and dark lead records, search, Calendar and Settings. Use `npm run review:mobile` for touch geometry, Book mode and the phone drawer.
 Focus rings are visible, 3px with offset. Reduced motion disables transitions; normal
 state changes use 160ms and entrances 240–260ms. Dragging follows the pointer directly.
 
@@ -72,7 +76,7 @@ JavaScript and yields as soon as the app or its recovery view is ready.
 
 ## Responsive composition
 
-- >=1200px: 226px drawer or user-collapsed 88px rail; lead conversation/details panes.
+- >=1200px: 220px drawer or user-collapsed 88px rail; lead conversation/details panes.
 - 600–1199px: labelled 88px navigation rail. Lead inspection opens a dedicated record
   below 1001px; details stack after activity below that width.
 - <600px: modal navigation drawer, 64px bottom navigation (plus safe-area inset at 100% zoom) and full-width content.
@@ -232,7 +236,7 @@ Lead Hygiene shares the page-body wrapper: desktop 32px side gutters, intermedia
 
 ## Compact product navigation and Team
 
-The sidebar retains its 226px drawer / 88px rail but uses 36px pointer rows, 18px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently from branding and profile/utilities. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
+The sidebar retains its 220px drawer / 88px rail but uses 36px pointer rows, 18px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently from branding and profile/utilities. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
 
 A lead opens as a dedicated page with the Comments tab active. Show Sales stage and Assigned to as read-only header values and keep their controls in Edit enquiry. Order the Journey, Details and Activity cards in the DOM so screen readers and keyboard navigation follow the same arrangement. Pointer dragging is confined to the grip, and move buttons offer an alternative. Use a brief Material easing on reposition and an immediate move under reduced motion.
 

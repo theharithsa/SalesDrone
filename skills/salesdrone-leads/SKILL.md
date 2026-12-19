@@ -62,7 +62,7 @@ Require enabled workspace exports and leads:read; PATs need the separate leads:e
 
 ## Change and diagnosis
 
-Inspect DUPLICATE/STALE_VERSION/NOT_FOUND outcomes, current field definitions and effective filters. Test owner and another member, archived/suppressed/incomplete records, compound filters and cursor reuse across changed filters.
+Inspect DUPLICATE/STALE_VERSION/NOT_FOUND outcomes, current field definitions and effective filters. Test owner and another member, archived/suppressed/incomplete records, compound filters and cursor reuse across changed filters. Check editor dismissal, card order and scoped column reset.
 
 ## Verification
 

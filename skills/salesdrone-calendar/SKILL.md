@@ -55,6 +55,8 @@ or issue. Link management uses the member route and atomic version checks.
 Feed reads validate a double hash and repeat all task checks before 304.
 Keep the download independent. Verify revocation in every client.
 
+Show month captions only from the already loaded day groups. Keep the task count accessible and mask titles. Offer the reminder shortcut only with task write access.
+
 ## Verify and deliver
 
 Use [calendar.test.js](../../functions/test/calendar.test.js) and real Auth/

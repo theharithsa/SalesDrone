@@ -168,14 +168,19 @@ describe('workspace columns',()=>{
     const {container}=render(<WorksheetLeads leads={[lead]} config={config} selectedId={null} onSelect={vi.fn()}/>);
     expect(screen.queryByText('Batch edit')).toBeNull();
     await user.click(screen.getByRole('button',{name:/hidden columns/}));
-    await user.click(screen.getByRole('button',{name:/Show Company/i}));
-    await user.click(screen.getByRole('button',{name:/Move Company.* up/i}));
+    await user.click(screen.getByRole('button',{name:/Hide Company/i}));
     await user.click(screen.getByRole('button',{name:'Apply'}));
-    expect(container.querySelector('th[data-field="company"]')).toBeTruthy();
+    expect(container.querySelector('th[data-field="company"]')).toBeNull();
+    await user.click(screen.getByRole('button',{name:/hidden columns/}));
+    await user.click(screen.getByRole('button',{name:/Show Company/i}));
+    await user.click(screen.getByRole('button',{name:/Move Company.* down/i}));
+    await user.click(screen.getByRole('button',{name:'Apply'}));
+    const headers = () => Array.from(container.querySelectorAll('th'), cell => cell.dataset.field);
+    expect(headers().slice(0, 3)).toEqual(['name', 'phone', 'company']);
     await user.click(screen.getByRole('button',{name:/hidden columns/}));
     await user.click(screen.getByRole('button',{name:'Reset to default'}));
     await user.click(screen.getByRole('button',{name:'Apply'}));
-    expect(container.querySelector('th[data-field="company"]')).toBeNull();
+    expect(headers().slice(0, 3)).toEqual(['name', 'company', 'phone']);
   });
 });
 

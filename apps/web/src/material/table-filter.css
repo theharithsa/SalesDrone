@@ -85,7 +85,7 @@
   background: var(--query-tint);
   border: 1px solid var(--line);
   border-radius: 6px;
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
 }
 .query-token button:first-child,
 .query-box .query-step {
@@ -135,7 +135,7 @@
 .query-heading,
 .query-hint,
 .query-foot {
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   color: var(--muted);
   padding: 10px 16px;
 }
@@ -288,7 +288,7 @@
   }
 }
 .query-box .query-apply {
-  font-size: 0.8125rem;
+  font-size: var(--md-type-label);
   font-weight: 600;
   padding-inline: 12px;
 }
@@ -328,4 +328,14 @@
 }
 .dialog[data-compact-filter] .query-actions {
   padding-top: 6px;
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  .query-box { min-height: var(--control-height); padding: 1px 8px 1px 10px; }
+  .query-box .query-content input[role=combobox]:not([type=checkbox]):not([type=radio]),
+  .query-box button { min-height: 28px; padding-block: 2px; }
+  .query-options [role=option] { min-height: var(--field-height); padding-block: 6px; }
+  .query-token { min-height: 24px; line-height: 1.2; }
+  .query-bar .query-panel { border-radius: var(--radius); }
+  .leads-main:has(.table-viewport) > .lead-query { grid-column: 1; margin: 0; }
 }

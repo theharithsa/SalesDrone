@@ -4,31 +4,12 @@ import { labelFor, orderedFields, type FieldOptions } from './field-options.ts';
 export function leadTableColumns(config: FieldOptions, all = false): (readonly [string, string])[] {
   const labels = new Map<string, string>(worksheetColumns);
   const order = [
-    'name',
-    ...(config.hiddenFields.includes('name') ? ['company'] : []),
-    'stage',
-    'leadScore',
-    'phone',
-    'location',
-    'zone',
-    'source',
-    'enquiryDate',
-    'legacyStatus',
-    ...(all
-      ? [
-          'company',
-          'email',
-          'assignedToUid',
-          'jobTitle',
-          'website',
-          'initialDiscussion',
-          'countryCode',
-          'lastCallOutcome',
-          'lastContactAt',
-          'doNotContact',
-          'needsReview',
-        ]
-      : []),
+    'name', 'company', 'phone', 'stage', 'assignedToUid', 'leadScore', 'lastContactAt',
+    ...(all ? [
+      'location', 'zone', 'source', 'enquiryDate', 'legacyStatus', 'email',
+      'jobTitle', 'website', 'initialDiscussion', 'countryCode', 'lastCallOutcome',
+      'doNotContact', 'needsReview',
+    ] : []),
   ];
   const available = config.fieldOrder?.length
     ? [
