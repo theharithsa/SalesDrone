@@ -169,6 +169,8 @@ Saved settings now have a [durable audit trail](docs/SETTINGS-AUDIT.md) with saf
 
 Layouts and typography across phones, tablets, laptops and desktops follow the [SalesDrone design principles](docs/DESIGN-SYSTEM.md), using Astryx Neutral while retaining personal font and Book mode preferences. Open Filters for advanced search options; select the current stage to update it from the Leads table or a phone card. Opening a lead on a phone goes straight to its full page. Shared [Wondel Design & UX skills](skills/WONDEL-SOURCE.md) are available through `.agents/skills`.
 
+**Sl. No.** shows each lead’s position in the current table. Open a lead and use **Back to leads** or browser Back to return to the highlighted row in the same tab.
+
 ![Mobile lead list with synthetic data and compact filters.](site/assets/screenshots/mobile-leads-table-demo.jpg)
 
 ## Reviewed across screen sizes

@@ -172,3 +172,11 @@ Table filter suggestions use the field catalog, permitted member directory and
 source values already in memory. Typing, arrow navigation and editing a draft
 add zero backend reads and writes. Apply uses the existing paged list request.
 Global search can still scan up to ten sparse pages before the next continuation.
+
+Serial numbers and Back navigation use the mounted worksheet with no new API
+requests for positioning. An existing detail refresh after an edit or revision
+revalidates the loaded results instead of truncating them to the first 30.
+It can request up to 100 results per call and stops at the previous result
+count or request budget. For example, refreshing 144 loaded leads takes two
+requests on a dense list. Sparse queries can return fewer matches and retain
+a continuation. No new polling, persistent storage or writes are required.

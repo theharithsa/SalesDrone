@@ -144,6 +144,8 @@ Company name has its own optional column. In Settings → Personal → Appearanc
 
 To change Sales stage, select the current stage in the table, then choose a stage. The change saves immediately when you have edit access. Open the lead to edit its other details. If the customer-name column is hidden, press Enter or Space on the focused desktop row to open the lead.
 
+Sl. No. counts from 1 in the current order. Sorting or filtering can change the numbers. Open a lead, then use Back to leads or browser Back in the same tab. The table restores your position and highlights the lead if it still appears in the results.
+
 Infinite scrolling loads the next page automatically as you approach the bottom of the lead list. The initial live page requests up to 30 leads; sparse filtered scans may contain fewer results with another cursor. Loading continues until the API returns no cursor. Load more leads remains available as a keyboard/browser fallback; failures pause automatic loading and show Retry loading leads. Changing filters starts a fresh list. Demo mode uses 96 fictional leads, revealed 30 at a time.
 
 On mobile, New is the primary header action. Export Excel and permitted Import actions are under the three-dot More lead actions button. Search and Filters sit beside the title, so the lead list starts immediately below the header. Small screens shorten action labels, and large mobile counts use compact notation.

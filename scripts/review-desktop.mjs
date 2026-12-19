@@ -30,6 +30,9 @@ async function checkRail(collapsed) {
     const toggle = document.querySelector('.desktop-rail-toggle');
     const sidebar = document.querySelector('.sidebar');
     const items = [...sidebar.querySelectorAll('.nav-item')];
+    const brand = sidebar.querySelector('.brand').getBoundingClientRect();
+    const mark = sidebar.querySelector('.brand-drone').getBoundingClientRect();
+    const icon = items[0].querySelector('svg').getBoundingClientRect();
     const labels = [...sidebar.querySelectorAll('.nav-item > span, .sidebar-tools span, .quick-search span')];
     return {
       toggle: toggle.offsetWidth > 0,
@@ -37,13 +40,19 @@ async function checkRail(collapsed) {
       named: items.length > 0 && items.every(item => item.ariaLabel && item.title === item.ariaLabel),
       icons: items.every(item => item.querySelector('svg').getBoundingClientRect().width > 0),
       labels: labels.filter(e => e.offsetWidth).length,
+      markFits: mark.width > 0 && mark.left >= brand.left && mark.right <= brand.right,
+      markOffset: (mark.left + mark.right - icon.left - icon.right) / 2,
       width: sidebar.offsetWidth
     };
   })()`);
   assert.ok(state.toggle && state.named && state.icons, JSON.stringify(state));
   assert.equal(state.expanded, String(!collapsed));
   assert.equal(state.labels === 0, collapsed);
-  if (collapsed) assert.equal(state.width, 64);
+  assert.ok(state.markFits, 'Logo must fit inside the brand wrapper');
+  if (collapsed) {
+    assert.equal(state.width, 64);
+    assert.ok(Math.abs(state.markOffset) < 1, 'Logo must align with the navigation icons');
+  }
 }
 async function grid(name) {
   await wait('!!document.querySelector(".workspace-table tbody tr")');

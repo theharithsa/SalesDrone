@@ -144,6 +144,32 @@ describe("lead filters", () => {
   });
 });
 describe('workspace columns',()=>{
+  it('numbers the displayed order and restores the same lead after a reorder', async () => {
+    const user = userEvent.setup();
+    const first = { ...lead, id: 'z', name: 'Zara' };
+    const second = { ...lead, id: 'a', name: 'Ari' };
+    const select = vi.fn();
+    const sheet = (items: Lead[], selectedId: string | null = null) =>
+      <WorksheetLeads leads={items} config={config} selectedId={selectedId} onSelect={select}/>;
+    const {container, rerender} = render(sheet([first, second]));
+    const numbers = () => Array.from(container.querySelectorAll('td.row-number'), cell => cell.textContent);
+    expect(screen.getByRole('columnheader', { name: 'Serial number' }).textContent).toBe('Sl. No.');
+    expect(numbers()).toEqual(['1', '2']);
+    await user.click(container.querySelector('th[data-field=name] button')!);
+    const name = screen.getByRole('button', {name: 'Zara'});
+    expect(name.closest('tr')?.cells[0].textContent).toBe('2');
+    await user.click(name);
+    expect(select).toHaveBeenCalledWith(first);
+    rerender(sheet([first, second], first.id));
+    rerender(sheet([first, second, {...lead, name:'Beth'}]));
+    expect(numbers()).toEqual(['1','2','3']);
+    expect(container.querySelector('.returned-lead')).toBe(name.closest('tr'));
+    expect(name.closest('tr')?.cells[0].textContent).toBe('3');
+    expect(document.activeElement).toBe(name);
+    rerender(sheet([first, second], first.id));
+    rerender(sheet([second]));
+    expect(container.querySelector('.returned-lead')).toBeNull();
+  });
   it('sorts loaded rows, resizes from the keyboard and discards cancelled changes', async ()=>{
     const user=userEvent.setup();
     const {container}=render(<WorksheetLeads leads={[{...lead,id:'z',name:'Zara'},{...lead,id:'a',name:'Ari'}]} config={config} selectedId={null} onSelect={vi.fn()}/>);
@@ -176,11 +202,11 @@ describe('workspace columns',()=>{
     await user.click(screen.getByRole('button',{name:/Move Company.* down/i}));
     await user.click(screen.getByRole('button',{name:'Apply'}));
     const headers = () => Array.from(container.querySelectorAll('th'), cell => cell.dataset.field);
-    expect(headers().slice(0, 3)).toEqual(['name', 'phone', 'company']);
+    expect(headers().slice(1, 4)).toEqual(['name', 'phone', 'company']);
     await user.click(screen.getByRole('button',{name:/hidden columns/}));
     await user.click(screen.getByRole('button',{name:'Reset to default'}));
     await user.click(screen.getByRole('button',{name:'Apply'}));
-    expect(headers().slice(0, 3)).toEqual(['name', 'company', 'phone']);
+    expect(headers().slice(1, 4)).toEqual(['name', 'company', 'phone']);
   });
 });
 

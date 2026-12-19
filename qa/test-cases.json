@@ -285,6 +285,8 @@
       "module": "salesdrone-interface",
       "ownerSkill": "skills/salesdrone-interface/SKILL.md",
       "automatedTests": [
+        "tests/lead-pagination.test.ts",
+        "scripts/review-lead-return.mjs",
         "tests/dates.test.ts",
         "tests/import-mapping.test.ts",
         "tests/lead-fields.test.ts",
@@ -293,6 +295,11 @@
         "apps/web/test/workflows.test.tsx"
       ],
       "manualCases": [
+        {
+          "id": "LEAD-RETURN-01",
+          "expected": "Sl. No. follows the sorted and filtered order. Open row 43 using touch or keyboard. Both Back actions restore the lead, focus, highlight and scroll offsets. A missing lead never highlights its replacement.",
+          "fixture": "Synthetic demo, phone and desktop in the same tab"
+        },
         {
           "id": "INTERFACE-01",
           "expected": "At each desktop scale check navigation, overlays, resizing, dialogs and no document overflow.",
@@ -932,7 +939,7 @@
         },
         {
           "id": "NAV-TEAM-01",
-          "expected": "Compact grouped sidebar, collapsed rail, permission gates and Quick navigation keep all allowed modules reachable. A swipe anywhere inside the phone drawer can reach Settings, account controls and attribution using one scroll surface; phone targets retain 48px.",
+          "expected": "The collapsed logo fits its wrapper and aligns with the navigation icons in WebKit and Chromium. Compact grouped sidebar, collapsed rail, permission gates and Quick navigation keep all allowed modules reachable. A swipe anywhere inside the phone drawer can reach Settings, account controls and attribution using one scroll surface; phone targets retain 48px.",
           "fixture": "synthetic demo across phone/tablet/laptop/wide, short windows, themes and large text"
         }
       ]

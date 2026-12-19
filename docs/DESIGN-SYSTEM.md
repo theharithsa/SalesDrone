@@ -81,7 +81,7 @@ JavaScript and yields as soon as the app or its recovery view is ready.
 - From 1200px the sidebar starts expanded. Between 600 and 1199px it starts as a 64px icon rail. Both layouts honor the saved browser choice, including on touch desktops.
 - Below 1001px a dedicated lead record stacks details after activity.
 - <600px: modal navigation drawer, 64px bottom navigation (plus safe-area inset at 100% zoom) and full-width content.
-- Lead tables switch to cards below 768px. Additional columns scroll locally.
+- Lead tables keep the same rows on phones. The serial number scrolls away before the pinned lead name.
 - Settings uses a searchable directory with a category rail on wide screens and focused pages with back navigation on phones.
 
 These are web content breakpoints driven by the available layout width. Keep horizontal scroll within tables, tabs, charts and the
@@ -141,7 +141,7 @@ follows the actual resizable blade/full-page width, independently of the viewpor
 
 The actual `.leads-table` section is the grid item and spans all columns. Test its
 width against the grid content box; no page overflow alone does not prove the
-layout fills available space. Use one semantic table at every width in the standard workspace. Keep the first column pinned by default. Horizontal overflow stays inside the table. Test touch, keyboard resizing, narrow screens, long labels, actions at the last row and the column picker. The account button opens an overlay for secondary actions.
+layout fills available space. Use one semantic table at every width in the standard workspace. Pin the identity column by default. The narrow Sl. No. column is independent of saved field layouts. On return highlight the entire matching row with an accent edge and restore keyboard focus. Horizontal overflow stays inside the table. Test touch, keyboard resizing, narrow screens, long labels, actions at the last row and the column picker. The account button opens an overlay for secondary actions.
 
 Below 768 CSS pixels, the title actions include separate search and filter icons.
 Search opens with input focus. Filters include stage and use explicit Apply, Cancel
@@ -235,6 +235,8 @@ and history, plus a 1280px welcome view; this is not physical-device certificati
 Lead Hygiene shares the page-body wrapper: desktop 32px side gutters, intermediate 24px and compact 16px. Keep the heading, archive option and report grid on those edges. Lead Assistant uses one message per question; scope and current-state context sit in collapsed Answer details, while material setup/partial-data limitations stay in the reply and each result list retains its own controls.
 
 ## Compact product navigation and Team
+
+The 34px SalesDrone mark has an explicit width and height. When the wordmark hides, keep the mark centered on the navigation icons and fully inside its wrapper.
 
 The sidebar uses a 216px desktop drawer or 64px icon rail with 28px pointer rows, 17px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently on tall desktop screens. Phones and short windows scroll the entire drawer. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
 
