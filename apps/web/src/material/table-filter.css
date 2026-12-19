@@ -87,9 +87,6 @@
   border-radius: 6px;
   font-size: 0.8125rem;
 }
-.query-token[data-editing] {
-  border-color: var(--accent);
-}
 .query-token button:first-child,
 .query-box .query-step {
   min-width: 0;
@@ -309,28 +306,26 @@
 .query-dialog .query-box .query-content input[role='combobox'] {
   min-height: 40px;
 }
-@media (max-height: 580px) {
-  .dialog:has(.query-dialog) {
-    padding: 14px;
-    max-height: 96dvh;
-  }
-  .dialog:has(.query-dialog) .dialog-heading {
-    padding-bottom: 5px;
-    margin-bottom: 6px;
-  }
-  .dialog:has(.query-dialog) .dialog-heading p {
-    display: none;
-  }
-  .query-dialog {
-    gap: 4px;
-  }
-  .query-dialog .query-heading {
-    padding-block: 4px;
-  }
-  .query-dialog .query-panel {
-    min-height: 74px;
-  }
-  .query-actions {
-    padding-top: 6px;
-  }
+.dialog[data-compact-filter] {
+  padding: 14px;
+  max-height: 96dvh;
+}
+.dialog[data-compact-filter] .dialog-heading {
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+}
+.dialog[data-compact-filter] .dialog-heading p {
+  display: none;
+}
+.dialog[data-compact-filter] .query-dialog {
+  gap: 4px;
+}
+.dialog[data-compact-filter] .query-dialog .query-heading {
+  padding-block: 4px;
+}
+.dialog[data-compact-filter] .query-dialog .query-panel {
+  min-height: 74px;
+}
+.dialog[data-compact-filter] .query-actions {
+  padding-top: 6px;
 }

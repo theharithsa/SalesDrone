@@ -204,6 +204,26 @@ try {
     case: 'mobile-filter-apply-cancel-reset-focus',
     passed: true,
   });
+  // Simulate a soft keyboard that shrinks only the visual viewport.
+  await viewport(375,812);
+  await tap('.mobile-lead-filter-trigger');
+  await tap('.query-dialog input');
+  try {
+    await js("Object.defineProperty(visualViewport,'height',{configurable:true,value:380});visualViewport.dispatchEvent(new Event('resize'))");
+    await send('Input.insertText', {text:'Ananya'});
+    await wait("!!document.querySelector('.dialog[data-compact-filter]')");
+    const fit=await js(`(()=>{
+      const dialog=document.querySelector('.dialog');
+      const actions=dialog.querySelector('.query-actions').getBoundingClientRect();
+      return actions.bottom<=visualViewport.height && dialog.scrollHeight<=dialog.clientHeight+1;
+    })()`);
+    assert.ok(fit,'Filter actions should stay above the simulated keyboard');
+    evidence.push({case:'mobile-filter-visual-viewport',width:375,visibleHeight:380,passed:true});
+  } finally {
+    await js("delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'))");
+  }
+  await action('Cancel');
+  await viewport(390,844);
   // Open a full lead at phone size and verify each tab and its content bounds.
   await tap('.worksheet-name-button');
   await wait('!!document.querySelector(".full-lead-page")');

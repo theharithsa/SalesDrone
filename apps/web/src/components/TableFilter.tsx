@@ -128,7 +128,9 @@ function Editor({
     const dialog = root.current?.closest<HTMLElement>('[role=dialog]');
     const viewport = window.visualViewport;
     if (!dialog) return;
+    // Mobile keyboards can shrink just the visual viewport, leaving CSS height unchanged.
     const fit = () => {
+      dialog.toggleAttribute('data-compact-filter', viewport.height <= 580);
       if (viewport.scale !== 1 || viewport.height >= window.innerHeight - 80) {
         dialog.style.removeProperty('max-height');
         dialog.style.removeProperty('top');
@@ -143,6 +145,9 @@ function Editor({
     return () => {
       viewport.removeEventListener('resize', fit);
       viewport.removeEventListener('scroll', fit);
+      dialog.removeAttribute('data-compact-filter');
+      dialog.style.removeProperty('max-height');
+      dialog.style.removeProperty('top');
     };
   }, [mobile]);
   useEffect(() => {
@@ -310,7 +315,7 @@ function Editor({
               (f?.restricted ? 'Member unavailable' : item.value);
             const desc = name + ' ' + displayOperator(item.op) + ' ' + display;
             return (
-              <span key={i} className="query-token" data-editing={index === i || undefined}>
+              <span key={i} className="query-token">
                 <button
                   type="button"
                   disabled={!f}
