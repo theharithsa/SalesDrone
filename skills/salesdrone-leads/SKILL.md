@@ -50,7 +50,7 @@ leads, dedupeKeys, requests, leadTransitions, activities, tasks, reminderDeliver
 - Keep stage, call outcome, legacy status and disposition distinct. Archive retains records; the scoped Settings archive browser is read-only and restore is not implemented (#4).
 - Use expectedVersion, reauthorize idempotent replays, and preserve contact-key ownership. Admins with assignment permission may assign new leads to an eligible member.
 - Do-not-contact and needsReview suppress outreach, while administrative tasks can remain. Assignment changes invalidate old inference and delivery eligibility. Archive and reassignment currently cancel all pending tasks; outreach-only behavior is an unresolved policy (#15/#21).
-- Filter server-side with validated custom definitions and identical demo semantics. Preserve bounded scans and cursor bindings; do not fetch the whole workspace to filter in the browser.
+- Map LeadFilters chips to server filters with validated custom fields and matching demo semantics. Preserve bounded scans and cursor bindings; do not fetch the whole workspace to filter in the browser.
 
 Archive writes one actor/time-attributed “Lead archived” activity in the same transaction. Repeating an already-archived transition creates no second timeline entry.
 

@@ -1,188 +1,185 @@
-import {
-  defaultFieldOptions,
-  FieldOptions,
-  labelFor,
-} from '../lib/field-options';
-import { useState } from 'react';
-import { Filter, Plus, X } from 'lucide-react';
-import { ColumnFilter, filterColumns } from '../lib/lead-fields';
+import { useRef, useState } from 'react';
+import { Filter } from 'lucide-react';
+import { type Assignee } from '../lib/types';
+import { Modal, ErrorMessage } from './UI';
+import { type FieldOptions, labelFor } from '../lib/field-options';
+import { type ColumnFilter, filterColumns } from '../lib/lead-fields';
+import TableFilter, { choices, type FilterField } from './TableFilter';
 
-/** Controlled conditions shared by the desktop disclosure and mobile dialog. */
-export function ColumnFilterFields({
-  config = defaultFieldOptions,
-  value,
-  onChange,
-}: {
-  config?: FieldOptions;
-  value: ColumnFilter[];
-  onChange: (filters: ColumnFilter[]) => void;
-}) {
-  const columns = [
-    ...filterColumns
-      .filter(([key]) => !config.hiddenFields.includes(key))
-      .map(([key, label]) => [key, labelFor(config, key, label)] as const),
-    ...config.customFields
-      .filter((f) => !f.deleted)
-      .map((f) => [f.id, f.label]),
+export type LeadFilterValues = {
+  search: string;
+  stage: string;
+  source: string;
+  assignee: string;
+  filters: ColumnFilter[];
+};
+type Props = {
+  config: FieldOptions;
+  sources: string[];
+  applied: LeadFilterValues;
+  onApply: (values: LeadFilterValues) => void;
+  assignees?: Assignee[];
+  assigneesLoading?: boolean;
+  assigneesError?: string;
+  mobile?: boolean;
+};
+export const emptyFilters: LeadFilterValues = {
+  search: '',
+  stage: '',
+  source: '',
+  assignee: '',
+  filters: [],
+};
+
+function buildFields({ config, sources, assignees }: Props) {
+  const fields: FilterField[] = [];
+  const options: Record<string, string[]> = {
+    ...config.values,
+    source: sources,
+    lastCallOutcome: config.values.outcome,
+  };
+  const add = (id: string, label: string, type: string, items: string[] = []) => {
+    const exact =
+      ['source', 'stage', 'company'].includes(id) || ['select', 'multiSelect'].includes(type);
+    const operators: FilterField['operators'] = exact
+      ? ['equals', 'exact', 'contains', 'startsWith']
+      : ['contains', 'equals', 'startsWith'];
+    if (type === 'date') operators.unshift('before', 'after');
+    if (type === 'checkbox') items = ['true', 'false'];
+    operators.push('empty', 'notEmpty');
+    fields.push({
+      id,
+      label,
+      operators,
+      kind: type === 'date' ? 'date' : items.length ? 'choice' : 'text',
+      choices: choices(items),
+    });
+  };
+  for (const [id, name] of filterColumns) {
+    if (config.hiddenFields.includes(id) || id === 'assignedToUid') continue;
+    add(
+      id,
+      labelFor(config, id, name),
+      ['lastContactAt', 'enquiryDate'].includes(id)
+        ? 'date'
+        : ['doNotContact', 'needsReview'].includes(id)
+          ? 'checkbox'
+          : 'text',
+      options[id],
+    );
+  }
+  for (const f of config.customFields) {
+    if (!f.deleted && !config.hiddenFields.includes(f.id)) add(f.id, f.label, f.type, f.options);
+  }
+  if (assignees)
+    fields.push({
+      id: '$owner',
+      label: 'Assigned to',
+      kind: 'member',
+      operators: ['equals'],
+      unique: true,
+      restricted: true,
+      choices: [
+        { label: 'Unassigned', value: '__unassigned__' },
+        ...assignees.map((m) => ({ value: m.id, label: m.name + (m.active ? '' : ' (inactive)') })),
+      ],
+    });
+  const priority = [
+    'stage',
+    '$owner',
+    'source',
+    'name',
+    'company',
+    'phone',
+    'location',
+    'enquiryDate',
   ];
-  const change = (i: number, patch: Partial<ColumnFilter>) =>
-    onChange(value.map((f, n) => (n === i ? { ...f, ...patch } : f)));
-  return (
+  const rank = (field: FilterField) =>
+    priority.includes(field.id) ? priority.indexOf(field.id) : priority.length;
+  fields.sort((a, b) => rank(a) - rank(b));
+  fields.push({
+    id: '$search',
+    label: 'All fields',
+    operators: ['contains'],
+    kind: 'search',
+    unique: true,
+  });
+  return fields;
+}
+
+function conditions(v: LeadFilterValues) {
+  const list: ColumnFilter[] = [];
+  if (v.search) list.push({ field: '$search', op: 'contains', value: v.search });
+  if (v.stage) list.push({ field: 'stage', op: 'equals', value: v.stage });
+  if (v.source) list.push({ field: 'source', op: 'equals', value: v.source });
+  if (v.assignee) list.push({ field: '$owner', op: 'equals', value: v.assignee });
+  return list.concat(v.filters);
+}
+function toQuery(list: ColumnFilter[]) {
+  const query: LeadFilterValues = { ...emptyFilters, filters: [] };
+  for (const condition of list) {
+    const { field, op, value } = condition;
+    if (field === '$search') query.search = value;
+    else if (field === '$owner') query.assignee = value;
+    else if ((field === 'stage' || field === 'source') && op === 'equals' && !query[field])
+      query[field] = value;
+    else query.filters.push(condition);
+  }
+  return query;
+}
+
+export default function LeadFilters(props: Props) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const { mobile, applied, onApply, assignees, assigneesLoading, assigneesError } = props;
+  const list = conditions(applied);
+  const editor = (
     <>
-      <p className="field-hint">
-        Match all conditions across the full permitted lead list, not just the
-        loaded page. Equals ignores case and surrounding spaces. Company matching ignores case. Other exact matches use the saved spelling.
-      </p>
-      {value.map((f, i) => (
-        <div className="lead-filter-row" key={i}>
-          <select
-            aria-label={`Filter ${i + 1} column`}
-            value={f.field}
-            onChange={(e) =>
-              change(i, { field: e.target.value, op: 'contains', value: '' })
-            }
-          >
-            {columns.map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={`Filter ${i + 1} comparison`}
-            value={f.op}
-            onChange={(e) => change(i, { op: e.target.value })}
-          >
-            <option value="contains">Contains</option>
-            <option value="equals">Equals</option>
-            {(['source','stage','company'].includes(f.field) || config.customFields.some(field=>field.id===f.field && !field.deleted && ['select', 'multiSelect'].includes(field.type))) ? <option value="exact">Exact match</option> : null}
-            <option value="startsWith">Starts with</option>
-            <option value="empty">Is empty</option>
-            <option value="notEmpty">Is not empty</option>
-            {['enquiryDate', 'lastContactAt'].includes(f.field) ||
-            config.customFields.some(
-              (v) => v.id === f.field && v.type === 'date',
-            ) ? (
-              <>
-                <option value="before">Before</option>
-                <option value="after">After</option>
-              </>
-            ) : null}
-          </select>
-          {!['empty', 'notEmpty'].includes(f.op) ? (
-            <input
-              aria-label={`Filter ${i + 1} value`}
-              required
-              maxLength={400}
-              type={['before', 'after'].includes(f.op) ? 'date' : 'text'}
-              placeholder={
-                ['doNotContact', 'needsReview'].includes(f.field)
-                  ? 'true or false'
-                  : 'Value'
-              }
-              value={f.value}
-              onChange={(e) => change(i, { value: e.target.value })}
-            />
-          ) : (
-            <span />
-          )}
-          <button
-            className="icon-button"
-            type="button"
-            aria-label={`Remove filter ${i + 1}`}
-            onClick={() => onChange(value.filter((_, n) => n !== i))}
-          >
-            <X size={16} />
-          </button>
-        </div>
-      ))}
-      <button
-        className="text-button"
-        type="button"
-        disabled={value.length >= 16}
-        onClick={() =>
-          onChange([
-            ...value,
-            { field: columns[0]?.[0] || 'name', op: 'contains', value: '' },
-          ])
-        }
-      >
-        <Plus size={14} /> Add condition
-      </button>
+      <TableFilter
+        fields={buildFields(props)}
+        applied={list}
+        label="Filter leads"
+        placeholder="Filter by column or search leads and comments…"
+        quickField="$search"
+        onApply={(next) => {
+          onApply(toQuery(next));
+          setOpen(false);
+        }}
+        onCancel={mobile ? () => setOpen(false) : undefined}
+      />
+      {assignees && assigneesLoading && <small role="status">Loading team…</small>}
+      {assignees && <ErrorMessage error={assigneesError || ''} />}
     </>
   );
-}
-export default function LeadFilters({
-  config = defaultFieldOptions,
-  applied,
-  onApply,
-}: {
-  config?: FieldOptions;
-  applied: ColumnFilter[];
-  onApply: (filters: ColumnFilter[]) => void;
-}) {
-  const [draft, setDraft] = useState<ColumnFilter[]>(applied),
-    [open, setOpen] = useState(false);
+  if (!mobile) return <div className="lead-query">{editor}</div>;
+  const count = list.length;
   return (
-    <div className="lead-column-filters">
+    <>
       <button
-        className="button"
+        ref={trigger}
         type="button"
-        aria-expanded={open}
-        onClick={() => {
-          setOpen(!open);
-          if (!open) setDraft(applied);
-        }}
+        className="button mobile-lead-filter-trigger"
+        aria-haspopup="dialog"
+        aria-label={count ? 'Filter leads, ' + count + ' active' : 'Filter leads'}
+        title="Filter leads"
+        onClick={() => setOpen(true)}
       >
-        <Filter size={16} />
-        Filter any column {applied.length ? `(${applied.length})` : ''}
+        <Filter size={18} />
+        {count > 0 && (
+          <span className="mobile-filter-count" aria-hidden>
+            {count}
+          </span>
+        )}
       </button>
-      {open ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onApply(draft);
-            setOpen(false);
-          }}
-        >
-          <ColumnFilterFields
-            config={config}
-            value={draft}
-            onChange={setDraft}
-          />
-          <div className="lead-filter-actions">
-            <button
-              className="text-button"
-              type="button"
-              onClick={() => {
-                setDraft([]);
-                onApply([]);
-                setOpen(false);
-              }}
-            >
-              Clear column filters
-            </button>
-            <button className="button primary" type="submit">
-              Apply filters
-            </button>
-          </div>
-        </form>
-      ) : null}
-      {applied.length ? (
-        <p className="field-hint">
-          {applied.length} column {applied.length === 1 ? 'filter' : 'filters'}{' '}
-          active ·{' '}
-          <button
-            className="text-button"
-            onClick={() => {
-              onApply([]);
-              setDraft([]);
-            }}
-          >
-            Clear
-          </button>
-        </p>
-      ) : null}
-    </div>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        returnFocusRef={trigger}
+        title="Filter leads"
+        description="Search leads and comments or match all selected conditions."
+      >
+        {editor}
+      </Modal>
+    </>
   );
 }

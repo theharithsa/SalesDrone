@@ -1,6 +1,7 @@
+import TableFilter from '../components/TableFilter';
 import { useEffect, useRef, useState } from 'react';
 import {useWorkspaceTable,TableCells} from '../components/WorkspaceTable';
-import { Building2, Plus, Search } from 'lucide-react';
+import { Building2, Plus } from 'lucide-react';
 import WorkspacePageHeader from '../components/WorkspacePageHeader';
 import { ErrorMessage } from '../components/UI';
 import type { Lead } from '../lib/types';
@@ -17,7 +18,6 @@ export default function CompaniesPage({ request, refreshKey, hidden, demoLeads, 
   onAdd?: (name: string) => void;
 }) {
   const table=useWorkspaceTable('companies',onAdd?[['name','Company'],['actions','Actions']]:[['name','Company']],'name');
-  const [draft, setDraft] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState<Page>({ items: [], nextCursor: null });
   const [busy, setBusy] = useState(false);
@@ -70,11 +70,10 @@ export default function CompaniesPage({ request, refreshKey, hidden, demoLeads, 
   return <div className="page-body companies-page">
     <WorkspacePageHeader title="Companies" description="Find an organization and open its leads." />
     {hidden ? <p>The company field is hidden in workspace settings.</p> : <>
-      <form className="company-search" role="search" onSubmit={event => { event.preventDefault(); setSearch(draft.trim()); }}>
-        <input type="search" value={draft} maxLength={200} aria-label="Company name" placeholder="Search by company name"
-          onChange={event => { setDraft(event.target.value); if (!event.target.value) setSearch(''); }} />
-        <button className="button" type="submit"><Search size={16} />Search</button>
-      </form>
+      <TableFilter label="Company name" placeholder="Filter by company name…" quickField="company"
+        fields={[{id:'company',label:'Company name',operators:['startsWith'],unique:true}]}
+        applied={search?[{field:'company',op:'startsWith',value:search}]:[]}
+        onApply={terms=>setSearch(terms[0]?.value || '')}/>
       <div className="panel company-directory" aria-busy={busy} data-dtrum-mask="" data-dt-mask="">
         {table.toolbar}
         {table.render(table.sorted(page.items,c=>c.name).map(company=><tr key={company.key}>

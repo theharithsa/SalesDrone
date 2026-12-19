@@ -38,7 +38,7 @@ Use Astryx Neutral Figtree by default, with saved font choices and monospace pho
 
 For domain controls, also load [leads](../salesdrone-leads/SKILL.md), [tasks](../salesdrone-tasks-reminders/SKILL.md), [workspace settings](../salesdrone-workspace-settings/SKILL.md) or [Book mode](../salesdrone-book-mode/SKILL.md) as applicable. [Product guide](../salesdrone-product-guide/SKILL.md) owns public captures.
 
-Shared desktop/mobile column filters expose Exact match only for source, stage and active custom dropdowns. Keep Equals available and explain literal case/spacing/Unicode matching. Changing columns resets comparison. Mobile search and filters open from the title with focus return. Align Tasks by panel width.
+Use TableFilter for guided field, operator and value suggestions. Keep drafts local, mask terms, support arrows, Enter and Escape. LeadFilters maps chips to search and scoped API criteria. Phone dialogs restore trigger focus. Align Tasks by panel width.
 
 The workspace uses Astryx Neutral tokens. Import and Email load component CSS on demand. Keep native mapping controls and labelled comment choices with column positions. Popup selects keep one-line labels and bounded pickers. In dialogs use native pickers for Escape and focus, and review opened pickers in a browser.
 

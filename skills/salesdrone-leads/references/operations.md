@@ -47,9 +47,10 @@ rows revealed 30 at a time; reports must still use all matching rows.
 
 ### Mobile filter transaction and full-width cards
 
-MobileLeadFilters snapshots applied criteria on open. Apply updates search field,
-stage, source and conditions together; Cancel/Escape discards, Reset edits only
-the draft. ColumnFilterFields is shared with desktop and must not nest forms.
+LeadFilters shares TableFilter on desktop and phones. Build local chips and commit
+search, stage, source, assignee and column conditions together on Apply. Cancel
+or Escape discards the draft. Reset stays local in the dialog. Keep query strings
+out of telemetry and use the applied criteria for exports.
 Keep dynamic field labels/choices and all server scope/scan/cursor invariants.
 The outer leads-table section spans the collection grid, not just its nested card.
 review:mobile measures card width, verifies draft isolation and restores focus.
@@ -99,6 +100,6 @@ Stage edits validate against current Admin-configured values, including custom r
 
 ## Navigation and search
 
-Mobile title icons open search and filters; batch selection stays on desktop. Admins can filter by assignee in both layouts. GET /leads assignedToUid accepts a member UID or reserved __unassigned__ for null assignments. Compose with stage/search/column filters; cursors bind the selected assignee. Export adds the equivalent Assigned user ID Equals/Is empty condition, preserving export policy. Team workload links clear other filters before opening a member’s assigned leads. Non-admin directory/filter privileges remain unchanged.
+Mobile title icons open search and filters; use individual edits. Admins can filter by assignee in both layouts. GET /leads assignedToUid accepts a member UID or reserved __unassigned__ for null assignments. Compose with stage/search/column filters; cursors bind the selected assignee. Export adds the equivalent Assigned user ID Equals/Is empty condition, preserving export policy. Team workload links clear other filters before opening a member’s assigned leads. Non-admin directory/filter privileges remain unchanged.
 
 Global Leads search uses field=all with bounded scope-first scans across current lead fields, configured custom values, formatted phone digits and recorded notes. Signed cursors bind the term and field settings, and sparse pages may continue. Dedicated lead pages select All on a new lead, retain the current tab on refresh and use the edit dialog for stage/assignment. See reports-policy.test.js and emulator.integration.js.

@@ -33,6 +33,15 @@ async function tap(selector) {
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await delay(320);
 }
+async function chooseFilter(...labels) {
+  for (const label of labels) {
+    await tap('[role=option][aria-label="' + label + '"]');
+  }
+}
+async function taskStatus(status) {
+  await tap('.task-list-toolbar .query-token button');
+  await chooseFilter(status);
+}
 async function action(text) {
   const selector = await js(
     `(()=>{const e=[...document.querySelectorAll('button,summary,a')].find(e=>(e.textContent.trim()===${JSON.stringify(text)}||e.getAttribute('aria-label')===${JSON.stringify(text)})&&e.getClientRects().length&&e.getBoundingClientRect().left>=0&&e.getBoundingClientRect().right<=innerWidth&&!e.closest('[aria-hidden=true]')&&getComputedStyle(e).visibility!=='hidden');if(!e)throw Error('Missing visible action '+${JSON.stringify(text)});e.setAttribute('data-mobile-action','active');return '[data-mobile-action="active"]';})()`,
@@ -95,6 +104,23 @@ try {
         JSON.stringify({ width, ...sizes }),
     );
   }
+  // Select two suggestions without refreshing the list until Enter.
+  await js("document.querySelector('.lead-query input').focus()");
+  const filterKey = async key => {
+    for(const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key,code:key});
+    await delay(100);
+  };
+  await filterKey('ArrowDown');
+  await filterKey('Enter');
+  await chooseFilter('Equals', 'Working', 'Enquiry source', 'Equals', 'Website');
+  assert.equal(await js("document.querySelectorAll('.leads-grid tbody tr').length"), 30);
+  await filterKey('Enter');
+  await wait("document.querySelectorAll('.leads-grid tbody tr').length < 24 && !!document.querySelector('.leads-grid tbody tr')");
+  await tap('[aria-label="Remove Enquiry source = Website"]');
+  await wait("document.querySelectorAll('.leads-grid tbody tr').length === 24");
+  await tap('[aria-label="Remove Sales stage = Working"]');
+  await wait("document.querySelectorAll('.leads-grid tbody tr').length === 30");
+  evidence.push({case:'desktop-guided-filters-keyboard-and-removal',passed:true});
   assert.equal(await js('!!document.querySelector(".topbar .enterprise-brand")'), false);
   for (const width of [320, 390, 600, 767]) {
     await viewport(width, 844);
@@ -116,12 +142,12 @@ try {
   await wait('!document.querySelector(".mobile-lead-search-trigger[data-active]")');
   await screenshot('test-results/mobile/leads.jpg');
   const header = await js(
-    "({subtitle:getComputedStyle(document.querySelector('.leads-main > .page-title p')).display,chips:!!document.querySelector('.stage-tabs'),toolbar:!!document.querySelector('.page-title .mobile-lead-filter-trigger + .mobile-lead-search-trigger'),inline:getComputedStyle(document.querySelector('.lead-search-row')).display,listTop:document.querySelector('.leads-table').getBoundingClientRect().top})",
+    "({subtitle:getComputedStyle(document.querySelector('.leads-main > .page-title p')).display,chips:!!document.querySelector('.stage-tabs'),toolbar:!!document.querySelector('.page-title .mobile-lead-filter-trigger + .mobile-lead-search-trigger'),inline:!!document.querySelector('.lead-query'),listTop:document.querySelector('.leads-table').getBoundingClientRect().top})",
   );
   assert.equal(header.subtitle, 'none');
   assert.equal(header.chips, false);
   assert.ok(header.toolbar);
-  assert.equal(header.inline, 'none');
+  assert.equal(header.inline, false);
   assert.ok(header.listTop < 380, JSON.stringify(header));
   await action('More lead actions');
   await wait("!!document.querySelector('.lead-action-popover.open')");
@@ -149,7 +175,7 @@ try {
   );
   await tap('.mobile-lead-filter-trigger');
   await wait('!!document.querySelector("[role=dialog]")');
-  await select('[role=dialog] [aria-label="Filter stage"]', 'Working');
+  await chooseFilter('Sales stage','Equals','Working');
   await action('Cancel');
   assert.equal(
     await js('document.querySelectorAll(".leads-grid tbody tr").length'),
@@ -162,7 +188,7 @@ try {
     true,
   );
   await tap('.mobile-lead-filter-trigger');
-  await select('[role=dialog] [aria-label="Filter stage"]', 'Working');
+  await chooseFilter('Sales stage','Equals','Working');
   await screenshot('test-results/mobile/filters.jpg');
   await action('Apply filters');
   await wait('!document.querySelector("[role=dialog]")');
@@ -242,7 +268,7 @@ try {
       const table=head.getClientRects().length>0;
       const edges=[...head.children].map(e=>e.getBoundingClientRect().left);
       return {compact:matchMedia('(max-width:767.99px)').matches, ratio:panel.getBoundingClientRect().width/(page.getBoundingClientRect().width-parseFloat(styles.paddingLeft)-parseFloat(styles.paddingRight)),
-        picker:getComputedStyle(document.querySelector('.task-status-picker')).display,
+        picker:getComputedStyle(document.querySelector('.task-list-toolbar .query-token')).display,
         subtitle:getComputedStyle(document.querySelector('.tasks-page .page-title p')).display,
         aligned:rows.every(e=>{
           const row=e.getBoundingClientRect();
@@ -284,7 +310,9 @@ try {
   for (const name of ['Edit task', 'Reschedule', 'Delete task']) {
     if (name !== 'Reschedule') await tap('.task-menu summary');
     if(name==='Reschedule')await tap('.task-reschedule');else await action(name);
-    await wait('!!document.querySelector("[role=dialog]")');
+    await wait('!!document.querySelector("[role=dialog]")').catch(error => {
+      throw new Error('Task action did not open its dialog: '+name,{cause:error});
+    });
     assert.equal(await js('!!document.querySelector(".task-menu[open]")'), false);
     await geometry('task-menu-' + name, 320);
     await action('Close dialog');
@@ -293,16 +321,16 @@ try {
   await tap('.task-menu summary');
   await tap('.tasks-page h1');
   assert.equal(await js('!!document.querySelector(".task-menu[open]")'), false, 'Outside tap dismisses');
-  await select('.task-status-picker select', 'Completed');
+  await taskStatus('Completed');
   assert.equal(await js('document.querySelectorAll(".tasks-grid tbody tr").length'), 0);
-  await select('.task-status-picker select', 'Pending');
+  await taskStatus('Pending');
   const pendingTaskCount = await js('document.querySelectorAll(".tasks-grid tbody tr").length');
   await tap('.tasks-grid tbody tr .task-check');
   await wait('!!document.querySelector("[role=dialog] textarea[name=comment]")');
   assert.equal(await js('document.querySelector("[role=dialog] textarea[name=comment]").required'),true);
   await js('document.querySelector("[role=dialog] textarea[name=comment]").value="Fictional task completed";document.querySelector("[role=dialog] form").requestSubmit()');
   await wait(`document.querySelectorAll(".tasks-grid tbody tr").length===${pendingTaskCount - 1}`);
-  await select('.task-status-picker select', 'Completed');
+  await taskStatus('Completed');
   await wait('document.querySelectorAll(".tasks-grid tbody tr").length===1');
   assert.equal(await js('document.querySelector(".task-check").disabled'), true);
   await tap('.task-menu summary');
@@ -313,17 +341,17 @@ try {
   await wait('!!document.querySelector("[role=dialog] textarea[name=comment]")');
   await js('document.querySelector("[role=dialog] textarea[name=comment]").value="Fictional task reopened";document.querySelector("[role=dialog] form").requestSubmit()');
   await wait('!document.querySelector("[role=dialog]")');
-  await select('.task-status-picker select', 'Pending');
+  await taskStatus('Pending');
   // The reopened fixture is the owned task. Menu hit testing is covered above.
   await wait(`document.querySelectorAll(".tasks-grid tbody tr").length===${pendingTaskCount}`);
   await js(`[...document.querySelectorAll('.task-menu button')].find(button => button.textContent.trim() === 'Cancel task').click()`);
   await wait(`document.querySelectorAll(".tasks-grid tbody tr").length===${pendingTaskCount - 1}`);
-  await select('.task-status-picker select', 'Cancelled');
+  await taskStatus('Cancelled');
   await wait('document.querySelectorAll(".tasks-grid tbody tr").length===1');
   await tap('.task-menu summary');
   assert.deepEqual(await js('[...document.querySelectorAll(".task-menu[open] button")].map(e=>e.textContent.trim())'), ['Edit task','Delete task']);
   await tap('.tasks-page h1');
-  await select('.task-status-picker select', 'Pending');
+  await taskStatus('Pending');
   evidence.push({case:'task-status-menu-actions', result:'passed', fixture:'synthetic in-memory only'});
 
   for (const [width, height] of [[320, 540], [390, 720], [599, 720]]) {

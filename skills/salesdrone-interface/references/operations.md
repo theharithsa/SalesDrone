@@ -60,8 +60,9 @@ contains 96 fictional rows so local scrolling can be checked beyond 12 records.
 
 The actual grid item `.leads-table` must span all columns; measuring only root
 overflow missed a narrowed list. Assert section/content-box width and card/name
-alignment. Mobile filters use MobileLeadFilters with draft Apply/Cancel/Reset and
-trigger focus restoration; desktop disclosure is retained. Fields/dropdowns use
+alignment. Leads use TableFilter with local suggestions and scoped applied filters.
+Phone search and filters return focus. Companies match name prefixes and Tasks
+selects one status. Fields/dropdowns use
 12px corners. Login and the workspace header omit the enterprise image; the sidebar keeps
 textual attribution. Phone header/nav are 56/64px at 100%, plus safe areas. Zoom applies on mobile
 as well; compensate touch targets and fixed viewport sizing at smaller scales.

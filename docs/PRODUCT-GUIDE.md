@@ -112,7 +112,7 @@ Members; actions depend on capability
 
 1. Open Leads and select New enquiry. Enter the required phone number, enquiry date and any workspace-specific fields. Admins with assignment access can use Assign to to choose an eligible teammate. Leave Assign to me selected to keep the lead. Save once and wait for confirmation.
 
-2. Enter text and run search. Open Filters to choose the search field, stage or source; choose Filter any column for company, city, sector, name, dates or supported custom fields.
+2. Type a name, number or comment in the filter bar and press Enter. To narrow the list, choose a field, a comparison and a value. For example, choose Sales stage → Equals → Working, then Enquiry source → Equals → Website. Choose Apply to see leads that match both.
 
 3. Select a customer name to open the full lead page. Use Back to leads to return to your list.
 
@@ -130,7 +130,7 @@ Non-admin lead visibility follows workspace Reports & lead access policy and mem
 
 Do not contact pauses eligible outreach; a review flag means the contact should be checked before outreach. Archive removes a lead from ordinary active work and cancels pending outreach; it is not permanent deletion.
 
-On mobile, tap the magnifying glass in the top-right corner to search. Clear search restores the unsearched list. The adjacent filter icon opens search field, stage, source, assignment and column conditions. Apply filters commits the draft; Cancel or Escape keeps the existing filters. Reset clears the draft until applied. Desktop keeps inline search, the filter disclosure and stage shortcuts.
+On a phone, tap the funnel beside the title. Choose suggestions or type to narrow them. Tap Apply to update the list. Reset clears the draft, and Cancel keeps the current results. The magnifying glass opens a quick search.
 
 Company name has its own optional column. You can hide lead photos and avatars in Settings → Appearance & time.
 
@@ -140,6 +140,8 @@ Infinite scrolling loads the next page automatically as you approach the bottom 
 
 On mobile, New is the primary header action. Export Excel and permitted Import actions are under the three-dot More lead actions button. Search and Filters sit beside the title, so the lead list starts immediately below the header. Small screens shorten action labels, and large mobile counts use compact notation.
 
+Select a filter to edit it. Use × beside a condition to remove it. On desktop, use the arrow keys to highlight a suggestion, Enter to choose it and Escape to discard changes. Type dates as YYYY-MM-DD for Before and After. A search covers lead fields and comments. Choose a column and Contains to search only that field.
+
 Choose Exact match for Enquiry source, Sales stage or an available custom choice field to match a saved choice exactly, including case, spacing and Unicode. Equals continues to ignore case and surrounding spaces. All conditions narrow the accessible list together; filters never expand assignment access.
 
 Configured dates in the lead header appear as day, short month and two-digit year, for example 27 Nov 26.
@@ -148,17 +150,17 @@ The lead header shows the company or Individual Customer, phone and any extra va
 
 Header phone numbers use the same monospace identifier font as phone fields and remain tappable dial links across personal font choices.
 
-Admins can choose Assigned to in desktop Filters or the phone filter dialog. Choose All assignees, Unassigned or a named member, including inactive members whose leads remain assigned. It composes with other conditions and applies to exports. Apply commits a phone draft; Cancel preserves current filters; Reset clears the assignee. Team workload links open Leads with that assignee and clear unrelated conditions.
+Admins can choose Assigned to and then Unassigned or a named member, including inactive members with assigned leads. Remove the condition to include all permitted assignees. Exports use the applied conditions. Team workload links start with just that member selected.
 
 Visible empty lead fields show N/A. The display preserves numeric zero and an explicit No. A blank Excel cell keeps the saved value on update. For multi-select fields, keep the exported list of quoted choices inside brackets. Enter [] to clear an optional selection.
 
-![Leads: capture, search, filters and editing — synthetic demo only](../site/assets/screenshots/workspace-leads-demo.jpg)
+![Leads: capture, search, filters and editing — synthetic demo only](../site/assets/screenshots/workspace-filters-demo.jpg)
 
 ### Questions
 
 **Why does a filter show no results?**
 
-Clear other filters, check spelling and the selected search field, then confirm the record is within your current assignment scope. Multiple filters narrow the result together.
+Clear other filters, check spelling and the selected comparison, then confirm the record is within your current assignment scope. Multiple filters narrow the result together.
 
 **Why did my edit fail?**
 
@@ -174,7 +176,7 @@ Members with permission to read leads
 
 1. Open Companies in the Workspace menu. A company appears when an active lead you can access has a company name.
 
-2. Enter the start of a company name and choose Search. Select a company to open Leads filtered to that organization.
+2. Type the start of a company name and press Enter. Use × to remove the prefix. Select a company to open Leads filtered to that organization.
 
 3. Choose Add lead beside a company to open a new enquiry with the company filled in. Enter the enquiry details and save.
 
@@ -374,7 +376,7 @@ Members with current lead access; personal reminder recipients
 
 5. Delete only when the task is no longer needed. The application uses soft deletion and prevents old scheduled jobs from reviving the task.
 
-6. Choose Pending, Completed or Cancelled using the phone status picker or desktop status buttons. The loaded count describes the rows currently loaded, and the list header shows the display timezone. On the full lead page the Tasks tab narrows shared work to that lead.
+6. Select the Status chip and choose Pending, Completed or Cancelled. The list updates immediately. This leaves the tasks themselves unchanged. The loaded count describes the rows currently loaded, and the list header shows the display timezone. On the full lead page the Tasks tab narrows shared work to that lead.
 
 Times are stored as instants with IANA timezone context. Invalid or ambiguous local times, including daylight-saving edge cases, may need correction. The form tells you which timezone it uses.
 

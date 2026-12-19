@@ -167,13 +167,13 @@ Saved settings now have a [durable audit trail](docs/SETTINGS-AUDIT.md) with saf
 
 Layouts and typography across phones, tablets, laptops and desktops follow the [SalesDrone design principles](docs/DESIGN-SYSTEM.md), using Astryx Neutral while retaining personal font and Book mode preferences. Open Filters for advanced search options; select the current stage to update it from the Leads table or a phone card. Opening a lead on a phone goes straight to its full page. Shared [Wondel Design & UX skills](skills/WONDEL-SOURCE.md) are available through `.agents/skills`.
 
-![Mobile lead list with synthetic data and compact filters.](site/assets/screenshots/mobile-leads-demo.jpg?sha=7bc3cee1bedd)
+![Mobile lead list with synthetic data and compact filters.](site/assets/screenshots/mobile-leads-table-demo.jpg)
 
 ## Reviewed across screen sizes
 
 Workspace type roles use 16px body text, compact table labels and content-width forms while preserving personal font choices. The [v2.0 review](docs/MATERIAL-3-REVIEW.md) records measured layouts from 360 to 1920px, real infinite-scroll behavior, form checks and browser-only verification limits.
 
-![Compact laptop lead table with synthetic data and editing available inside opened lead details.](site/assets/screenshots/laptop-demo.jpg?sha=f6da044cb4d4)
+![Desktop lead table with synthetic data and editing available inside opened lead details.](site/assets/screenshots/workspace-leads-demo.jpg)
 
 [Tablet workspace](site/assets/screenshots/tablet-demo.jpg) · [Login](site/assets/screenshots/login-demo.jpg) · [Import field setup](site/assets/screenshots/import-fields-demo.jpg) · [Status destination](site/assets/screenshots/status-mapping-demo.jpg) · [Personal dashboard grouping](site/assets/screenshots/dashboard-fields-demo.jpg)
 
@@ -197,6 +197,8 @@ Personal desktop display zoom lives in Settings → Appearance & time. The compa
 
 Choose visible fields, reorder columns and resize them in Leads, Companies and Tasks. On a phone, swipe across the table while keeping the first column visible. Open the account menu at the bottom of the sidebar for Settings. Lead photos and categorized documents live under Files. See [file access](docs/ATTACHMENTS.md) and the [product handbook](docs/PRODUCT-GUIDE.md).
 
+Type in the Leads filter bar to search records and comments. Pick **Sales stage → Equals → Working**, add another condition if needed and choose **Apply**. On phones, open the funnel beside the title. [Desktop example](site/assets/screenshots/workspace-filters-demo.jpg) · [Phone example](site/assets/screenshots/mobile-filters-demo.jpg)
+
 ![SalesDrone lead table with fictional customers](site/assets/screenshots/workspace-leads-demo.jpg)
 
 ![Arrange and show columns on a phone](site/assets/screenshots/mobile-columns-demo.jpg)
@@ -207,7 +209,7 @@ The main Tasks page includes accessible shared lead work, linked lead names and 
 check/testcase results separately from server-committed business events; see the
 [Observability agent](skills/salesdrone-observability/SKILL.md) and [release procedure](docs/RELEASE.md).
 
-![Task collection with fictional reminders](site/assets/screenshots/tasks-demo.jpg)
+![Task collection with fictional reminders](site/assets/screenshots/workspace-tasks-demo.jpg)
 
 Open **Calendar** next to Tasks for Day, Week, Month and Agenda views. The
 timeline uses your workspace access and profile timezone. **Download .ics**

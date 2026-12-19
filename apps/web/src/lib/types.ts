@@ -108,3 +108,5 @@ export const initials = (s: string) => {
       .toLocaleUpperCase() || '?'
   );
 };
+
+export type Assignee = { id: string; name: string; active: boolean; leadAssignable?: boolean };

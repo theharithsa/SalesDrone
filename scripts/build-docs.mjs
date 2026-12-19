@@ -89,6 +89,8 @@ const screenshots = [
   'calendar-week-demo.jpg',
   'calendar-subscription-demo.jpg',
   'workspace-leads-demo.jpg',
+  'workspace-filters-demo.jpg',
+  'mobile-filters-demo.jpg',
   'workspace-columns-demo.jpg',
   'mobile-columns-demo.jpg',
   'workspace-tasks-demo.jpg',

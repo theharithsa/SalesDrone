@@ -142,7 +142,11 @@ layout fills available space. Use one semantic table at every width in the stand
 Below 768 CSS pixels, the title actions include separate search and filter icons.
 Search opens with input focus. Filters include stage and use explicit Apply, Cancel
 and Reset. Escape preserves applied criteria and both dialogs restore trigger
-focus. Desktop retains inline search, stage shortcuts and the filter disclosure.
+focus. The desktop filter bar keeps search and editable conditions together.
+Use field, comparison and value suggestions in order. Keyboard navigation stays
+in the input. Enter selects the highlighted option or applies a complete query.
+Escape cancels. On phones the suggestions scroll independently of Apply.
+Companies supports name prefixes. Tasks always selects one status.
 
 Dropdowns/filled fields use 12px rounded corners. Material supports a shape scale,
 not a single universal radius; see the [official Material shape guidance](https://developer.android.com/develop/ui/compose/designsystems/material3#shapes).
