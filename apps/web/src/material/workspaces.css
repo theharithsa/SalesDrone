@@ -2409,6 +2409,7 @@ input[type='tel'] {
  .lead-task-toolbar label { min-width: 0; }
 }
 
+.task-state-tabs, .task-search, .task-calendar-link.button { display: none; }
 .lead-card-order {
   display: grid;
   gap: 16px;
@@ -2720,4 +2721,62 @@ input[type='tel'] {
 }
 .full-lead-page .detail-profile:not(:has(.lead-avatar-editor)) > :is(h1, h2, .lead-header-context) {
   grid-column: 1;
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  .lead-order-card { border: 1px solid var(--line); border-radius: var(--radius); }
+  .full-lead-page .lead-card-heading { padding: 10px 16px; }
+  .full-lead-page .lead-order-card .lead-journey { padding: 0 20px 12px; }
+  .lead-stage-option { min-height: var(--field-height); padding-block: 6px; }
+  .full-lead-page .lead-card-heading h3 { font-size: var(--md-type-section); }
+  .full-lead-page .lead-work-tabs button { min-height: var(--field-height); padding-block: 6px; }
+  .full-lead-page .inline-comment-composer textarea { min-height: 66px; }
+  .leads-page .full-lead-page .blade-header { border: none; padding: 0; }
+  .leads-page .full-lead-page .lead-overview { align-items: center; }
+  .full-lead-page .lead-card-order { gap: 16px; }
+  .full-lead-page .lead-card-controls .icon-button { min-width: 30px; width: 30px; height: 32px; min-height: 32px; }
+  .full-lead-page .lead-stage-trigger { font-size: var(--md-type-body); }
+  .full-lead-page .lead-work-panel .inline-comment-composer { padding: 14px 20px; }
+}
+
+@media (min-width: 1200px) and (pointer: fine) {
+  /* Preserve the stored reading order. A moved journey can also span the last row. */
+  .full-lead-page .blade-body { container: record / inline-size; }
+  @container record (min-width: 61rem) {
+    .lead-card-order:not(:has([data-lead-card="journey"]:nth-child(2))) {
+      grid-template-columns: minmax(21rem, 30%) minmax(0, 1fr);
+      align-items: start;
+    }
+    .lead-card-order:has([data-lead-card="activity"]:first-child + [data-lead-card="details"], [data-lead-card="journey"]:first-child + [data-lead-card="activity"]) {
+      grid-template-columns: minmax(0, 1fr) minmax(21rem, 30%);
+    }
+    .lead-card-order [data-lead-card="journey"] { grid-column: 1 / -1; }
+    .full-lead-page .lead-qualification .lead-context { grid-template-columns: minmax(0, 1fr); }
+    .full-lead-page .lead-qualification .worksheet-details dl { grid-template-columns: 1fr; }
+    .full-lead-page .lead-qualification .worksheet-details dl > div {
+      display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 8px;
+    }
+    .full-lead-page .lead-qualification .worksheet-details dd { text-align: end; overflow-wrap: anywhere; }
+    .full-lead-page .lead-qualification .lead-score-panel { order: 1; border-top: 1px solid var(--line); }
+  }
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  .task-calendar-link.button { display: inline-flex; margin-inline-start: auto; }
+  .task-state-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .task-state-tabs button {
+    border: none; padding: 4px 0 12px; color: var(--muted); background: none;
+    border-bottom: 2px solid transparent; font-weight: 550;
+  }
+  .task-state-tabs button[aria-pressed=true] { border-color: currentColor; color: var(--accent); }
+  .tasks-page .task-list-toolbar > .query-bar { display: none; }
+  .task-search { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; }
+  .task-list-toolbar .task-search input[type=search] { min-height: var(--control-height); padding: 4px 10px 4px 34px; font-size: var(--md-type-body); }
+  .task-search { position: relative; }
+  .task-search > svg { pointer-events: none; position: absolute; left: 10px; color: var(--muted); }
+}
+
+@media (max-width: 899.99px), (pointer: coarse) {
+  .task-search:has(input:not(:placeholder-shown)) { display: flex; flex-basis: 100%; }
+  .task-search input { min-width: 0; width: 100%; }
 }

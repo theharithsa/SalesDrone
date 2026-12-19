@@ -661,3 +661,38 @@ h3,
 h4 {
   overflow-wrap: anywhere;
 }
+
+@media (min-width: 900px) and (pointer: fine) {
+  .button, .text-button, .insights-action {
+    min-height: var(--control-height); padding: 5px 11px; gap: 7px; font-weight: 560;
+  }
+  .icon-button { padding: 6px; min-width: var(--icon-size); width: var(--icon-size); height: var(--icon-size); }
+  .button:not(.primary, .danger, .tonal) { border-color: color-mix(in srgb, var(--line) 90%, var(--text)); }
+  .heading-count { font-size: var(--md-type-caption); margin-left: 10px; background: var(--sidebar); color: var(--muted); }
+  .dialog { padding: 20px; border-radius: 12px; }
+  .dialog-heading { align-items: center; }
+  .dialog[data-placement] { transform: none; top: auto; animation: md-fade 160ms both; }
+  .dialog[data-placement=account] { left: 12px; bottom: 12px; width: 300px; }
+  .dialog[data-placement=account] h2 { font-size: var(--md-type-section); }
+  .dialog[data-placement=account] .nav-item { min-height: var(--field-height); padding-block: 6px; }
+  .dialog.wide[data-placement=editor] {
+    inset: 0 0 auto auto;
+    width: min(34rem, 78vw);
+    height: calc(100dvh / var(--interface-scale, 1));
+    max-height: none;
+    padding: 0 24px;
+    border-radius: 0;
+    animation: editor-enter 220ms var(--md-sys-motion-easing) both;
+    scroll-padding-block: 112px 88px;
+  }
+  .dialog[data-placement=editor] .dialog-heading,
+  .dialog[data-placement=editor] .form-footer {
+    position: sticky; z-index: 3; background: var(--panel); padding-block: 16px;
+  }
+  .dialog[data-placement=editor] .dialog-heading { top: 0; }
+  .dialog[data-placement=editor] .form-footer { bottom: 0; }
+  @keyframes editor-enter { from { transform: translateX(24px); opacity: 0; } }
+  @media (max-height: 580px) {
+    .dialog[data-placement=editor] :is(.dialog-heading,.form-footer) { position: static; }
+  }
+}

@@ -22,6 +22,8 @@ SalesDrone by AvinyaTech, part of Avinya Enterprises, helps small teams move fro
 
 Navigation includes Today, Leads, Tasks, Notifications, Documentation and Settings. Members with import access also see Imports and history. The bell opens an inbox overlay; it does not replace your current working page. Documentation opens this handbook in another browser tab.
 
+On desktop, open Settings in the sidebar and select a group to see its sections. Use the button near the breadcrumb to collapse or expand navigation.
+
 On your phone, open More and tap your profile at the bottom of the menu. Choose Settings, Documentation, a reminder if available, or Sign out. Back returns to the menu. Close returns to your workspace. On desktop, click your profile in the sidebar and press Escape to dismiss the dialog.
 
 The compact sidebar groups Workspace, Insights and Manage. Group headings collapse sections on desktop or in the phone drawer; the rail keeps destinations reachable. The product list scrolls independently from the profile and utilities, and Quick navigation uses the same registered modules. Team is Admin-only; unavailable modules stay hidden. Coarse-pointer targets remain at least 48px.
@@ -118,11 +120,15 @@ Members; actions depend on capability
 
 3. Select a customer name to open the full lead page. Use Back to leads to return to your list.
 
-4. Select Columns or the hidden column count above the table to choose your view. On phones, swipe across rows or use the arrows to reveal more fields.
+4. On desktop, choose Edit lead to open a side panel. The lead stays visible while you edit. Save your changes or choose Cancel to return to the record.
 
-5. Select the pencil beside a lead’s avatar to choose a shared icon. Choose Use default to restore the automatic icon, then save.
+5. Your saved table layout takes priority. Use Reset to default in Columns and choose Apply to try the new layout. Your workspace controls which fields are available.
 
-6. Open a lead, then choose Edit lead inside its details or full page to update an existing enquiry. Save against the current version; reload if another change caused a conflict. Separate enquiries may retain a shared contact while stage or other details change. Changing to another lead’s contact is still blocked.
+6. Select Columns or the hidden column count above the table to choose your view. On phones, swipe across rows or use the arrows to reveal more fields.
+
+7. Select the pencil beside a lead’s avatar to choose a shared icon. Choose Use default to restore the automatic icon, then save.
+
+8. Open a lead, then choose Edit lead inside its details or full page to update an existing enquiry. Save against the current version; reload if another change caused a conflict. Separate enquiries may retain a shared contact while stage or other details change. Changing to another lead’s contact is still blocked.
 
 The source worksheet naming is made readable in the application: Enquiry source, Customer name, Phone number, Company name, City / location, Sector, Enquiry date and Enquiry status. Sales stage is separate from original imported status. Serial number is not a required application field.
 
@@ -380,7 +386,7 @@ Members with current lead access; personal reminder recipients
 
 5. Delete only when the task is no longer needed. The application uses soft deletion and prevents old scheduled jobs from reviving the task.
 
-6. Select the Status chip and choose Pending, Completed or Cancelled. The list updates immediately. This leaves the tasks themselves unchanged. The loaded count describes the rows currently loaded, and the list header shows the display timezone. On the full lead page the Tasks tab narrows shared work to that lead.
+6. On desktop, select Pending, Completed or Cancelled above the task list. Search by task title, lead or responsible person within the loaded tasks. Use Load more to extend the search when available. Select Calendar to see upcoming dates. Month view previews two tasks per day. Select a date to review all loaded tasks for it. Choose Add reminder and enter a due date and time. On a phone, use the Status chip to change lists. The list updates immediately. This leaves the tasks themselves unchanged. The loaded count describes the rows currently loaded, and the list header shows the display timezone. On the full lead page the Tasks tab narrows shared work to that lead.
 
 Times are stored as instants with IANA timezone context. Invalid or ambiguous local times, including daylight-saving edge cases, may need correction. The form tells you which timezone it uses.
 

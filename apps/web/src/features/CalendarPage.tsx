@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Plus } from 'lucide-react';
 import WorkspacePageHeader from '../components/WorkspacePageHeader';
 import { WorkspaceDateField } from '../components/WorkspaceDateField';
 import { ErrorMessage, Loading, Modal } from '../components/UI';
@@ -86,10 +86,11 @@ function TimeGrid({ days, events, clock, selected, onDate, onTask }: {
   </div>;
 }
 
-export default function CalendarPage({ request, timezone, refreshKey, onTask, demo }: {
+export default function CalendarPage({ request, timezone, refreshKey, onTask, onAddReminder, demo }: {
   request: ApiClient<TaskPage>;
   timezone: string;
   refreshKey: number;
+  onAddReminder?: () => void;
   onTask: (task: Task, trigger: HTMLButtonElement) => void;
   demo: boolean;
 }) {
@@ -222,6 +223,14 @@ export default function CalendarPage({ request, timezone, refreshKey, onTask, de
           {!month ? <small>{shortDay(date)}</small> : null}
           <span>{Number(date.slice(-2))}</span>
           {count > 0 ? <small className="calendar-day-count">{month ? count : '•'}</small> : null}
+          {month && count > 0 && (
+            <span className="month-tasks" aria-hidden="true" data-dt-mask="" data-dtrum-mask="">
+              {events.get(date)?.slice(0, 2).map(({ task, overdue }) => (
+                <span key={task.id} data-overdue={overdue || undefined}>{task.title}</span>
+              ))}
+              {count > 2 && <small>+{count - 2} more</small>}
+            </span>
+          )}
         </button>;
       })}
     </div>;
@@ -233,6 +242,9 @@ export default function CalendarPage({ request, timezone, refreshKey, onTask, de
   return <section className="page-body calendar-workspace" data-dt-mask>
     <WorkspacePageHeader title="Calendar"
       actions={<div className="calendar-links">
+        {onAddReminder && <button type="button" className="button primary calendar-add" onClick={onAddReminder}>
+          <Plus size={16} aria-hidden="true" /> Add reminder
+        </button>}
         <CalendarSubscription demo={demo}/>
         <button type="button" className="button calendar-snapshot" onClick={() => void saveSnapshot()}
         disabled={demo || download === 'Preparing calendar…'}

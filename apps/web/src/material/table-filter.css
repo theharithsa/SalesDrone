@@ -329,3 +329,13 @@
 .dialog[data-compact-filter] .query-actions {
   padding-top: 6px;
 }
+
+@media (min-width: 900px) and (pointer: fine) {
+  .query-box { min-height: var(--control-height); padding: 1px 8px 1px 10px; }
+  .query-box .query-content input[role=combobox]:not([type=checkbox]):not([type=radio]),
+  .query-box button { min-height: 28px; padding-block: 2px; }
+  .query-options [role=option] { min-height: var(--field-height); padding-block: 6px; }
+  .query-token { min-height: 24px; line-height: 1.2; }
+  .query-bar .query-panel { border-radius: var(--radius); }
+  .leads-main:has(.table-viewport) > .lead-query { grid-column: 1; margin: 0; }
+}

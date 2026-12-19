@@ -59,7 +59,11 @@ Four palettes cover day/night and Book day/night. Text role pairs require >=4.5:
 Legacy variable names are aliases to these roles for functional component compatibility.
 
 Spacing uses a 4px grid. Field labels sit above the control and can wrap. Element and container radii use the Astryx theme tokens. Panels and dialogs use a visible neutral border. Filled primary, tonal, outlined and text buttons carry distinct emphasis.
-Desktop form controls and primary actions have 42px visible containers; phone/coarse-pointer actions are 48px.
+From 900px on a fine pointer, use 32px minimum actions, 36px minimum fields and 44px standard data rows. Let text scaling and long values increase the height. Keep touch actions at least 44px and preserve the existing 48px targets on phones.
+
+Use the desktop rail to open Settings. Keep the profile menu anchored at the foot of the sidebar. The lead editor opens against the right edge with a scrollable form and reachable save controls. The record keeps its saved card order. When the journey separates two cards, keep all three stacked.
+
+Run `npm run review:desktop` with the isolated browser from `scripts/local-browser.mjs`. Verify the default tables at 1280, 1440 and 1680 pixels, keyboard dismissal, light and dark lead records, search, Calendar and Settings. Use `npm run review:mobile` for touch geometry, Book mode and the phone drawer.
 Focus rings are visible, 3px with offset. Reduced motion disables transitions; normal
 state changes use 160ms and entrances 240–260ms. Dragging follows the pointer directly.
 
@@ -72,7 +76,7 @@ JavaScript and yields as soon as the app or its recovery view is ready.
 
 ## Responsive composition
 
-- >=1200px: 226px drawer or user-collapsed 88px rail; lead conversation/details panes.
+- >=1200px: 220px drawer or user-collapsed 88px rail; lead conversation/details panes.
 - 600–1199px: labelled 88px navigation rail. Lead inspection opens a dedicated record
   below 1001px; details stack after activity below that width.
 - <600px: modal navigation drawer, 64px bottom navigation (plus safe-area inset at 100% zoom) and full-width content.
@@ -232,7 +236,7 @@ Lead Hygiene shares the page-body wrapper: desktop 32px side gutters, intermedia
 
 ## Compact product navigation and Team
 
-The sidebar retains its 226px drawer / 88px rail but uses 36px pointer rows, 18px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently from branding and profile/utilities. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
+The sidebar retains its 220px drawer / 88px rail but uses 36px pointer rows, 18px icons, 8px selection shape and compact group headings. Phone/coarse controls retain at least 48px targets. WorkspaceNavigation registers capability-gated Workspace, Insights and Manage destinations for sidebar, quick navigation and route discovery; subviews stay in their module. The product list scrolls independently from branding and profile/utilities. Rail mode keeps destinations reachable after drawer-group collapse. Team uses tonal view switches, four summary cards, count-scaled charts and a comparison table; phones use member cards and a stacked chart layout. See [TEAM.md](TEAM.md).
 
 A lead opens as a dedicated page with the Comments tab active. Show Sales stage and Assigned to as read-only header values and keep their controls in Edit enquiry. Order the Journey, Details and Activity cards in the DOM so screen readers and keyboard navigation follow the same arrangement. Pointer dragging is confined to the grip, and move buttons offer an alternative. Use a brief Material easing on reposition and an immediate move under reduced motion.
 

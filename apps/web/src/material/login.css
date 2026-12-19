@@ -37,6 +37,7 @@
 .home-nav a:hover, .home-footer a:hover { color: var(--accent); }
 .home-sign-in-link { padding-inline: 14px; white-space: nowrap; }
 .home-hero { padding-block: clamp(32px, 5vw, 72px) 0; }
+.home-example { display: none; }
 .home-intro {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(280px, .85fr);
@@ -628,3 +629,33 @@
 .home-tour-transcript { margin-top: 12px; color: var(--muted); }
 .home-tour-transcript summary { width: fit-content; padding-block: 8px; color: var(--accent); cursor: pointer; }
 .home-tour-transcript ol { padding-inline-start: 1.25rem; }
+
+@media (min-width: 1000px) {
+  .product-home .home-intro {
+    grid-template-columns: minmax(0, 1.3fr) minmax(330px, 1fr);
+    gap: 0; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; overflow: hidden;
+  }
+  .product-home .home-hero { padding-top: 20px; }
+  .product-home .home-intro-copy {
+    padding: clamp(40px, 5vw, 84px); min-height: min(74vh, 750px);
+    display: flex; flex-direction: column; justify-content: center; align-self: stretch;
+    background: radial-gradient(ellipse at bottom right, color-mix(in srgb, var(--accent) 23%, transparent), transparent 75%),
+      color-mix(in srgb, var(--accent) 5%, var(--panel));
+  }
+  .product-home .home-intro-copy h1 { font-size: clamp(2.6rem, 4.2vw, 4.25rem); letter-spacing: -.045em; line-height: 1.06; }
+  .product-home .home-intro-copy p { font-size: 1rem; max-width: 48ch; margin-top: 16px; }
+  .product-home .login-card { justify-self: center; border: 0; max-width: 428px; box-shadow: none; }
+  .product-home .login-card .button { min-height: 40px; }
+  .product-home .login-card .google-button { background: var(--accent); color: var(--on-accent); }
+  .product-home .login-card .google-button svg { padding: 2px; border-radius: 4px; background: white; }
+  .home-example {
+    display: grid; gap: 12px; padding: 18px; width: min(100%, 385px); margin-top: 26px;
+    background: var(--panel); box-shadow: 0 8px 36px rgb(0 25 70 / 9%); border-radius: var(--radius);
+    font-size: var(--md-type-body);
+  }
+  .home-example > div { display: flex; align-items: center; gap: 8px; }
+  .home-example > div > :last-child { margin-left: auto; color: var(--muted); font-size: var(--md-type-caption); }
+  .home-example > div > span:last-child { color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--panel)); padding: 3px 9px; border-radius: 5px; }
+  .home-example > div:first-child { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+}

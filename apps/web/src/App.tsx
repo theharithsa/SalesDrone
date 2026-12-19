@@ -139,7 +139,7 @@ const ResearchPage = lazy(() => import('./features/ResearchPage'));
 const EmailBetaPage = lazy(() => import('./features/EmailBetaPage'));
 const ImportPage = lazy(() => import('./features/ImportPage'));
 const SettingsPage = lazy(() => import('./features/SettingsPage'));
-type Page = NavigationPage | 'members' | 'settings';
+type Page = NavigationPage | 'members';
 type Data = {
   leads: Lead[];
   tasks: Task[];
@@ -225,6 +225,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     [assignees, setAssignees] = useState<Assignee[]>([]),
     [assigneesLoading, setAssigneesLoading] = useState(false),
     [assigneesError, setAssigneesError] = useState(''),
+    [taskSearch, setTaskSearch] = useState(''),
     [taskFilter, setTaskFilter] = useState(() => taskDigestWindow() ? 'Completed' : 'Pending'),
     [taskWindow, setTaskWindow] = useState(taskDigestWindow),
     [nextCursor, setNextCursor] = useState<string | null>(null),
@@ -1388,7 +1389,7 @@ export default function App({ onReady }: { onReady: () => void }) {
         detailEpoch.current++;
         setSelected(null);
         const p = window.location.pathname.slice(1);
-        if ([...navigationPages,'settings'].includes(p))
+        if (navigationPages.includes(p as NavigationPage))
           setPage(p as Page);
       }
     };
@@ -1416,6 +1417,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     listEpoch.current++;
     detailEpoch.current++;
     setPage(p);
+    if (p !== page) setTaskSearch('');
     setTaskWindow(null);
     selectedIdRef.current = undefined;
     setRouteLeadId(null);
@@ -1433,7 +1435,7 @@ export default function App({ onReady }: { onReady: () => void }) {
         : window.location.pathname.slice(1)
     ) as Page;
     if (
-      [...navigationPages,'settings'].includes(p)
+      navigationPages.includes(p as NavigationPage)
     )
       setPage(p);
   }, []);
@@ -1448,6 +1450,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     }
   }
   async function logout() {
+    setTaskSearch('');
     setDrawer(null);
     setModal(null);
     try {
@@ -1612,9 +1615,15 @@ export default function App({ onReady }: { onReady: () => void }) {
   ]);
   const tableOwner=session?.identity.uid || 'demo';
   const tasksTable=useWorkspaceTable('tasks',taskColumns,'title',tableOwner);
-  const visibleTasks = (
+  const loadedTasks = (
     demo ? data.tasks.map((t,i)=>({...t,responsible:{name:i===0?'You':i%2?'Maya Chen':'Alex Morgan'},canManage:true,canEditOwn:i===0,...(t.leadId?{sharedLeadContext:t.leadId}:{})})).filter((t) => t.state === taskFilter) : data.tasks
-  ).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  );
+  const term = page === 'tasks' ? taskSearch.trim().toLowerCase() : '';
+  const visibleTasks = loadedTasks.filter(task => {
+    if (!term) return true;
+    const lead = task.lead || data.leads.find(item => item.id === task.leadId);
+    return [task.title, task.responsible?.name, lead?.name].some(value => value?.toLowerCase().includes(term));
+  }).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   const todayEnd = new Date();
   todayEnd.setHours(23, 59, 59, 999);
   const todayTasks = data.tasks
@@ -1817,7 +1826,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           </>
         )}
       </aside>
-      <Modal title="Account and settings" description={session?.identity.name || "Demo workspace"}
+      <Modal placement="account" title="Account and settings" description={session?.identity.name || "Demo workspace"}
         open={modal==='account'} onClose={()=>setModal(null)} returnFocusRef={profileTrigger}>
         {accountActions}
       </Modal>
@@ -1833,6 +1842,13 @@ export default function App({ onReady }: { onReady: () => void }) {
               aria-label="Open navigation"
             >
               <Menu size={20} />
+            </button>
+            <button className="icon-button desktop-rail-toggle" aria-label={sidebarCollapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
+              aria-expanded={!sidebarCollapsed} onClick={() => {
+                setSidebarCollapsed(!sidebarCollapsed);
+                writeStored('localStorage', 'salesdrone.sidebarCollapsed', String(!sidebarCollapsed));
+              }}>
+              {sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
             </button>
             <span>Workspace</span>
             <ChevronRight size={13} />
@@ -2000,7 +2016,8 @@ export default function App({ onReady }: { onReady: () => void }) {
           <Suspense fallback={<Loading />}>
             {page === 'calendar' && (can('leads:read') ? <CalendarPage
               key={[session?.identity.uid, session?.member?.version, session?.member?.accessPolicyVersion, demo].join(':')}
-              request={request} timezone={timezone} refreshKey={dashboardRefreshKey} onTask={openTask} demo={!!demo}/>
+              request={request} timezone={timezone} refreshKey={dashboardRefreshKey} onTask={openTask}
+              onAddReminder={can('tasks:write') ? () => setModal('task') : undefined} demo={!!demo}/>
               : <div className="page-body"><ErrorMessage error="Calendar requires access to the workspace task list."/></div>)}
             {page === 'companies' && <CompaniesPage
               key={[session?.identity.uid, session?.member?.version, session?.member?.accessPolicyVersion, demo].join(':')}
@@ -2979,8 +2996,13 @@ export default function App({ onReady }: { onReady: () => void }) {
                 <WorkspacePageHeader
                   title="Tasks"
                   description="Track shared lead work and your private reminders."
-                  actions={
-                    can('tasks:write') ? (
+                  actions={<>
+                    {can('leads:read') && (
+                      <button className="button task-calendar-link" onClick={() => go('calendar')}>
+                        <CalendarDays size={16} aria-hidden="true" /> Calendar
+                      </button>
+                    )}
+                    {can('tasks:write') ? (
                       <button
                         className="button primary task-create-button"
                         aria-label="Add reminder"
@@ -2993,17 +3015,28 @@ export default function App({ onReady }: { onReady: () => void }) {
                         </span>
                         <span className="task-create-label-mobile">New</span>
                       </button>
-                    ) : null
-                  }
+                    ) : null}
+                  </>}
                 />
+                <div className="task-state-tabs" role="group" aria-label="Task status">
+                  {['Pending', 'Completed', 'Cancelled'].map(state => (
+                    <button key={state} type="button" aria-pressed={state === taskFilter}
+                      onClick={() => setTaskFilter(state)}>{state}</button>
+                  ))}
+                </div>
                 <div className="task-list-toolbar">
+                  <label className="task-search" data-dt-mask="" data-dtrum-mask="">
+                    <Search size={16} aria-hidden="true" />
+                    <input type="search" value={taskSearch} onChange={event => setTaskSearch(event.target.value)}
+                      aria-label="Search loaded tasks" placeholder="Search loaded tasks by title, lead or responsible person" />
+                  </label>
                   <TableFilter label="Task status" placeholder="Change status…" requiredChoice
                     fields={[{ id:'state', label:'Status', operators:['equals'], restricted:true, unique:true,
                       choices:choices(['Pending','Completed','Cancelled']) }]}
                     applied={[{field:'state',op:'equals',value:taskFilter}]}
                     onApply={terms=>setTaskFilter(terms[0].value)} />
                   <span className="task-loaded-count" aria-live="polite">
-                    {visibleTasks.length} loaded
+                    {term ? visibleTasks.length + ' of ' : ''}{loadedTasks.length} loaded
                   </span>
                 </div>
                 <section
@@ -3050,7 +3083,9 @@ export default function App({ onReady }: { onReady: () => void }) {
                       />
                     )))
                   ) : (
-                    <Empty title="A little breathing room.">
+                    term ? <Empty title="No matching tasks on this page." action={
+                      <button className="button" onClick={() => setTaskSearch('')}>Clear search</button>
+                    }>Try another name or task title.</Empty> : <Empty title="A little breathing room.">
                       {nextCursor ? "No accessible tasks in this page. Load more to keep checking." : "Your "+taskFilter.toLowerCase()+" accessible tasks will appear here."}
                     </Empty>
                   )}
@@ -3226,6 +3261,7 @@ export default function App({ onReady }: { onReady: () => void }) {
         </div>
       ) : null}
       <Modal
+        placement="editor"
         open={modal === 'lead' || modal === 'edit'}
         onClose={() => setModal(null)}
         title={modal === 'edit' ? 'Edit enquiry' : 'New enquiry'}
@@ -3304,7 +3340,7 @@ export default function App({ onReady }: { onReady: () => void }) {
       <Modal
         open={modal === 'task'}
         onClose={() => setModal(null)}
-        title="Give it a next step."
+        title={selected ? 'Add lead task' : 'Add reminder'}
         description={
           selected
             ? `A reminder for ${selected.name}.`
@@ -3535,7 +3571,6 @@ export default function App({ onReady }: { onReady: () => void }) {
         <div className="command-list">
           {[
             ...availableNavigation(!!(admin||demo),!!importAccess,c=>!!can(c)).flatMap(g=>g.items),
-            { id: 'settings', label: 'Settings', icon: Settings },
             ...(admin
               ? [
                   {

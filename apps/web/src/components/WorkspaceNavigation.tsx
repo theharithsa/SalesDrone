@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
+  Settings,
   ChevronDown,
 } from "lucide-react";
 export const navigationGroups = [
@@ -56,6 +57,7 @@ export const navigationGroups = [
         icon: Upload,
         access: "imports",
       },
+      { id: "settings", label: "Settings", icon: Settings },
     ],
   },
 ] as const;

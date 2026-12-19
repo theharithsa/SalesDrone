@@ -1,10 +1,11 @@
+.desktop-rail-toggle.icon-button { display: none; }
 .app-shell,
 .dialog {
   font-size: var(--md-type-body);
   line-height: var(--text-body-leading, 1.4286);
 }
 .app-shell {
-  --nav-width: 226px;
+  --nav-width: 220px;
   display: grid;
   grid-template-columns: var(--nav-width) minmax(0, 1fr);
   min-height: calc(100dvh / var(--interface-scale, 1));
@@ -808,4 +809,28 @@
   }
   .mobile-account .account-actions { grid-template-columns: minmax(0, 1fr); }
   .mobile-account .account-actions .nav-item { min-height: 48px; }
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  .topbar { min-height: 52px; padding-block: 6px; }
+  .today-date { font-size: var(--md-type-caption); }
+  .app-shell .page-body { padding-top: 24px; }
+  .page-title { margin-bottom: 20px; }
+  .workspace-page-header h1 { letter-spacing: -.028em; }
+  :is(.leads-main, .tasks-page, .companies-page, .dashboard-page) .workspace-page-heading p { display: none; }
+  .app-shell .sidebar { background: var(--sidebar); padding-top: 14px; }
+  .sidebar .quick-search { min-height: var(--control-height); background: var(--panel); padding-block: 4px; font-size: .8125rem; }
+  .sidebar .nav-item { color: var(--text); }
+  .sidebar .nav-item svg { width: 17px; height: 17px; color: var(--muted); }
+  .sidebar .nav-item.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--panel)); box-shadow: none; }
+  .sidebar .nav-item.active svg, .sidebar .nav-indicator { color: var(--accent); }
+  .sidebar .brand small { display: none; }
+  .sidebar .brand { font-family: var(--heading-font); gap: 8px; }
+  .sidebar .brand strong { font-weight: 740; font-size: 1.3125rem; }
+  .sidebar .sidebar-brand { padding-bottom: 16px; }
+  .sidebar .navigation-group-toggle { letter-spacing: normal; }
+  @media (min-width: 1200px) {
+    .desktop-rail-toggle.icon-button { display: inline-flex; }
+    .app-shell:not(.sidebar-collapsed) .sidebar { padding-inline: 12px; }
+  }
 }

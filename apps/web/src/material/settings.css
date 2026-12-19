@@ -1339,3 +1339,27 @@ button[role='switch'][aria-checked='true'] > span {
   overflow-wrap: anywhere;
 }
 .field-layout-actions { padding-top: 12px; border-top: 1px solid var(--line); }
+
+@media (min-width: 900px) and (pointer: fine) {
+  .settings-page .settings-masthead { margin-bottom: 20px; }
+  .settings-layout { gap: 28px; }
+  .settings-directory-rail {
+    padding: 0 12px 0 0; border: 0; border-right: 1px solid var(--line); border-radius: 0;
+    max-height: calc(100dvh / var(--interface-scale, 1) - 48px); overflow: auto; scrollbar-width: thin;
+  }
+  .settings-directory-rail a { min-height: var(--field-height); padding: 6px 10px; }
+  .settings-directory-rail .settings-subnav a { padding-inline-start: 36px; overflow-wrap:anywhere; }
+  .settings-directory-rail a[aria-current=page] { background: color-mix(in srgb, var(--accent) 9%, var(--panel)); color: var(--accent); }
+  .settings-search input { min-height: var(--field-height); font-size: var(--md-type-body); }
+  .settings-directory-group a { padding: 10px 16px; min-height: var(--field-height); }
+  .settings-page .panel { padding: 18px 20px; }
+  .settings-content .panel h2, .settings-directory-group h2 { font-size: var(--md-type-section); }
+  .settings-section-header h2 { font-size: var(--md-type-title); }
+  .settings-page .field-layout-settings li { padding: 5px 12px; min-height: 44px; }
+  .settings-page .appearance-options button { min-height: 60px; padding: 10px; border-radius: var(--radius); }
+  .settings-page .accent-option { padding: 10px; border-radius: var(--radius); }
+  .settings-page .settings-preference-fields { gap: 16px; }
+  .settings-preference-fields select { min-height: var(--field-height); padding-block: 6px; }
+  .settings-page .field-layout-settings ol { gap: 0; }
+  .settings-page .field-layout-settings li + li { border-top: 1px solid var(--line); }
+}

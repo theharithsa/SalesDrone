@@ -1,3 +1,4 @@
+import MemberName from './MemberName';
 import { useWorkspaceTable } from './WorkspaceTable';
 import { LeadAvatar } from './LeadAvatar';
 import BookLeadIndex from './BookLeadIndex';
@@ -145,6 +146,8 @@ export default function WorksheetLeads({
                         <span>{displayFieldValue(lead.name)}</span>
                       </span>
                     </button>
+                  ) : field === 'assignedToUid' && assignees.some(member => member.id === lead.assignedToUid) ? (
+                    <MemberName name={value(lead, field)} />
                   ) : field === 'phone' && /^\+?[0-9 ().-]{7,24}$/.test(value(lead, field)) ? (
                     <a
                       className="phone-number"

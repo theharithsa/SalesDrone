@@ -47,7 +47,7 @@ The workspace uses Astryx Neutral tokens. Import and Email load component CSS on
 Transactional emails apply Astryx Neutral spacing and typography with the same
 Open Sans and SalesDrone mark as the public docs. Keep email CSS inline and the
 settings preview sandboxed. Use a measured phone-width preview and verify actual
-inbox fallback separately.
+inbox fallback separately. Run `npm run review:desktop` then `npm run review:mobile` in isolated Chromium for forms, keyboard dismissal and table alignment.
 
 ## Conditional reference
 

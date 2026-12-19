@@ -96,7 +96,7 @@ try {
   for (const width of [320, 360, 390, 430, 600, 767, 768, 1000, 1280, 1440]) {
     await geometry('leads', width);
     const sizes = await js(
-      '({section:document.querySelector(".leads-table").getBoundingClientRect().width,area:document.querySelector(".leads-main").getBoundingClientRect().width-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingLeft)-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingRight)})',
+      '({section:document.querySelector(".leads-table .table-viewport").getBoundingClientRect().width,area:document.querySelector(".leads-main").getBoundingClientRect().width-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingLeft)-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingRight)})',
     );
     assert.ok(
       sizes.section / sizes.area > 0.98,

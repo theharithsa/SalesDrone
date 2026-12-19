@@ -682,7 +682,7 @@ export default function DashboardPage({
             </div>
           ) : null}
           </div>
-          <div className="dashboard-sheet" hidden={bookMode && sheetIndex !== 1}>
+          <div className="dashboard-sheet dashboard-distribution" hidden={bookMode && sheetIndex !== 1}>
           {snapshot.visualization?.field ? (
             <PipelineFunnel
               counts={snapshot.stages}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2.20.0",
-  "summary": "Pre-production opt-in Calendar subscriptions with revocation, fresh eligibility checks and URL privacy controls. Configurable tables with guided filters, private lead photos, shared choices and import review.",
+  "summary": "Pre-production opt-in Calendar subscriptions with revocation, fresh eligibility checks and URL privacy controls. Compact desktop workspace, lead side panel, task search, configurable tables with guided filters, private lead photos, shared choices and import review.",
   "modules": [
     "salesdrone-calendar",
     "salesdrone-api-ingress",
@@ -10,6 +10,9 @@
     "salesdrone-workspace-settings",
     "salesdrone-interface",
     "salesdrone-attachments",
+    "salesdrone-dashboard",
+    "salesdrone-team",
+    "salesdrone-lead-assistant",
     "salesdrone-tasks-reminders"
   ],
   "documentation": [
@@ -97,7 +100,7 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Verify the phone profile, focus return, quick navigation and email icon. These presentation changes reuse existing authorized actions with no additional API calls, storage reads or business events. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion.",
+  "manualVerification": "Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the phone profile, focus return, quick navigation and email icon. These presentation changes reuse existing authorized actions with no additional API calls, storage reads or business events. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Check synthetic markers and safe route metrics before enabling pre-production. Require real Google, Apple and Outlook refresh, revocation and cost checks before promotion.",
   "milestone": {
     "number": 80,
     "title": "v2.20.0 — Calendar subscriptions and client verification",

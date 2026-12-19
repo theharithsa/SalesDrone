@@ -972,12 +972,12 @@
   {
     "file": "workspace-leads-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "87f28807a8ddde52fd3a6b35b84537a986d6e0297df9a17162bd995a6b6b7171",
-    "capturedAt": "2026-12-19T08:43:43.489Z",
+    "sha256": "bec5c3568b6c1560612e2cbb5b21ee74f76f947b799620ed286f46fbb05f5eab",
+    "capturedAt": "2026-12-19T10:43:29.130Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+    "review": "Visually reviewed the synthetic Leads table at desktop width in isolated Chromium."
   },
   {
     "file": "workspace-filters-demo.jpg",
@@ -1002,22 +1002,22 @@
   {
     "file": "workspace-companies-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "9c3b1ab158c8b2c3cb12ab38d8c40829015b8bbede28eaccf7ae51b7e764b279",
-    "capturedAt": "2026-12-19T08:44:05.586Z",
+    "sha256": "5987fe89dd76afa16c9f041dac2267fcf03315dc747e3613974997f441b47b32",
+    "capturedAt": "2026-12-19T10:43:16.378Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+    "review": "Visually reviewed the synthetic Companies table at desktop width in isolated Chromium."
   },
   {
     "file": "workspace-tasks-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "273de8ebfc5e63654b2506b69bb2b906d94ffb0cca9c640b3d8a5ebb9a2aca2c",
-    "capturedAt": "2026-12-19T08:44:08.735Z",
+    "sha256": "18d1126a183794f2fa3787131110af637455ea077cb24a819823ca085c15920a",
+    "capturedAt": "2026-12-19T10:43:19.049Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Visually reviewed synthetic workspace with fictional records. Browser viewport evidence only."
+    "review": "Visually reviewed the synthetic Tasks table at desktop width in isolated Chromium."
   },
   {
     "file": "mobile-tasks-table-demo.jpg",

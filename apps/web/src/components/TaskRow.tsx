@@ -1,3 +1,4 @@
+import MemberName from './MemberName';
 import { TableCells, taskColumns } from './WorkspaceTable';
 import { LeadAvatar } from './LeadAvatar';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
@@ -131,7 +132,7 @@ export default function TaskRow({
           responsible: (
             <div className="task-responsible">
               <span className="task-lead-label">Responsible</span>
-              <span>{task.responsible?.name || 'You'}</span>
+              <MemberName name={task.responsible?.name || 'You'} />
             </div>
           ),
           dueAt: (

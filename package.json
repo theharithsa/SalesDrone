@@ -31,6 +31,7 @@
     "design:check": "node --test tests/material-design.test.ts && npm run design:forms && npm run check && npm run build && node scripts/check-design-build.mjs",
     "design:dev": "node scripts/design-dev.mjs",
     "design:forms": "node scripts/check-material-forms.mjs",
+    "review:desktop": "node scripts/review-desktop.mjs",
     "review:mobile": "node scripts/review-mobile.mjs",
     "lint": "node scripts/lint.mjs",
     "test:components": "vitest run",

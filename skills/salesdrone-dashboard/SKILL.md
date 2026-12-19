@@ -48,6 +48,8 @@ Gemini model selection comes from the shared model-config default and the runtim
 
 Compare deterministic API aggregates to filters/membership before debugging chart geometry. Test no data, custom stage order, backlog, inaccessible tasks and invalid AI citations; verify a stage click opens matching leads.
 
+Check the desktop KPI strip and the adjacent trend and distribution panels with and without intelligence. Keep the Book sheets separate and reuse the existing snapshot.
+
 ## Verification
 
 - [functions/test/intelligence.test.js](../../functions/test/intelligence.test.js)

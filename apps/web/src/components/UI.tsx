@@ -87,6 +87,7 @@ export function Modal({
   description,
   children,
   wide = false,
+  placement,
   returnFocusRef,
   initialFocusRef,
 }: {
@@ -96,6 +97,7 @@ export function Modal({
   description?: string;
   children: ReactNode;
   wide?: boolean;
+  placement?: 'editor' | 'account';
   returnFocusRef?: { current: HTMLElement | null };
   initialFocusRef?: { current: HTMLElement | null };
 }) {
@@ -106,6 +108,7 @@ export function Modal({
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content
           className={'dialog ' + (wide ? 'wide' : '')}
+          data-placement={placement}
           onPointerDownOutside={(e) => e.preventDefault()}
           ref={content}
           onEscapeKeyDown={(event) => {
