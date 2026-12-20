@@ -13,6 +13,8 @@ Resolve the intended behavior, defaults, personal/workspace scope, data exposure
 
 ## Before every version release
 
+For approved carryovers, reconcile the live milestone with the issue list before marking it ready. Keep deferred provider checks on the open issues. Verify the production feature stays off and exclude it from the announcement.
+
 1. Update affected module SKILL.md files with behavior, invariants, diagnosis and tests. Update skills/intent-map.json when routing changes; run skills:tree and skills:check.
 2. Explain every added/changed setting in docs/settings-reference.json: default, owner/scope, permission, API, behavior, effective timing, example and limits. Update the shared UI section catalog when navigation changes. Regenerate docs:settings; docs:check rejects stale references. Check the public guide as well as repository Markdown.
 3. For domain features define/update the versioned API, input/output, errors, permissions, token allowlist/scopes, concurrency, pagination and audit. Generate OpenAPI, update API owners and add authorization/negative tests. For UI-only work record why no new API is needed; do not create cosmetic endpoints.

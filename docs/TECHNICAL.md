@@ -354,6 +354,8 @@ and the refreshed workspace revision carries the change across clients. See
 
 ### Calendar subscriptions in pre-production
 
+Production v2.20.0 retains the one-time .ics download. Subscription management and private feed access remain disabled. Track client checks in [#274](https://github.com/theharithsa/SalesDrone/issues/274) before considering activation in v2.21.0.
+
 Google session management creates a 256-bit random credential. Only a second
 hash, member reference and version persist. Rotation atomically replaces the
 lookup. A provider goes directly to the dedicated ingress. Its proof is
