@@ -427,6 +427,11 @@
   color: var(--muted);
   pointer-events: none;
 }
+.email-beta .lead-avatar {
+  width: 24px;
+  height: 24px;
+  margin-inline-end: 6px;
+}
 .email-beta .astryx-button, .email-beta-form .astryx-button {
   min-height: var(--control-height);
 }
@@ -469,4 +474,17 @@
   }
   .email-beta .email-beta-filters { flex-direction: column; align-items: stretch; }
   .email-beta-filters button { justify-content: flex-start; }
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  .email-beta .email-beta-layout { border-radius: var(--radius); }
+  .email-beta .email-beta-thread { padding: 18px 22px; }
+  .email-beta .email-beta-list { padding: 12px; }
+  .email-beta .email-beta-row { padding: 10px 12px; gap: 3px; border-radius: var(--control-radius); }
+  .email-beta .email-beta-thread h2 { font-size: var(--md-type-section); line-height: 1.4; }
+  .email-beta .email-beta-message { border-radius: var(--control-radius); }
+  .email-beta .email-beta-message > details > summary { min-height: 44px; padding-block: 8px; }
+  .email-beta .email-beta-filters { gap: 6px; }
+  .email-beta .email-beta-mailbox { padding: 12px 8px; }
+  .email-beta .email-beta-filters button, .email-beta .email-beta-mailbox button { min-height: var(--control-height); padding-block: 4px; font-size: var(--md-type-label); }
 }

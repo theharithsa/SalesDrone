@@ -1,4 +1,4 @@
-import { leadAvatarId, leadEvidenceVersion, publicLead } from './lead-avatars.js';
+import { leadPicture, leadAvatarId, leadEvidenceVersion, publicLead } from './lead-avatars.js';
 import { betaAccess, betaChange, betaDetail, betaList, betaMatch, betaReceipt, betaSend,
   readBetaSettings, saveBetaSettings, BetaSettings, BetaCompose, BetaReply, BetaLink, BetaRead, BetaDelete } from './email-beta.js';
 import { DAY_MS, MINUTE_MS } from './durations.js';
@@ -93,8 +93,10 @@ import {
   scoreView,
   processLeadScore,
 } from './scoring.js';
+import { companySummaries } from './company-directory.js';
 import { dashboardSnapshot, dashboardBrief } from './dashboard.js';
 import { queueLeadNotification, notificationVisible } from './notifications.js';
+import {updateReferences} from './choice-references.js';
 import { CHOICE_RENAME_PATH, readChoiceRename, startChoiceRename } from './field-choice-rename.js';
 import {
   readFieldOptions,
@@ -102,7 +104,6 @@ import {
   validateCustomValues,
   assertFieldOption,
   FieldOptionsPatch,
-  FIELD_SETTINGS_PATH,
 } from './field-options.js';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -152,6 +153,7 @@ import { prepareLead, isLeadAssignee, requireLeadAssignee, normalizeLead, contac
 import { IMPORT_CHUNK_SIZE, previewRows } from './imports.js';
 import { makeTask, queueTask } from './tasks.js';
 import { profileActivity, recordProfileActivity } from './profile-activity.js';
+import { subscriptionStatus, changeSubscription, serveCalendar } from './calendar-subscription.js';
 import { personalCalendarEntries, serializeCalendar } from './calendar.js';
 import { taskCalendarRange, calendarDueFilters, calendarIncludesDue } from './task-calendar-range.js';
 import { enqueueAnalysis, AUTO_DEFAULTS, localParts } from './automatic-reminders.js';
@@ -171,6 +173,7 @@ export function createApp({
   verifyToken,
   bootstrapAdminEmails = ADMIN_EMAILS,
   verifyAppCheck,
+  calendarPreprod = false,
   verifyPersonalTokenOwner = null,
   sendTest = async () => {},
   files = null,
@@ -245,6 +248,18 @@ export function createApp({
       next(error);
     }
   });
+  if (calendarPreprod) {
+    const feedBudget = rateLimit({
+      windowMs: 60_000, limit: 60, keyGenerator: () => 'feed', legacyHeaders: false,
+      handler: (_req, _res, next) => next(new AppError(429, 'RATE_LIMIT', 'Try again later')),
+    });
+    app.get('/api/v1/calendar/feed', feedBudget, async (req, res, next) => {
+      try {
+        telemetry()?.operation?.(req.method + ' /calendar/feed');
+        await serveCalendar(store, req, res, now(), telemetry());
+      } catch (error) { next(error); }
+    });
+  }
   app.use(express.json({ limit: '12mb' }));
   const router = express.Router();
   router.use(async (req, res, next) => {
@@ -310,7 +325,8 @@ export function createApp({
           req.identity.personalAccess.requiredScopes = [scope];
           if (
             (url === '/leads/batch' || url === '/leads/batch/preview' ||
-              (method === 'post' && url === '/leads')) &&
+              (method === 'post' && url === '/leads') ||
+              (method === 'patch' && url === '/leads/:id')) &&
             Object.hasOwn(req.body || {}, 'assignedToUid')
           )
             req.identity.personalAccess.requiredScopes.push(
@@ -337,8 +353,8 @@ export function createApp({
           );
         const allowed =
           method === 'get' && url === '/email/threads' ? ['filter', 'leadId', 'cursor'] :
-          ['/calendar/snapshot', '/me/activity'].includes(url) ? [] :
-          url === '/companies' ? ['limit', 'cursor', 'search'] : url === '/team' ? ['days','from','to'] : url === '/team/members/:uid/activities' ? ['days','from','to','limit','cursor'] : url === '/lead-assistant/requests/:id/leads' ? ['limit','cursor','part'] : url === '/lead-scores'
+          ['/calendar/snapshot', '/calendar/subscription', '/me/activity'].includes(url) ? [] :
+          url === '/companies' ? ['limit', 'cursor', 'search', 'view'] : url === '/team' ? ['days','from','to'] : url === '/team/members/:uid/activities' ? ['days','from','to','limit','cursor'] : url === '/lead-assistant/requests/:id/leads' ? ['limit','cursor','part'] : url === '/lead-scores'
             ? ['ids']
             : url === '/leads'
               ? [
@@ -373,7 +389,7 @@ export function createApp({
         next(e);
       }
     });
-  async function mutate(req, capability, fn, { idempotent = false, authorize, authorizeReplay } = {}) {
+  async function mutate(req, capability, fn, { idempotent = false, authorize, authorizeReplay, onReplay } = {}) {
     const key = req.headers['idempotency-key'];
     if (idempotent && (!key || !/^[a-f0-9-]{36}$/i.test(key)))
       throw new AppError(400, 'IDEMPOTENCY', 'Supply a UUID Idempotency-Key');
@@ -405,7 +421,7 @@ export function createApp({
             'IDEMPOTENCY_EXPIRED',
             'The saved response expired. Check whether the original change succeeded before starting a new request.',
           );
-        const replayed=async value=>{const result=await value;telemetry()?.stage?.('replayed');return result;};
+        const replayed=async value=>{onReplay?.();const result=await value;telemetry()?.stage?.('replayed');return result;};
         if (req.path === '/leads/batch')
           for (const item of req.body.items)
             await leadAccess(tx, member, item.id);
@@ -1201,14 +1217,14 @@ export function createApp({
         throw new AppError(409, 'CHOICE_RENAME_PENDING', 'Wait for the current choice rename before editing field settings.');
       const updated = {
         version: current.version + 1,
-        ...mergeFieldSettings(current, input),
+        ...structuredClone(mergeFieldSettings(current, input)),
         updatedAt: now(),
         updatedByUid: m.uid,
       };
-      const choiceRename = input.renameChoice
-        ? await startChoiceRename(tx, current, updated, input.renameChoice, uid(), now())
-        : null;
-      tx.set(FIELD_SETTINGS_PATH, updated);
+      if (input.renameChoice) startChoiceRename(current,updated,input.renameChoice);
+      const renamed = await updateReferences(tx,current,updated,input.renameChoice);
+      const choiceRename = renamed ? {status:'Completed',updatedLeads:0} : null;
+      if (renamed) tx.set(CHOICE_RENAME_PATH,{...choiceRename,id:uid(),completedAt:now()});
       return choiceRename ? { ...updated, choiceRename } : updated;
     });
   });
@@ -1388,7 +1404,16 @@ export function createApp({
   route('get', '/companies', 'leads:read', async (req) => {
     const limit = parse(z.coerce.number().int().min(1).max(100), req.query.limit ?? 30);
     const search = parse(z.string().trim().max(200), req.query.search ?? '').toLowerCase();
-    if ((await readFieldOptions(store)).hiddenFields.includes('company')) return { items: [], nextCursor: null };
+    const summary = req.query.view !== undefined;
+    if (summary && req.query.view !== 'summary')
+      throw new AppError(400, 'COMPANY_VIEW', 'Choose summary or omit view for company names.');
+    if (summary && req.identity.personalAccess)
+      throw new AppError(403, 'GOOGLE_REQUIRED', 'Company task summaries require Google sign-in and App Check.');
+    const { hiddenFields } = await readFieldOptions(store);
+    if (hiddenFields.includes('company')) return { items: [], nextCursor: null };
+    if (summary) return companySummaries(store, req.member, {
+      limit, search, hiddenFields, cursor: req.query.cursor, seal: sealCursor, open: openCursor,
+    });
     const filters = [...scopeFilters(req.member), ['archived', '==', false]];
     const binding = hash(JSON.stringify(['companies', req.member.uid, req.member.version, req.member.accessPolicyVersion, filters, search]));
     const after = req.query.cursor ? openCursor(req.query.cursor, binding)[0] : '';
@@ -1662,20 +1687,25 @@ export function createApp({
   );
   route('patch', '/leads/:id', 'leads:edit', (req) => {
     const input = parse(LeadPatch, req.body);
-    const { expectedVersion, avatarId, doNotContact, suppressionReason, ...changes } = input;
+    const { expectedVersion, avatarId, assignedToUid, doNotContact, suppressionReason, ...changes } = input;
+    const assigns = assignedToUid !== undefined;
     const editsAvatar = Object.hasOwn(input, 'avatarId');
     const key = req.headers['idempotency-key'];
-    if (editsAvatar && key !== undefined && !z.uuid().safeParse(key).success)
+    if ((editsAvatar || assigns) && key !== undefined && !z.uuid().safeParse(key).success)
       throw new AppError(400, 'IDEMPOTENCY', 'Supply a UUID Idempotency-Key');
-    function assertAvatarEditable(lead) {
+    function assertEditable(lead) {
+      if (assigns && lead.archived)
+        throw new AppError(409, 'ARCHIVED', 'Restore this lead before assigning it');
       if (editsAvatar && lead.archived)
         throw new AppError(409, 'ARCHIVED', 'Restore this lead before editing its avatar');
     }
     return mutate(req, 'leads:edit', async (tx, m) => {
       const old = await leadAccess(tx, m, req.params.id);
-      assertAvatarEditable(old);
+      assertEditable(old);
       assertVersion(old, expectedVersion);
-      if (editsAvatar && doNotContact === undefined && suppressionReason === undefined && !Object.keys(changes).length) {
+      const reassigned = assigns && assignedToUid !== (old.assignedToUid ?? null);
+      if (reassigned && assignedToUid) await requireLeadAssignee(tx, assignedToUid);
+      if (editsAvatar && !reassigned && doNotContact === undefined && suppressionReason === undefined && !Object.keys(changes).length) {
         if (leadAvatarId(old) === avatarId) return publicLead(old);
         const version = old.version + 1;
         const updated = { ...old, avatarId, version, avatarEdit: { version, evidenceVersion: leadEvidenceVersion(old) } };
@@ -1721,11 +1751,12 @@ export function createApp({
           'This contact belongs to another lead',
         );
       const tasks =
-        doNotContact === true
+        doNotContact === true || reassigned
           ? await tx.query(path('tasks'), {
               filters: [
                 ['leadId', '==', old.id],
                 ['state', '==', 'Pending'],
+                ['kind', '==', 'outreach'],
               ],
               limit: 101,
             })
@@ -1734,13 +1765,14 @@ export function createApp({
         throw new AppError(
           409,
           'TASK_LIMIT',
-          'Cancel pending tasks before suppressing this lead',
+          'Cancel pending outreach tasks before changing this lead',
         );
       const { allowDuplicate, ...fields } = normalized;
       const updated = {
         ...old,
         ...fields,
         ...(editsAvatar ? { avatarId } : {}),
+        ...(reassigned ? { assignedToUid, assignmentRevision: (old.assignmentRevision || 1) + 1 } : {}),
         doNotContact: doNotContact ?? old.doNotContact,
         suppressionReason: suppressionReason ?? old.suppressionReason,
         updatedAt: now(),
@@ -1758,6 +1790,7 @@ export function createApp({
         idPrefix: uid(),
       });
       tx.set(path('leads', old.id), updated);
+      if (reassigned) queueLeadNotification(tx, updated, m.uid, 'lead_assigned', now());
       recordStage(tx, updated, old.stage, m.uid, now(), 'edited');
       if (emailReady()) await queueLeadEmails(tx, [{ old, lead: updated }], now(), emailTrace());
       for (const t of tasks)
@@ -1780,7 +1813,14 @@ export function createApp({
         createdAt: now(),
       });
       return publicLead(updated);
-    }, { idempotent: editsAvatar && key !== undefined, authorizeReplay: assertAvatarEditable });
+    }, {
+      idempotent: (editsAvatar || assigns) && key !== undefined,
+      authorize: assigns ? (member) => {
+        if (member.role !== 'Admin' || !member.capabilities.includes('assignments:write'))
+          throw new AppError(403, 'FORBIDDEN', 'You do not have permission to assign leads');
+      } : undefined,
+      authorizeReplay: assertEditable,
+    });
   });
   route('post', '/leads/:id/archive', 'leads:edit', (req) =>
     mutate(req, 'leads:edit', async (tx, m) => {
@@ -2203,6 +2243,14 @@ export function createApp({
       return updated;
     });
   });
+  route('get', '/calendar/subscription', 'leads:read', async req => {
+    if (!calendarPreprod) throw new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
+    return subscriptionStatus(store, req.member.uid);
+  });
+  route('post', '/calendar/subscription', 'leads:read', async req => {
+    if (!calendarPreprod) throw new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
+    return changeSubscription(req, mutate);
+  });
   route('get', '/calendar/snapshot', 'leads:read', async (req, res) => {
     const events = await personalCalendarEntries(store, req.identity, now());
     telemetry()?.stage?.('calendar_snapshot', { 'calendar.event_count': events.length });
@@ -2256,7 +2304,7 @@ export function createApp({
       const names=new Map(owners.map((id,i)=>[id,typeof members[i]?.name==='string'&&!members[i].name.includes('@')?members[i].name:'Member unavailable']));
       return {...result,items:rows.map(t=>{
         const l=leads.get(t.leadId),own=t.recipientUid===req.member.uid&&req.member.capabilities.includes('tasks:write');
-        return {...t,lead:l?{id:l.id,name:l.name,company:l.company||'',avatarId:leadAvatarId(l)}:null,responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},canManage:t.leadId?req.member.capabilities.includes('leads:edit'):own,canEditOwn:own,...(t.leadId?{sharedLeadContext:t.leadId}:{})};
+        return {...t,lead:l?{id:l.id,name:l.name,company:l.company||'',...(l.photoId?{photoId:l.photoId}:{}),avatarId:leadAvatarId(l)}:null,responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},canManage:t.leadId?req.member.capabilities.includes('leads:edit'):own,canEditOwn:own,...(t.leadId?{sharedLeadContext:t.leadId}:{})};
       })};
     }
     const filters = [['recipientUid', '==', req.member.uid]];
@@ -2277,7 +2325,7 @@ export function createApp({
         );
         return { ...result, items: items.map(t => {
           const lead = leads.get(t.leadId);
-          return {...t, lead: lead ? {id: t.leadId, name: lead.name, company: lead.company || '', avatarId: leadAvatarId(lead)} : null};
+          return {...t, lead: lead ? {id: t.leadId, name: lead.name, company: lead.company || '', ...(lead.photoId?{photoId:lead.photoId}:{}), avatarId: leadAvatarId(lead)} : null};
         }) };
       },
     );
@@ -2524,9 +2572,9 @@ export function createApp({
     if(!await store.get(path('members',req.params.uid)))throw new AppError(404,'NOT_FOUND','Member not found');
     const result=await list(req,'activities',[['actorUid','==',req.params.uid],['createdAt','>=',since],...(explicit?[['createdAt','<=',until]]:[])],undefined,'createdAt','desc','team:'+days);
     const ids=[...new Set(result.items.map(a=>a.leadId).filter(Boolean))];
-    const records=await store.getAll(ids.map(id=>path('leads',id)),['id','name','assignedToUid','avatarId']);
+    const records=await store.getAll(ids.map(id=>path('leads',id)),['id','name','assignedToUid','avatarId','photoId']);
     const leads=new Map(ids.map((id,i)=>[id,records[i]]));
-    const items=result.items.filter(a=>authoredActivity(a)&&a.createdAt<=now()&&leads.get(a.leadId)&&canReadLead(req.member,leads.get(a.leadId))).map(a=>({id:a.id,type:a.type,notes:String(a.notes||'').slice(0,4000),outcome:a.outcome||null,createdAt:a.createdAt,revision:a.revision||1,lead:{id:a.leadId,name:leads.get(a.leadId).name,avatarId:leadAvatarId(leads.get(a.leadId))}}));
+    const items=result.items.filter(a=>authoredActivity(a)&&a.createdAt<=now()&&leads.get(a.leadId)&&canReadLead(req.member,leads.get(a.leadId))).map(a=>({id:a.id,type:a.type,notes:String(a.notes||'').slice(0,4000),outcome:a.outcome||null,createdAt:a.createdAt,revision:a.revision||1,lead:{id:a.leadId,name:leads.get(a.leadId).name,...leadPicture(leads.get(a.leadId))}}));
     await assertTeamAccess(store,req.identity,req.member);
     return {...result,items};
   });

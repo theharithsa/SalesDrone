@@ -61,7 +61,12 @@ test('lead table anchors identity first, shows stage, and preserves configured n
   assert.equal(fields[0], 'name');
   assert.ok(fields.includes('stage'));
   assert.ok(fields.includes('leadScore'));
-  assert.ok(!fields.includes('company'));
+  assert.deepEqual(fields.slice(0, 7), [
+    'name', 'company', 'phone', 'stage', 'assignedToUid', 'leadScore', 'lastContactAt',
+  ]);
+  const all = leadTableColumns(defaultFieldOptions, true).map(([id]) => id);
+  assert.equal(new Set(all).size, all.length);
+  assert.ok(['location', 'zone', 'source', 'legacyStatus'].every(id => all.includes(id)));
   const custom = {
     ...defaultFieldOptions,
     hiddenFields: ['name', 'stage'],

@@ -4,6 +4,12 @@ Use the current source and [shared contract](../../SHARED.md) when applying thes
 
 ## Local design review and verification
 
+Use material/motion.css for field spacing, focus, menus and phone sheets. Keep the pending action width stable. Use useFeedMotion only for a server-confirmed entry ID. Never replay history on refresh or animate a whole table. Preserve drafts on rejected writes, distinguish a failed read after a successful write and verify reduced motion and Book mode.
+
+Run scripts/review-motion.mjs against the isolated demo for SelectionStrip, LeadJourney and PipelineFunnel. Exercise fast keyboard input, interrupted motion, zero-value bars and OS reduced motion. Use motion/mini only for measured or state-driven transitions. Keep labels, final geometry and data independent of playback. Never reuse animation callbacks to drive persistence or telemetry.
+
+Check the phone profile from both More and the top menu. Check that the bottom sheet covers the full viewport width and suspends drawer interaction. Test Close, backdrop and Escape, verify focus returns, then open Appearance and test unsaved edits. On desktop check the profile beside each rail width, outside dismissal and computed action sizes. Close navigation before showing another dialog. Test the shared LeadToolbar in design-admin.html?preview=lead-header with synthetic data. The app alone decides when email and edit actions are allowed. Use the semantic Astryx size tokens and keep the phone envelope labelled. Check that the lead avatar sheet opens at the top on short screens, its actions scroll into reach and Cancel returns focus to the portrait.
+
 [design-review.html](../../../apps/web/design-review.html) is a development viewport
 canvas. [AdminReview.tsx](../../../apps/web/src/review/AdminReview.tsx) renders real
 settings with labelled fictional in-memory fixtures; it has no API transport,
@@ -60,8 +66,9 @@ contains 96 fictional rows so local scrolling can be checked beyond 12 records.
 
 The actual grid item `.leads-table` must span all columns; measuring only root
 overflow missed a narrowed list. Assert section/content-box width and card/name
-alignment. Mobile filters use MobileLeadFilters with draft Apply/Cancel/Reset and
-trigger focus restoration; desktop disclosure is retained. Fields/dropdowns use
+alignment. Leads use TableFilter with local suggestions and scoped applied filters.
+Phone search and filters return focus. Companies match name prefixes and Tasks
+selects one status. Fields/dropdowns use
 12px corners. Login and the workspace header omit the enterprise image; the sidebar keeps
 textual attribution. Phone header/nav are 56/64px at 100%, plus safe areas. Zoom applies on mobile
 as well; compensate touch targets and fixed viewport sizing at smaller scales.
@@ -132,16 +139,21 @@ ImportReviewPanel shows paginated history and row candidate/current/incoming com
 
 ## Layout and typography recipes
 
-The v2 surface uses Material colour pairs, 16px body/forms, 14px labels/supporting,
-12px metadata and 32px page headlines (28px compact). Standard keeps self-hosted
+Use 14/20 desktop body text, 13/18 controls, 12px hints, 16px dialog headings and
+18px page headlines. Measure rendered date inputs and search wrappers alongside standard fields. Phone form text stays at 16px. Standard keeps self-hosted
 Astryx Neutral Figtree; personal font choices remap the same roles.
 Caveat remains on sign-in conversation lettering. Phone identifiers stay monospace.
 Book mode remaps palette/type roles without changing geometry. No default global
 zoom reduction: retain the explicit personal scale setting with usable touch targets.
 
-Desktop uses a 232px drawer or 88px collapsed rail. Medium screens use the labelled
-rail; <600px uses a modal drawer and bottom navigation. Settings uses a section
-selector below 900px; table cards appear below 768px. Breakpoints serve content,
+Desktop uses a 216px drawer or 64px icon rail. Verify both toggles from 600px,
+including touch desktops. Test hover names, saved choice across reload and
+labelled phone navigation below 600px. Settings uses a section
+selector below 900px. Phone tables keep their headers and scroll horizontally.
+Check whole screens at default scale. The synthetic demo should show 14 complete
+lead rows at 1280 × 800 and 17 at 1440 × 900 with no second vertical scrollbar.
+At 390 × 844 verify the activity tabs fit above bottom navigation on the sample
+lead. Keep taller rows possible with enlarged text and extra fields. Breakpoints serve content,
 not platform detection. Escape, focus restoration, skip link, reduced motion and
 local scrolling remain required. Keep SalesDrone and Avinya branding.
 
@@ -155,3 +167,5 @@ different lead starts All. Preserve keyboard tab wrapping and comment drafts.
 
 
 The real Assistant container renders independent grounded answer parts using the existing Material 3 conversation component and per-part result controls. Keep result state keyed by request plus part so one list/cursor cannot replace another. The development-only Admin preview accepts theme=dark and scale=125 for geometry review; its compound responses are fictional and excluded from production builds.
+
+Run scripts/review-desktop.mjs for Leads and Companies with the normal and wrapped environment banner. Reserve its intrinsic height above the workspace and check for a second vertical scrollbar on the hosted build.

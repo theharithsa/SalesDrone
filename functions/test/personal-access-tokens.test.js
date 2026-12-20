@@ -93,6 +93,8 @@ test('one-time issuance stores a hash only and metadata never reveals credential
     scopes: ['leads:read'],
   }).expect(403);
   await call(result.token, 'get', '/me').expect(403);
+  await call(result.token, 'get', '/companies').expect(200);
+  await call(result.token, 'get', '/companies?view=summary').expect(403);
   await request((await setup()).app)
     .get('/api/v1/leads')
     .set('Authorization', 'Bearer admin')
@@ -140,6 +142,9 @@ test('scoped CRUD shares validation, optimistic versions, replay protection and 
     lead.id,
   );
   await call(token, 'post', '/leads', { name: 'Different' }, key).expect(409);
+  await call(token, 'patch', '/leads/' + lead.id, {
+    expectedVersion: lead.version, assignedToUid: null, company: 'Unauthorized',
+  }).expect(403);
   lead = (
     await call(token, 'patch', '/leads/' + lead.id, {
       expectedVersion: lead.version,

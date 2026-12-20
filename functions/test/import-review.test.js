@@ -211,8 +211,9 @@ test('name-only, shared-phone, workbook overlaps and multiple database matches a
     { duplicateMode: 'update' },
   );
   const result = await rows(s, j);
-  assert.ok(result.every((r) => r.classification === 'Conflict'));
-  assert.ok(result.every((r) => r.candidates[0].name === row().name));
+  assert.deepEqual(result.map(r=>r.classification),['New','Update']);
+  assert.deepEqual(result[0].candidates,[]);
+  assert.equal(result[1].candidates[0].name,row().name);
   const overlap = await draft(s, [row(8), row(8)], { duplicateMode: 'update' });
   assert.ok(
     (await rows(s, overlap)).every(
@@ -504,13 +505,13 @@ test('explicit optional clears are persisted, reviewed and validated without cle
   assert.equal((await s.store.query(path('leads')))[0].company, '');
 });
 
-test('skip mode requires a name/contact pair, rejects unbounded chunks and preserves optional grant dependencies', async () => {
+test('skip mode recognizes a phone regardless of name, rejects unbounded chunks and preserves optional grant dependencies', async () => {
   const s = await setup();
   await commit(s, await approve(s, await draft(s, [row()])));
   const j = await draft(s, [{ ...row(2), phone: row().phone }], {
     duplicateMode: 'skip',
   });
-  assert.equal((await rows(s, j))[0].classification, 'Conflict');
+  assert.equal((await rows(s, j))[0].classification, 'Duplicate');
   const many = Array.from({ length: 11 }, (_, i) => ({
     ...row(i + 10),
     importComments: Array.from({ length: 5 }, (_, n) => ({
@@ -821,4 +822,22 @@ test('exported multi-select cells preserve punctuation, retired choices, and unc
   const cleared = await commit(s, await approve(s, await draft(s, [clear], { duplicateMode: 'update' })));
   assert.equal(cleared.updated, 1);
   assert.deepEqual((await s.store.get(path('leads', lead.id))).customFields[key], []);
+});
+
+test('download template accepts shared names and email, matches formatted mobiles, and identifies bad cells',async()=>{
+  const s=await setup();
+  const config=(await s.call('get','/field-options').expect(200)).body;
+  const {templateHeaders,matchWorkbookColumns,mapImportRows,importColumns}=await import('../../apps/web/src/lib/import-mapping.ts');
+  const headers=templateHeaders(config).map(h=>h.slice(1,-1));
+  const mapping=matchWorkbookColumns(headers,importColumns,config);
+  assert.equal(mapping.leadId,'-1');
+  const template=phone=>headers.map(h=>({'Phone number':phone,'Customer name':'Example','Email (optional)':'team@example.com','Country code':'91','Enquiry date':'2026-12-02','Sales stage':'New'})[h]||'');
+  const data=mapImportRows([template('9000000001'),template('9000000002')],headers,mapping,[]);
+  const j=await draft(s,data,{statusField:'legacyStatus',duplicateMode:'skip'});
+  assert.deepEqual((await rows(s,j)).map(r=>r.classification),['New','New']);
+  assert.equal((await commit(s,await approve(s,j))).imported,2);
+  const review=await rows(s,await draft(s,[{...data[0],phone:'+91 90000 00001',name:'Corrected name'},{...data[1],phone:'12x',sourceRow:8}],{duplicateMode:'skip'}));
+  assert.equal(review[0].classification,'Duplicate');
+  assert.equal(review[1].sourceRow,8);
+  assert.match(review[1].error,/Phone number/);
 });

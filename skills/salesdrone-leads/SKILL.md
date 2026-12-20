@@ -5,9 +5,7 @@ description: "Maintain SalesDrone enquiry capture, editing, filtering, deduplica
 
 # Lead service
 
-Read [the shared operating contract](../SHARED.md) before editing. Paths and commands
-are relative to the repository root. Inspect current source rather than assuming
-this map is an immutable schema or a standalone microservice.
+Read [the shared contract](../SHARED.md) first. Open the photo editor from the portrait. Keep the confirmed picture until a scoped save completes.
 
 Stage edits share versioned PATCH and journey history. Header dates use day, month, year. Preserve untouched custom field values when editing a lead after an Admin changes a field type.
 
@@ -46,11 +44,11 @@ and the route handler in [app.js](../../functions/src/app.js) when changing an A
 
 leads, dedupeKeys, requests, leadTransitions, activities, tasks, reminderDeliveries, auditEvents; creation and assignment can enqueue recipient notifications.
 
-- Normalize contact values without discarding original input; Manual browser creation requires phone and date and permits an empty name. Scoped PAT creation and legacy/import review retain their compatible contact rules. Duplicate overrides must be intentional.
-- Keep stage, call outcome, legacy status and disposition distinct. Archive retains records; the scoped Settings archive browser is read-only and restore is not implemented (#4).
-- Use expectedVersion, reauthorize idempotent replays, and preserve contact-key ownership. Admins with assignment permission may assign new leads to an eligible member.
-- Do-not-contact and needsReview suppress outreach, while administrative tasks can remain. Assignment changes invalidate old inference and delivery eligibility. Archive and reassignment currently cancel all pending tasks; outreach-only behavior is an unresolved policy (#15/#21).
-- Filter server-side with validated custom definitions and identical demo semantics. Preserve bounded scans and cursor bindings; do not fetch the whole workspace to filter in the browser.
+- Lead choices resolve centrally. Preserve raw contact input, phone-first import review, existing legacy contacts and explicit duplicate overrides. Manual creation needs phone and date. Name is optional.
+- Keep stage, outcome, legacy status and disposition distinct. Confirm archive separately at the end of Edit lead.
+- Use expectedVersion and reauthorize replays. Edit lead saves details and assignment atomically. Require Admin, leads:edit and assignments:write for owner changes.
+- Block outreach during review. Do not contact requires a reason. Reassignment, suppression and archive cancel pending outreach and preserve administrative tasks.
+- Map LeadFilters chips to server filters with validated custom fields and matching demo semantics. Preserve bounded scans and cursor bindings; do not fetch the whole workspace to filter in the browser.
 
 Archive writes one actor/time-attributed “Lead archived” activity in the same transaction. Repeating an already-archived transition creates no second timeline entry.
 
@@ -62,7 +60,7 @@ Require enabled workspace exports and leads:read; PATs need the separate leads:e
 
 ## Change and diagnosis
 
-Inspect DUPLICATE/STALE_VERSION/NOT_FOUND outcomes, current field definitions and effective filters. Test owner and another member, archived/suppressed/incomplete records, compound filters and cursor reuse across changed filters.
+Inspect DUPLICATE/STALE_VERSION/NOT_FOUND outcomes, current field definitions and effective filters. Test owner and another member, archived/suppressed/incomplete records, compound filters and cursor reuse across changed filters. Check editor dismissal, card order and scoped column reset.
 
 ## Verification
 
@@ -101,9 +99,11 @@ Archive/restore uses current leads:edit scope and expectedVersion. Restore retai
 
 LeadHeaderContext groups label-free values with masked monospace dial links. Keep accessible field names. Lead editors can complete shared tasks and see responsibility; private reminders stay private. Regress links, task versions and access.
 
+Number sorted rows locally. Restore by lead ID within the current query only. Recheck sparse refresh budgets.
+
 Use the [navigation and search reference](references/operations.md) for lead filters, scoped cursors and the default All timeline.
 
-Companies groups accessible active leads by trimmed, case-insensitive company key. Preserve existing company indexes, prefix search, member-bound pagination and the normal create-lead permission. Test repeated names, scope isolation and exact-company list navigation. Visible empty lead fields render N/A without storing that string. Retain real zero and false values.
+Companies groups accessible active leads by trimmed, case-insensitive company key. Keep prefix indexes and scoped cursors. Merge summary pages by key, counting visible leads and pending linked work. Test split totals, privacy and navigation. Visible empty lead fields render N/A without storing that string. Retain real zero and false values.
 
 Render multi-select arrays as a readable list and evaluate column filters against individual choices. Existing access checks and bounded reads apply. Editing an optional multi-select can clear it.
 

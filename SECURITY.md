@@ -11,6 +11,12 @@ access tokens, account screenshots or exploit credentials in public issues.
 
 ## Trust boundaries
 
+Company summaries require a Google session, App Check and current lead access.
+The server selects active leads in scope before counting pending linked tasks.
+Private reminders are excluded. Hidden names stay hidden and personal tokens
+retain the names-only contract. Summary cursors bind to the member, access
+policy, scope, field visibility and search.
+
 Calendar follows the task and lead access rules on every request. The private
 iCalendar download includes only eligible pending work assigned to the
 requesting member. It uses generic titles and opaque event IDs. The file still
@@ -23,6 +29,12 @@ The optional workspace revision on `GET /api/v1/me` is scoped to the current Goo
 An explicit assignee on lead creation requires current Admin membership and
 assignment permission. The API rechecks authorization inside the transaction,
 including on request replay. Ineligible recipients create no record or alert.
+Changing the assignee during a lead edit also requires lead edit access and
+the current lead version. An API token needs both leads:edit and assignments:write.
+The update and reassignment succeed or fail together.
+
+Live calendar subscriptions remain disabled in production. The pre-production
+preview and its private feed use the isolated environment only.
 
 - Google identities must be verified by Firebase Auth; server membership and
   capabilities decide live access. A successful Google login alone grants no data.
@@ -90,7 +102,7 @@ retention and erasure processes independently. Query permissions differ from ing
 
 Only an Admin with member-management permission can rename a saved field choice.
 Matching updates preserve assignment, archive state, and other custom values.
-The committed rename event contains the count of changed leads. Product names
+The event counts physical lead writes, which are zero for a shared label change. Product names
 and lead identifiers remain outside its telemetry.
 
 ## Notification email
@@ -177,3 +189,17 @@ Email Beta uses a dedicated environment sender and signed webhook. Live email bo
 Shared lead avatar writes use the existing authenticated lead edit boundary.
 Only fixed catalog IDs or null are accepted. Browser artwork requests use pinned
 public URLs, omit the referrer and carry no CRM headers. See the [rollout checks](docs/LEAD-AVATARS.md#production-rollout-order).
+
+### Calendar links
+
+A subscription URL grants read access to personal due times. Never paste one
+into support tickets, monitoring, analytics or screenshots. Replace a suspected
+leak or revoke it in Calendar. Existing copies may persist in third-party
+calendars. Pre-production requires verified log routing before activation.
+See the [privacy gate](docs/observability.md#calendar-link-verification).
+
+## Workspace tables and lead data
+
+Supplying `assignedToUid` in a lead edit, including null, requires an Admin with both `leads:edit` and `assignments:write`. Personal access tokens must carry both scopes. Transactional authorization runs before any replay. The member directory remains admin-only.
+
+KYC, billing documents and photos share existing lead file permissions. Confirm every reader is authorized for the document before uploading it. Categories do not restrict visibility. No public photo URL is issued. Portrait uploads send the locally cropped JPEG under a generic filename after confirmation. Switching to initials does not remove a photo or limit its visibility.

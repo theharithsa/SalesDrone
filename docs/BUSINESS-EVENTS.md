@@ -77,11 +77,15 @@ com.avinyatech.salesdrone.leadDataResets.committed records safe job writes and n
 
 ## Choice rename completion
 
-`com.avinyatech.salesdrone.settings.choice_renamed` is queued atomically when
-the final rename batch commits. `leads.updated` counts distinct matched leads
-updated by the operation. Product labels and individual lead identifiers are
-excluded. The pre-production workflow verifies the same code and exporter
-with an in-memory synthetic lead, and records its HTTP receipt by event ID.
+The settings transaction queues one
+`com.avinyatech.salesdrone.settings.choice_renamed` on completion.
+`leads.updated` counts physical lead writes. A shared choice rename reports
+zero even when many leads display the new label. Legacy pending migration jobs
+can report a positive count. The event excludes choice labels and lead IDs.
+
+Pre-production verifies the Admin API against an in-memory archived lead.
+Only the isolated rename event goes to Dynatrace. Match the event ID and
+build commit from [the monitoring receipt](observability.md#choice-rename-completion).
 
 ## Semantic commit projections
 

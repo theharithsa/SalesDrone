@@ -15,6 +15,8 @@ Read [SHARED.md](../SHARED.md), [release readiness](../salesdrone-release-readin
 - [team-demo.ts](../../apps/web/src/lib/team-demo.ts): fictional local-only records. Never run live reporting to populate captures.
 - Team member activity buttons use explicit accessible names. Query the action name in component tests so the member name and role can wrap independently.
 
+Check the date range and view switch with custom dates. Keep all team controls within the Admin surface.
+
 ## Primary API ownership
 
 - GET /api/v1/team
@@ -45,3 +47,5 @@ Read-only MCP integration uses explicit `team:read` and `people:read` PAT scopes
 The UI offers Last 24 hours, Last 7 days, Last 30 days and custom inclusive UTC dates. The explicit from/to API accepts UTC instants, at most 90 days apart. Activity cursors bind both fixed bounds and access. Workload remains current while recorded activity and completed totals use the selected period.
 
 The Team activity period and custom dates use one control panel. Keep both native date inputs readable at mobile widths. Snapshot timestamps distinguish the selected activity window from current workload.
+
+Read photoId with the existing authorized activity batch. Keep staff identity separate.

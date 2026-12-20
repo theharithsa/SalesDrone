@@ -2,7 +2,7 @@ import { incomingTraceHeaders } from '../../../functions/src/telemetry.js';
 import { HEALTH_PATH } from './contract.js';
 import http from 'node:http';
 import https from 'node:https';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { gunzipSync, inflateSync, brotliDecompressSync } from 'node:zlib';
 import { once } from 'node:events';
 
@@ -15,7 +15,7 @@ const hop = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-au
 const failure = (status, code) => Object.assign(new Error(code), { status, code });
 const messages = { BAD_JSON: 'Invalid JSON body', PAYLOAD_TOO_LARGE: 'Request body is too large', UNSUPPORTED_ENCODING: 'Unsupported content encoding', NOT_FOUND: 'Route not found', UPSTREAM_UNAVAILABLE: 'API temporarily unavailable', REQUEST_TIMEOUT: 'Request timed out' };
 
-export function createGateway({ upstream, version, commit, telemetry, timeoutMs = 55000, allowLocalTest = false, log = console.log }) {
+export function createGateway({ calendarPreprod = false, upstream, version, commit, telemetry, timeoutMs = 55000, allowLocalTest = false, log = console.log }) {
   const target = new URL(upstream);
   if (target.username || target.password || target.search || target.hash || target.pathname !== '/' || (target.protocol !== 'https:' && !(allowLocalTest && target.protocol === 'http:' && target.hostname === '127.0.0.1'))) throw Error('A fixed HTTPS upstream origin is required');
   const transport = target.protocol === 'https:' ? https : http;
@@ -33,8 +33,21 @@ export function createGateway({ upstream, version, commit, telemetry, timeoutMs 
     return queued;
   }
   return http.createServer({ requestTimeout: timeoutMs, headersTimeout: Math.min(timeoutMs, 20000), maxHeaderSize: 16384 }, (req, res) => {
+    const started = Date.now();
+    const feed = req.url.startsWith('/api/v1/calendar/feed');
+    let proof, probe;
+    if (feed) {
+      const token = /^\/api\/v1\/calendar\/feed\/([a-zA-Z0-9_-]{43})\.ics$/.exec(req.url)?.[1];
+      probe = /^\/api\/v1\/calendar\/feed\/probe-[a-f0-9]{32}\.ics\?probe=[a-f0-9]{32}$/.test(req.url);
+      proof = token && createHash('sha256').update(token).digest('hex');
+      req.url = '/api/v1/calendar/feed';
+      req.headers = Object.fromEntries(['content-length','transfer-encoding','if-none-match']
+        .filter(key => req.headers[key] !== undefined).map(key => [key,req.headers[key]]));
+      if (!/^"[a-f0-9]{64}"$/.test(req.headers['if-none-match'] || '')) delete req.headers['if-none-match'];
+      res.setHeader('Referrer-Policy', 'no-referrer');
+    }
     req.requestId = randomUUID();
-    req.route = { path: req.url===HEALTH_PATH ? HEALTH_PATH : '/api/*' };
+    req.route = { path: feed ? '/calendar/feed' : req.url===HEALTH_PATH ? HEALTH_PATH : '/api/*' };
     res.setHeader('X-Request-Id', req.requestId);
     res.setHeader('X-App-Version', version);
     res.setHeader('Cache-Control', 'no-store');
@@ -47,7 +60,7 @@ export function createGateway({ upstream, version, commit, telemetry, timeoutMs 
       clearTimeout(timer);
       try {
         finishTelemetry?.();
-        log(JSON.stringify({ event: 'ingress.request.completed', requestId: req.requestId, status: res.statusCode, version, commit, ...(traceparent ? {trace_id:traceparent.split('-')[1],span_id:traceparent.split('-')[2]} : {}) }));
+        log(JSON.stringify({ event: 'ingress.request.completed', ...(feed ? { route: '/calendar/feed', durationMs: Date.now()-started } : {}), requestId: req.requestId, status: res.statusCode, version, commit, ...(traceparent ? {trace_id:traceparent.split('-')[1],span_id:traceparent.split('-')[2]} : {}) }));
         if (telemetry) await requestFlush();
       } catch {
         console.warn(JSON.stringify({ event: 'ingress.telemetry.completion.failed' }));
@@ -79,6 +92,9 @@ export function createGateway({ upstream, version, commit, telemetry, timeoutMs 
           await complete(JSON.stringify({ version, commit }));
           return;
         }
+        if (feed && (!calendarPreprod || (!proof && !probe) || !['GET','HEAD'].includes(req.method) ||
+            req.headers['transfer-encoding'] || Number(req.headers['content-length'] || 0)))
+          throw failure(404, 'NOT_FOUND');
         // Concatenate only a validated origin-relative path. Never resolve // URLs.
         if (!req.url?.startsWith('/api/') || /[\r\n\\]/.test(req.url) || req.url.includes('#')) throw failure(404, 'NOT_FOUND');
         const json = /^application\/(?:[a-z0-9.+-]+\+)?json(?:\s*;|$)/i.test(req.headers['content-type'] || '');
@@ -119,6 +135,8 @@ export function createGateway({ upstream, version, commit, telemetry, timeoutMs 
         const forward = (span) => new Promise((resolve, reject) => {
           const allowedHeaders = callback ? receiptForwarding : forwarding;
           const headers = Object.fromEntries(allowedHeaders.filter(k => req.headers[k] !== undefined).map(k => [k, req.headers[k]]));
+          if (proof) headers['x-sdr-calendar-proof'] = proof;
+          if (probe) headers['x-sdr-calendar-probe'] = 'empty';
           headers['content-length'] = String(body.length);
           const propagated=telemetry?.capture()||incomingTraceHeaders(req.headers);
           if(propagated.traceparent)headers.traceparent=propagated.traceparent;
@@ -128,7 +146,7 @@ export function createGateway({ upstream, version, commit, telemetry, timeoutMs 
               if (res.headersSent) return;
               const connectionFields = String(response.headers.connection || '').toLowerCase().split(',').map(x => x.trim());
               for (const [key, value] of Object.entries(response.headers))
-                if (!hop.has(key) && !connectionFields.includes(key) && value !== undefined) res.setHeader(key, value);
+                if (!(feed && key === 'x-request-id') && !hop.has(key) && !connectionFields.includes(key) && value !== undefined) res.setHeader(key, value);
               res.statusCode = response.statusCode || 502;
             };
             const write = async (chunk) => {

@@ -27,6 +27,10 @@ serves approved testers with synthetic data. Use [live app metadata](https://sal
 and [pre-production metadata](https://sales-drone-avinya-preprod.web.app/version.json)
 to identify the builds in each environment.
 
+Select your sidebar profile to open **My profile**, **Appearance**, **Settings** or **Sign out**. On phones, open **More** and tap your profile. Close the sheet to return to the same place in the drawer.
+
+In **Leads**, use **Columns** to arrange fields. Return from a lead to reopen the table at the highlighted row. **Edit lead** groups assignment with the sales stage and keeps contact restrictions and archiving at the end of the form.
+
 ![The dashboard shows lead counts grouped by the selected field. Synthetic demo data only.](site/assets/screenshots/dashboard-demo.jpg)
 
 ## Why SalesDrone
@@ -41,7 +45,7 @@ We currently use SalesDrone internally and shape it around everyday work. More m
 
 Import the first Excel worksheet or CSV, map the fields, and select several discussion columns to become separate timeline comments; historical discussion dates remain unknown rather than being invented. New enquiries then arrive through the form. Search and combine column filters, edit a lead, record a call, and review comments, calls, lead tasks and reminders together in the default All timeline.
 
-Choose a shared lead icon with the pencil next to the lead name. Reset it with **Use default**. [Desktop picker](site/assets/screenshots/lead-avatar-picker-desktop.jpg) · [Mobile picker](site/assets/screenshots/lead-avatar-picker-mobile.jpg)
+Click the picture or initials next to a lead’s name to upload a photo or choose an icon. Under **Settings → Personal → Appearance & time**, turn off **Illustrated lead avatars** to see initials for leads without photos. [Desktop picker](site/assets/screenshots/lead-avatar-picker-desktop.jpg) · [Mobile picker](site/assets/screenshots/lead-avatar-picker-mobile.jpg)
 
 A lead’s journey highlights its current stage and lists recorded stage changes. The dashboard groups current lead counts by your chosen field. Its headings and descriptions follow that field’s configured label; selecting a group opens matching leads. Recorded stage changes remain in the lead journey.
 
@@ -49,7 +53,7 @@ A lead’s journey highlights its current stage and lists recorded stage changes
 
 Gemini analyzes new call comments and lead notes for actionable follow-ups. Eligible reminders become tasks with visible dates and Edit/Undo; ambiguous instructions request clarification. Manual reminders, task editing, deletion, snoozing and completion remain available. On-demand dashboard AI summaries and configurable evidence-based scores help prioritize outreach; scores do not independently verify credit, licensing or distance claims.
 
-Admins with assignment access can choose an eligible teammate while creating a lead. The form defaults to assigning the lead to its creator.
+Admins with assignment access can choose an eligible teammate while creating a lead. The form defaults to assigning the lead to its creator. In **Edit lead**, change **Assigned to** beside the sales stage and choose **Save changes** once. Contact restrictions and archiving are at the end of the editor.
 
 The notification bell opens an overlay without losing your place. Assignment and reminder notifications support read/unread state and browser push. Delivery still depends on browser permission, a registered device and platform support.
 
@@ -167,13 +171,17 @@ Saved settings now have a [durable audit trail](docs/SETTINGS-AUDIT.md) with saf
 
 Layouts and typography across phones, tablets, laptops and desktops follow the [SalesDrone design principles](docs/DESIGN-SYSTEM.md), using Astryx Neutral while retaining personal font and Book mode preferences. Open Filters for advanced search options; select the current stage to update it from the Leads table or a phone card. Opening a lead on a phone goes straight to its full page. Shared [Wondel Design & UX skills](skills/WONDEL-SOURCE.md) are available through `.agents/skills`.
 
-![Mobile lead list with synthetic data and compact filters.](site/assets/screenshots/mobile-leads-demo.jpg?sha=7bc3cee1bedd)
+**Sl. No.** shows each lead’s position in the current table. Open a lead and use **Back to leads** or browser Back to return to the highlighted row in the same tab.
+
+![Mobile lead list with synthetic data and compact filters.](site/assets/screenshots/mobile-leads-table-demo.jpg)
 
 ## Reviewed across screen sizes
 
+[Workspace feedback](docs/DESIGN-SYSTEM.md#workspace-feedback) keeps the comment editor steady while you type, preserves a draft on failure and highlights the saved entry. Phone task confirmations open at the bottom. System reduced motion keeps the same actions and status messages.
+
 Workspace type roles use 16px body text, compact table labels and content-width forms while preserving personal font choices. The [v2.0 review](docs/MATERIAL-3-REVIEW.md) records measured layouts from 360 to 1920px, real infinite-scroll behavior, form checks and browser-only verification limits.
 
-![Compact laptop lead table with synthetic data and editing available inside opened lead details.](site/assets/screenshots/laptop-demo.jpg?sha=f6da044cb4d4)
+![Desktop lead table with synthetic data and editing available inside opened lead details.](site/assets/screenshots/workspace-leads-demo.jpg)
 
 [Tablet workspace](site/assets/screenshots/tablet-demo.jpg) · [Login](site/assets/screenshots/login-demo.jpg) · [Import field setup](site/assets/screenshots/import-fields-demo.jpg) · [Status destination](site/assets/screenshots/status-mapping-demo.jpg) · [Personal dashboard grouping](site/assets/screenshots/dashboard-fields-demo.jpg)
 
@@ -193,15 +201,17 @@ Personal desktop display zoom lives in Settings → Appearance & time. The compa
 
 ![Compact lead identity, score, stage and assignment. Fictional demo only.](site/assets/screenshots/journey-demo.jpg?sha=b0ac59a1ad45)
 
-Batch edit up to 25 explicitly selected leads with a before/after review and atomic version checks. Lead pages now include a Files tab for private Firebase Storage attachments, with upload progress, retry and forced downloads. See [file architecture](docs/ATTACHMENTS.md) and [the product handbook](docs/PRODUCT-GUIDE.md).
+### Compare leads and follow-ups
 
-### Review a batch. Keep its files with the lead.
+On desktop, select **Settings** in the sidebar, or open a lead and use **Edit lead** to make changes alongside the record. In **Tasks**, choose a status and search the loaded tasks by title, lead or responsible person.
 
-Select loaded leads, preview shared changes and apply the reviewed batch. Open a lead’s Files tab for private Firebase Storage attachments.
+Choose visible fields, reorder columns and resize them in Leads, Companies and Tasks. On a phone, swipe across the table while keeping the first column visible. For Settings on a phone, open **More** and tap [your profile](site/assets/screenshots/mobile-account-demo.jpg). Back returns to navigation. Close returns to the page. The [envelope in an eligible lead’s header](site/assets/screenshots/mobile-lead-actions-demo.jpg) opens the email composer. Lead photos and categorized documents live under Files. See [file access](docs/ATTACHMENTS.md) and the [product handbook](docs/PRODUCT-GUIDE.md).
 
-![Batch edit dialog with fictional lead selections; no changes applied](site/assets/screenshots/batch-edit-demo.jpg)
+Type in the Leads filter bar to search records and comments. Pick **Sales stage → Equals → Working**, add another condition if needed and choose **Apply**. On phones, open the funnel beside the title. [Desktop example](site/assets/screenshots/workspace-filters-demo.jpg) · [Phone example](site/assets/screenshots/mobile-filters-demo.jpg)
 
-![Fictional lead Files tab in its empty state](site/assets/screenshots/lead-files-demo.jpg)
+![SalesDrone lead table with fictional customers](site/assets/screenshots/workspace-leads-demo.jpg)
+
+![Arrange and show columns on a phone](site/assets/screenshots/mobile-columns-demo.jpg)
 
 ### Clearer tasks and observable releases
 
@@ -209,7 +219,7 @@ The main Tasks page includes accessible shared lead work, linked lead names and 
 check/testcase results separately from server-committed business events; see the
 [Observability agent](skills/salesdrone-observability/SKILL.md) and [release procedure](docs/RELEASE.md).
 
-![Task collection with fictional reminders](site/assets/screenshots/tasks-demo.jpg)
+![Task collection with fictional reminders](site/assets/screenshots/workspace-tasks-demo.jpg)
 
 Open **Calendar** next to Tasks for Day, Week, Month and Agenda views. The
 timeline uses your workspace access and profile timezone. **Download .ics**
@@ -251,7 +261,7 @@ Stage and assignment stack on compact lead surfaces. Outreach tick labels share 
 
 ## Companies and daily Excel updates
 
-Open **Companies** to find an organization and see the active leads you can access. **Add lead** fills in its company name. Empty lead values display as **N/A**.
+Open **Companies** to find an organization and see the active leads you can access. Check the latest call, contact, owner and pending shared tasks. Use **Load more leads** to finish counts marked ≥. **Add lead** fills in the company name. Empty lead values display as **N/A**.
 
 For a daily update, use **Leads → Export Excel**, edit the **Leads** sheet, then upload it under **Import enquiries**. Keep each exported ID and version with its row. The preview shows the resulting sales stage and flags changes made after export. See the [workbook instructions](docs/IMPORTS.md#update-leads-from-an-excel-export).
 
@@ -261,7 +271,7 @@ The Import enquiries page uses Astryx for its upload, mapping, review and histor
 
 Collaborative import review supports history, visible duplicate matches and linked workbook updates preserving team edits. Admins can grant member import access and explicitly delete retained details. See [Imports](docs/IMPORTS.md).
 
-Product accepts multiple choices and keeps each lead’s previous selection. Admins can use **Settings → Leads Management → Field definitions → Edit Product → Rename a saved choice** to update that choice on active and archived leads. See the [mobile form preview](site/assets/screenshots/lead-product-multi-select-mobile-demo.jpg) and [Excel round-trip guide](docs/IMPORTS.md#update-leads-from-an-excel-export).
+Product accepts multiple choices and keeps each lead’s previous selection. Admins can use **Settings → Leads Management → Field definitions → Edit Product → Rename a saved choice** to change the shared label on active and archived leads while keeping their stored selections. See the [mobile form preview](site/assets/screenshots/lead-product-multi-select-mobile-demo.jpg) and [Excel round-trip guide](docs/IMPORTS.md#update-leads-from-an-excel-export).
 
 Column filters include an indexed **Exact match** option for enquiry source, sales stage and custom dropdowns. It compares the saved case, spacing and Unicode literally; existing **Equals** retains tolerant matching. See the [product handbook](docs/PRODUCT-GUIDE.md#leads).
 
@@ -298,3 +308,11 @@ pre-production verification and rollback.
 
 [Release announcement preview](site/assets/screenshots/email-release-announcement-demo.jpg) · [Weekly digest preview](site/assets/screenshots/email-weekly-branded-demo.jpg) · [Dark-mode preview](site/assets/screenshots/email-weekly-dark-demo.jpg)
 or [review the email preferences on a phone](site/assets/screenshots/email-preferences-demo.jpg).
+
+### Calendar subscriptions · pre-production preview
+
+Calendar → Subscribe connects a private schedule to another calendar app
+after the [privacy gate](docs/observability.md#calendar-link-verification)
+passes. Download .ics remains a separate one-time export. Never share a link.
+
+![Calendar subscription preview using fictional data](site/assets/screenshots/calendar-subscription-demo.jpg)

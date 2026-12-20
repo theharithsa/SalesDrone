@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "version": "2.20.0",
+  "summary": "Configurable workspace tables, clearer lead editing and assignment, saved row position, scoped company summaries, lead portraits, shared choices and phone-first import review. Calendar subscriptions remain disabled in production.",
+  "modules": [
+    "salesdrone-calendar",
+    "salesdrone-api-ingress",
+    "salesdrone-leads",
+    "salesdrone-imports",
+    "salesdrone-workspace-settings",
+    "salesdrone-interface",
+    "salesdrone-attachments",
+    "salesdrone-people-permissions",
+    "salesdrone-dashboard",
+    "salesdrone-team",
+    "salesdrone-lead-assistant",
+    "salesdrone-tasks-reminders",
+    "salesdrone-observability"
+  ],
+  "documentation": [
+    "docs/SETTINGS.md",
+    "docs/ATTACHMENTS.md",
+    "docs/LEAD-AVATARS.md",
+    "docs/FONT-CHOICES.md",
+    "docs/API.md",
+    "docs/observability.md",
+    "README.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "docs/TECHNICAL.md",
+    "docs/FINOPS.md",
+    "docs/DESIGN-SYSTEM.md",
+    "docs/ASTRYX-WORKSPACE-REVIEW.md",
+    "docs/PRODUCT-GUIDE.md",
+    "docs/BUSINESS-EVENTS.md",
+    "docs/whats-new/releases.json"
+  ],
+  "settingsSections": [
+    "appearance",
+    "fields",
+    "choices"
+  ],
+  "api": {
+    "status": "changed",
+    "contractVersion": "1.50.0",
+    "reason": "Lead PATCH supports an atomic optional assignee change. Private subscription management and restricted read-only iCalendar feed in pre-production. Optional authorized photo references on lead summaries, file categories, shared photos and phone-first review. Opt-in member-only company summaries preserve legacy names.",
+    "permissions": "Active Google member with leads:read and App Check. Narrow bearer link for provider reads only. Lead edits with assignedToUid require Admin, leads:edit and assignments:write. Tokens require both scopes.",
+    "tests": [
+      "functions/test/app.test.js",
+      "functions/test/reports-policy.test.js",
+      "functions/test/personal-access-tokens.test.js",
+      "functions/test/calendar.test.js",
+      "functions/test/emulator.integration.js",
+      "services/ingress/test/gateway.test.js",
+      "functions/test/import-review.test.js",
+      "functions/test/bulk-and-files.test.js",
+      "functions/test/intelligence.test.js",
+      "functions/test/custom-fields-and-tasks.test.js"
+    ]
+  },
+  "observability": {
+    "metrics": {
+      "status": "existing",
+      "reason": "Use bounded HTTP outcomes and snapshot counts without provider identifiers.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "traces": {
+      "status": "existing",
+      "reason": "Fixed ingress and API route names with status and latency only.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "logs": {
+      "status": "existing",
+      "reason": "Strip credentials before telemetry and exclude automatic feed URLs at the pre-production sink.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "businessEvents": {
+      "status": "existing",
+      "reason": "Reuse authenticated mutation audit events without URLs or response content. Visual feedback adds no API calls or business events. Filter suggestions stay local and masked. Applying uses the existing list reads and creates no business event. The pre-production Product probe verifies one committed synthetic rename and zero physical lead writes. Serial numbers and return position are local presentation. No new event or identifier is exported.",
+      "tests": [
+        "functions/test/observability.test.js",
+        "functions/test/preprod-product-event.test.js"
+      ]
+    },
+    "deploymentEvents": {
+      "status": "existing",
+      "reason": "Existing Actions evidence tracks build, revision and deployment status.",
+      "tests": [
+        "tests/release-readiness.test.ts"
+      ]
+    }
+  },
+  "preDeployment": [
+    "unit-tests",
+    "types",
+    "emulator",
+    "api-contract",
+    "settings-docs",
+    "skill-tree",
+    "security-scan",
+    "production-build"
+  ],
+  "postDeployment": [
+    "live-version",
+    "live-contract",
+    "unauthenticated-denial",
+    "function-revisions",
+    "public-settings-guide",
+    "dynatrace-receipts"
+  ],
+  "manualVerification": "Verify owner and stage alignment, a single save, contact reason and explicit archive confirmation. Check that Files accepts images as attachments and only the portrait editor sets a new lead photo. Check Sales stage alignment in the table and lead header at small and large display scales. Check desktop Leads and Companies beneath the pre-production banner for a single scroll area. Verify INTERFACE-FEEDBACK-01 with and without reduced motion. Run LEAD-PICTURE-01 on desktop and phone. Verify readable sign-in, Settings, controls and the mobile photo preview with illustrations off. Run scripts/review-motion.mjs with the isolated demo for keyboard navigation, reduced motion, stage changes and pipeline geometry. Run the desktop review for table alignment, scoped task search, calendar actions, lead editing and Settings navigation. Verify the anchored desktop account actions, full-width phone sheet, dismissal, saved draft protection, focus return, compact buttons, quick navigation and email icon. These UI changes reuse permissions and add no API calls, reads, writes or business events. Check scoped company totals, split pages, latest caller and pending task read budgets. Verify filter drafts, reset, compound criteria and scoped results with synthetic records. Verify the private feed is unavailable in production and the UI offers only the existing snapshot download. Calendar privacy, provider refresh, revocation and cost checks remain open under #274 in v2.21.0. For #355 match the pre-production rename receipt to a single synthetic event in Grail by event ID and commit. Run LEAD-RETURN-01 with the sorted worksheet on desktop and phone. Check the collapsed logo against the rail icons in WebKit and Chromium.",
+  "milestone": {
+    "number": 80,
+    "title": "v2.20.0 — Lead editing and workspace improvements",
+    "issues": [
+      349,
+      351,
+      353,
+      355,
+      358,
+      361,
+      363,
+      365,
+      366,
+      370,
+      372,
+      373,
+      376,
+      378
+    ],
+    "readiness": "ready"
+  },
+  "screenshots": [
+    "calendar-subscription-demo.jpg",
+    "workspace-leads-demo.jpg",
+    "workspace-filters-demo.jpg",
+    "mobile-filters-demo.jpg",
+    "workspace-columns-demo.jpg",
+    "mobile-columns-demo.jpg",
+    "dashboard-stage-demo.jpg",
+    "journey-demo.jpg",
+    "workspace-tasks-demo.jpg",
+    "workspace-companies-demo.jpg",
+    "mobile-leads-table-demo.jpg",
+    "mobile-tasks-table-demo.jpg",
+    "mobile-account-demo.jpg",
+    "mobile-lead-actions-demo.jpg",
+    "lead-avatar-picker-desktop.jpg",
+    "lead-avatar-picker-mobile.jpg",
+    "appearance-palettes-demo.jpg",
+    "font-settings-demo.jpg",
+    "edit-lead-demo.jpg",
+    "lead-files-demo.jpg",
+    "lead-files-mobile.jpg",
+    "login-demo.jpg",
+    "dashboard-demo.jpg"
+  ]
+}

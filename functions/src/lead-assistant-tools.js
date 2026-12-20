@@ -1,4 +1,4 @@
-import { leadAvatarId } from './lead-avatars.js';
+import { leadPicture } from './lead-avatars.js';
 import { DAY_MS } from './durations.js';
 import {businessPage,businessAnswer,validateBusinessPlan} from './business-records.js';
 // Model proposals are data. Only these server-validated read operations execute.
@@ -316,7 +316,7 @@ export function matchesAgentLead(lead, plan, config) {
 export function leadResult(lead, detail = "") {
   return {
     id: lead.id,
-    avatarId: leadAvatarId(lead),
+    ...leadPicture(lead),
     name: lead.name || "Unnamed enquiry",
     company: lead.company || "",
     stage: lead.stage || "",

@@ -1,6 +1,6 @@
 # SalesDrone technical guide
 
-This guide describes the **v2.16.1** source and **OpenAPI 1.41.0**. Check the
+This guide describes the **v2.20.0** workspace and **OpenAPI 1.50.0**. Check the
 [published app version](https://salesdrone.in/version.json) and
 [pre-production build](https://sales-drone-avinya-preprod.web.app/version.json)
 separately. SalesDrone by AvinyaTech is part of Avinya Enterprises. The code
@@ -195,7 +195,10 @@ reminders remain private.
 company to return to Leads with its company filter applied. Creating an enquiry
 from that company prefills the company name and uses ordinary lead creation
 permissions. Company lookups and lists use bounded pages and the current
-workspace or assigned scope.
+workspace or assigned scope. The web directory requests the optional
+[company summary](API.md) and combines adjacent pages by company key. A
+summary cursor seeks by company key and lead ID. The existing lead and task
+indexes support these reads. No company records or stored counters are created.
 
 **Excel** writes the stable lead ID and optimistic version alongside edited
 fields. Review uses those identifiers to preserve identity, compare current
@@ -308,13 +311,11 @@ The lead header uses the saved `headerFields` sequence. Quick stage changes go t
 
 ### Product choice renames
 
-A versioned Admin edit updates the choice definition and up to forty
-matching leads in one transaction. It uses separate indexed lookups for legacy
-strings and arrays. A durable pending record lets the existing worker continue
-in bounded transactions. The source choice is retired immediately, so new
-leads cannot add obsolete selections. Active and archived matches receive a new
-lead version, and the same research invalidation and workspace freshness
-mechanisms run for each batch. Pending jobs resume on the next worker pass.
+A versioned Admin edit updates the shared choice dictionary and records
+completion in one transaction. The original keys on active and archived leads
+resolve to the new label. Other selections, stored lead values and lead versions
+stay unchanged. The worker only processes pending jobs from the older batch
+migration. See [choice rename completion](BUSINESS-EVENTS.md#choice-rename-completion).
 
 ### Default notification email
 
@@ -347,6 +348,23 @@ available, one policy read and two existing queue writes. There is no new poller
 or delivery schedule.
 
 Shared lead avatar storage and rollout use a pinned public catalog with a
-nullable lead field. The UI reads the same authorized projections as before,
+nullable lead field. Private photo references travel on authorized summaries without per-row lookups. The browser downloads private bytes when the portrait enters view,
 and the refreshed workspace revision carries the change across clients. See
 [Shared lead avatars](LEAD-AVATARS.md).
+
+### Calendar subscriptions in pre-production
+
+Production v2.20.0 retains the one-time .ics download. Subscription management and private feed access remain disabled. Track client checks in [#274](https://github.com/theharithsa/SalesDrone/issues/274) before considering activation in v2.21.0.
+
+Google session management creates a 256-bit random credential. Only a second
+hash, member reference and version persist. Rotation atomically replaces the
+lookup. A provider goes directly to the dedicated ingress. Its proof is
+resolved in the same transaction that reads current membership, tasks and lead
+access. The response ETag binds the rendered content and current link. No feed
+is served from a shared cache. See the [activation procedure](observability.md#calendar-link-verification).
+
+## Workspace tables and lead data
+
+Edit lead reuses the existing admin assignee directory and sends a single versioned PATCH. The transaction checks role, scopes, active membership, target eligibility and contact ownership before committing any field. Only a changed owner advances the assignment revision and queues a new assignment notification when applicable. A simultaneous contact block and owner change share one bounded pending outreach query (101 rows including the overflow check). Unchanged owners require no assignment lookup. The existing committed assignment and suppression events follow the lead diff. Archive runs independently after confirmation.
+
+The store translates choice labels at the read and write boundary. Existing indexed selections retain their original keys. New choices get stable keys in settings/fields.choiceRefs. Query filters use the same dictionary. Rename changes a settings document and its revision. No lead copy job is needed. During rollback, keep a reader that understands keys before accepting further writes.

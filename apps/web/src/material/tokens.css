@@ -34,14 +34,18 @@
   --md-sys-motion-short: 160ms;
   --md-sys-motion-medium: 260ms;
   --heading-font: var(--body-font);
-  --body-font: 'Figtree Variable', system-ui, sans-serif;
+  --interface-font: 'Figtree Variable', system-ui, sans-serif;
+  --body-font: var(--interface-font);
+  --reading-font: var(--body-font);
   --mono-font: ui-monospace, SFMono-Regular, Consolas, monospace;
-  --md-type-headline: 2rem;
-  --md-type-title: 1.375rem;
-  --md-type-body: 1rem;
-  --md-type-supporting: 0.875rem;
-  --md-type-label: 0.875rem;
-  --md-type-caption: 0.75rem;
+  /* Resolve Astryx's semantic scale once, keeping personal and Book mode overrides. */
+  --md-type-headline: var(--text-heading-1-size, 1.5rem);
+  --md-type-title: var(--text-heading-2-size, 1.25rem);
+  --md-type-section: var(--text-heading-3-size, 1.0625rem);
+  --md-type-body: var(--font-size-sm, .875rem);
+  --md-type-supporting: var(--text-supporting-size, 0.75rem);
+  --md-type-label: var(--text-label-size, 0.875rem);
+  --md-type-caption: var(--text-supporting-size, 0.75rem);
   --bg: var(--md-sys-color-surface);
   --panel: var(--md-sys-color-surface-container-lowest);
   --sidebar: var(--md-sys-color-surface-container-low);
@@ -58,6 +62,8 @@
   --radius: var(--radius-container, 12px);
   --control-radius: var(--radius-element, 10px);
   --control-height: max(42px, var(--md-touch-target, 0px));
+  --field-height: var(--control-height);
+  --icon-size: max(44px, var(--md-touch-target, 0px));
   --workspace-gutter: clamp(16px, 2.6vw, 40px);
   --font-family-body: var(--body-font);
   --font-family-heading: var(--heading-font);
@@ -72,7 +78,7 @@
   --color-border: var(--line);
   --shadow: 0 2px 6px #0000000d;
   font-family: var(--body-font);
-  font-size: 16px;
+  font-size: 100%;
   line-height: 1.5;
   font-weight: 400;
   color: var(--text);
@@ -156,8 +162,7 @@
   --heading-font: var(--body-font);
 }
 :root:not([data-reading-mode='book'])[data-font-style='lora'] {
-  --body-font: 'Lora Variable', Georgia, serif;
-  --heading-font: var(--body-font);
+  --reading-font: 'Lora Variable', Georgia, serif;
 }
 @supports (zoom: 1) {
   :root {
@@ -165,13 +170,52 @@
   }
 }
 
-@media (max-width: 599.99px), (pointer: coarse) {
+@media (width < 600px), (pointer: coarse) {
   :root {
+    --md-type-label: .875rem;
+    --md-type-caption: .8125rem;
+    --md-type-title: 1.125rem;
+    --md-type-section: 1rem;
     --interface-small-scale: min(1, var(--interface-scale, 1));
     --md-touch-target: max(48px, calc(48px / var(--interface-scale, 1)));
     --mobile-nav-height: calc(64px / var(--interface-small-scale));
     --mobile-safe-bottom: calc(
       env(safe-area-inset-bottom) / var(--interface-scale, 1)
     );
+  }
+}
+
+@media (min-width: 600px) and (pointer: fine) {
+  :root {
+    --control-height: max(28px, 1.75rem);
+    --md-type-label: .8125rem;
+    --control-leading: 1.125rem;
+    --compact-action: max(24px, 1.5rem);
+    --field-height: var(--control-height);
+    --icon-size: var(--control-height);
+    --control-radius: 6px;
+  }
+}
+@media (min-width: 900px) and (pointer: fine) {
+  :root {
+    --workspace-gutter: 16px;
+    --md-type-headline: 1.25rem;
+    --md-type-title: 1rem;
+    --md-type-section: .875rem;
+    --radius: 8px;
+  }
+  :root:not([data-reading-mode="book"]):not([data-color-scheme="dark"]) {
+    --md-sys-color-surface: #fff;
+    --md-sys-color-surface-container-low: #f7f8fa;
+    --md-sys-color-on-surface: #19212c;
+    --md-sys-color-on-surface-variant: #586373;
+    --md-sys-color-outline-variant: #dfe4eb;
+  }
+}
+
+@media (max-width: 599px) {
+  :root:not([data-reading-mode=book]) {
+    --md-type-headline: 1.25rem;
+    --md-type-section: 1rem;
   }
 }

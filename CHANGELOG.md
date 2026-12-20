@@ -5,6 +5,33 @@ API contract versions track compatibility independently.
 
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
+
+## [2.20.0] - 2026-12-20
+
+### Fixed
+- Sales stage names now line up on the left in the Leads table and lead header. The menu stays on screen at larger display sizes (#376).
+- The pre-production banner no longer pushes the desktop Leads and Companies tables below the viewport (#365, #373).
+- The SalesDrone logo stays centered and fully visible when you collapse the sidebar in Safari (#372).
+- The Leads table now numbers each row in the current order. Back to leads and browser Back restore your place and highlight the lead you just opened (#370).
+- Pre-production now checks that renaming a Product updates the displayed label, preserves other selections and sends one synthetic Dynatrace event without rewriting leads (#355).
+
+### Changed
+- Edit lead now saves the assignee and lead details together. Find Do not contact and Archive lead at the end of the editor. Archiving asks for confirmation and discards unsaved edits (#378).
+- Forms use consistent spacing and keep actions steady during saves. Posted comments settle into the timeline once, and task confirmations open at the bottom on phones. Enable reduced motion on your device for instant updates (#373).
+- Select a lead’s picture or initials to upload, preview and save a photo. Images uploaded through Files stay as attachments and never replace the portrait. Turning off **Illustrated lead avatars** now shows initials only where a photo is missing. Existing photos stay visible.
+- Shared headings, field labels and buttons use a compact sans serif across the website. Serif and handwriting choices stay available for reading and writing. Lead files now have an aligned upload toolbar.
+- Follow the moving underline in lead activity and task status tabs. The journey highlights a newly saved stage, and pipeline bars grow from a common baseline. Reduced motion keeps changes instant.
+- See more leads, companies and tasks at once on desktop. Search tasks beside the status tabs and view recent activity alongside lead details. The phone lead view keeps more room for activity and actions.
+- Select your profile for quick access to Appearance and Settings. The menu opens beside the desktop sidebar and slides up from the bottom on phones. Workspace buttons use smaller icons and tighter spacing while keeping full phone tap areas.
+- Collapse the sidebar to icons on laptops and touch desktops. SalesDrone remembers your choice. Smaller controls and shorter gaps leave more room for your work.
+- Companies shows your accessible lead count, contact, latest call, owner and open shared tasks. Counts marked ≥ continue on the next page.
+- Review the pipeline beside outreach on Today. Use compact desktop tables, edit leads in a side panel, and find Settings directly in the sidebar. Existing column preferences are preserved.
+- Switch task status with tabs and search loaded tasks on desktop. Open Calendar from Tasks, read task names in Month view and start a reminder from Calendar.
+- Lead actions use a compact envelope on phones. The lead avatar picker opens as a scrollable sheet. Workspace headings, table text and controls follow the Astryx type scale.
+- Build filters in one bar with suggestions, editable conditions and keyboard controls. Combine lead search with fields, filter companies by name prefix and switch task status from the same control.
+- Leads, Companies and Tasks use configurable tables at all widths. The web batch editor and duplicate stage tabs have been removed. Account shortcuts open from the sidebar profile.
+- Choose Document, Billing or KYC when adding a lead file. Shared dropdown labels follow renamed choices. Import review checks phone numbers and explains which rows need attention (#349).
+
 ## [2.19.0] - 2026-12-18
 
 ### Added

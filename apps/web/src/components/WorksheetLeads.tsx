@@ -1,15 +1,22 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import MemberName from './MemberName';
+import { useWorkspaceTable } from './WorkspaceTable';
 import { LeadAvatar } from './LeadAvatar';
 import BookLeadIndex from './BookLeadIndex';
 import { Badge } from './UI';
 import LeadStagePicker from './LeadStagePicker';
 import { ScoreBadge } from './LeadScore';
 import { Lead, displayDate } from '../lib/types';
-import {defaultFieldOptions, displayFieldValue, labelFor, FieldOptions} from '../lib/field-options';
+import {
+  defaultFieldOptions,
+  displayFieldValue,
+  labelFor,
+  FieldOptions,
+} from '../lib/field-options';
 import { leadTableColumns } from '../lib/lead-table';
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 export default function WorksheetLeads({
   leads,
+  assignees = [],
   selectedId,
   onSelect,
   config = defaultFieldOptions,
@@ -18,57 +25,91 @@ export default function WorksheetLeads({
   bookMode = false,
   returnLeadId,
   onRestoreFocus,
-  checkedIds,
-  onToggle,
   stageBusy = false,
   onStageChange,
 }: {
-  checkedIds?: Set<string>;
   stageBusy?: boolean;
   onStageChange?: (lead: Lead, stage: string) => void;
-  onToggle?: (id: string) => void;
   scores?: Record<string, any>;
   showScores?: boolean;
   bookMode?: boolean;
   returnLeadId?: string | null;
   onRestoreFocus?: () => void;
   leads: Lead[];
+  assignees?: { id: string; name: string }[];
   selectedId: string | null;
   onSelect: (lead: Lead) => void;
   config?: FieldOptions;
 }) {
-  const columns = leadTableColumns(config).filter(([key]) => showScores || key !== 'leadScore');
-  const scroller = useRef<HTMLDivElement>(null);
-  const [horizontal, setHorizontal] = useState({ max: 0, position: 0 });
-  useEffect(() => {
-    const element = scroller.current;
-    if (!element) return;
-    const measure = () =>
-      setHorizontal({
-        max: Math.max(0, element.scrollWidth - element.clientWidth),
-        position: element.scrollLeft,
-      });
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    if (element.firstElementChild) observer.observe(element.firstElementChild);
-    element.addEventListener('scroll', measure, { passive: true });
-    measure();
-    return () => {
-      observer.disconnect();
-      element.removeEventListener('scroll', measure);
-    };
-  }, [bookMode]);
-  if (bookMode) return (
-    <BookLeadIndex leads={leads} scores={scores} showScores={showScores} hiddenFields={config.hiddenFields}
-      checkedIds={checkedIds} onToggle={onToggle} onSelect={onSelect}
-      returnLeadId={returnLeadId} onRestoreFocus={onRestoreFocus} />
+  const available = leadTableColumns(config, true).filter(
+    ([key]) => showScores || key !== 'leadScore',
   );
+  const table = useWorkspaceTable(
+    'leads',
+    available,
+    available.some(([id]) => id === 'name') ? 'name' : available[0]?.[0] || 'phone',
+    undefined,
+    leadTableColumns(config).map(([k]) => k),
+  );
+  const columns = table.columns;
+  // The list stays mounted (hidden) behind the detail route. Keep the anchor
+  // in this query's component, never in storage, history or a row index.
+  const [anchor, setAnchor] = useState<{
+    id: string; offset: number; left: number; pageY: number;
+  }>();
+  const returnedRow = useRef<HTMLTableRowElement>(null);
+  const openRow = (lead: Lead, row: HTMLTableRowElement) => {
+    const viewport = row.closest<HTMLElement>('.table-viewport');
+    if (viewport) setAnchor({
+      id: lead.id, offset: row.offsetTop - viewport.scrollTop,
+      left: viewport.scrollLeft, pageY: window.scrollY,
+    });
+    onSelect(lead);
+  };
+  useLayoutEffect(() => {
+    if (!anchor) return;
+    if (bookMode || (selectedId && selectedId !== anchor.id)) {
+      setAnchor(undefined);
+      return;
+    }
+    if (selectedId) return;
+    const row = returnedRow.current;
+    const viewport = row?.closest<HTMLElement>('.table-viewport');
+    if (!row || !viewport) {
+      setAnchor(undefined);
+      return;
+    }
+    const header = viewport.querySelector('thead')?.offsetHeight ?? 0;
+    const offset = Math.max(header, Math.min(anchor.offset, viewport.clientHeight - row.offsetHeight));
+    viewport.scrollTop = row.offsetTop - offset;
+    viewport.scrollLeft = anchor.left;
+    if (window.scrollY !== anchor.pageY) window.scrollTo({ top: anchor.pageY, behavior: 'instant' });
+    const target = row.querySelector<HTMLElement>('.worksheet-name-button') ?? row;
+    target.focus({ preventScroll: true });
+  }, [anchor, bookMode, selectedId]);
+  if (bookMode)
+    return (
+      <BookLeadIndex
+        leads={leads}
+        scores={scores}
+        showScores={showScores}
+        hiddenFields={config.hiddenFields}
+        onSelect={onSelect}
+        returnLeadId={returnLeadId}
+        onRestoreFocus={onRestoreFocus}
+      />
+    );
   const value = (lead: Lead, field: string) => {
     if (field === 'enquiryDate' && lead.enquiryDate) return displayDate(lead.enquiryDate);
+    if (field === 'assignedToUid')
+      return lead.assignedToUid
+        ? assignees.find((person) => person.id === lead.assignedToUid)?.name || 'Assigned'
+        : 'Unassigned';
+    if (field === 'lastContactAt' && lead.lastContactAt) return displayDate(lead.lastContactAt);
     if (field === 'phone') return displayFieldValue(lead.phone || lead.originalPhone);
     return displayFieldValue(field.startsWith('cf_') ? lead.customFields?.[field] : lead[field]);
   };
-  const stageControl = (lead: Lead) => (
+  const stageControl = (lead: Lead) =>
     onStageChange ? (
       <LeadStagePicker
         label={labelFor(config, 'stage', 'Sales stage') + ' for ' + (lead.name || 'unnamed lead')}
@@ -77,218 +118,91 @@ export default function WorksheetLeads({
         busy={stageBusy}
         onChange={(stage) => onStageChange(lead, stage)}
       />
-    ) : <Badge stage={lead.stage} />
-  );
+    ) : (
+      <Badge stage={lead.stage} />
+    );
   return (
     <>
-      <div className="worksheet-desktop">
-        {horizontal.max > 1 && (
-          <div className="worksheet-scroll-controls">
-            <span>More columns</span>
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Scroll lead columns left"
-              disabled={horizontal.position <= 1}
-              onClick={() =>
-                scroller.current?.scrollBy({
-                  left: -scroller.current.clientWidth * 0.75,
-                })
-              }
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <input
-              type="range"
-              min={0}
-              max={horizontal.max}
-              step={1}
-              value={Math.min(horizontal.max, Math.max(0, horizontal.position))}
-              aria-label="Scroll lead columns"
-              aria-valuetext={
-                horizontal.position <= 1
-                  ? 'First columns'
-                  : horizontal.position >= horizontal.max - 1
-                    ? 'Last columns'
-                    : 'Middle columns'
-              }
-              onChange={(event) => {
-                if (scroller.current)
-                  scroller.current.scrollLeft = Number(event.target.value);
+      {table.toolbar}
+      {table.render(
+        table
+          .sorted(leads, (l, key) =>
+            key === 'leadScore'
+              ? scores[l.id]?.score
+              : key === 'enquiryDate' || key === 'lastContactAt'
+                ? l[key]
+                : value(l, key),
+          )
+          .map((lead, index) => (
+            <tr
+              key={lead.id}
+              ref={anchor?.id === lead.id ? returnedRow : undefined}
+              className={!selectedId && anchor?.id === lead.id ? 'returned-lead' : ''}
+              onClick={(event) => openRow(lead, event.currentTarget)}
+              tabIndex={config.hiddenFields.includes('name') ? 0 : undefined}
+              aria-label={config.hiddenFields.includes('name') ? 'Open lead details' : undefined}
+              onKeyDown={(event) => {
+                if (
+                  event.target === event.currentTarget &&
+                  (event.key === 'Enter' || event.key === ' ')
+                ) {
+                  event.preventDefault();
+                  openRow(lead, event.currentTarget);
+                }
               }}
-            />
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Scroll lead columns right"
-              disabled={horizontal.position >= horizontal.max - 1}
-              onClick={() =>
-                scroller.current?.scrollBy({
-                  left: scroller.current.clientWidth * 0.75,
-                })
-              }
             >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-        )}
-        <div
-          className="worksheet-leads-scroll"
-          ref={scroller}
-          tabIndex={0}
-          role="region"
-          aria-label="Lead table, scroll horizontally for more columns"
-        >
-          <table className="worksheet-leads-table">
-            <thead>
-              <tr>
-                {checkedIds && (
-                  <th className="lead-select-cell">
-                    <span className="sr-only">Select lead</span>
-                  </th>
-                )}
-                {columns.map(([field, label]) => (
-                  <th key={field} data-field={field}>
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {leads.map((lead) => (
-                <tr
-                  key={lead.id}
-                  className={selectedId === lead.id ? 'selected' : ''}
-                  onClick={() => onSelect(lead)}
-                  tabIndex={
-                    config.hiddenFields.includes('name') ? 0 : undefined
-                  }
-                  aria-label={
-                    config.hiddenFields.includes('name')
-                      ? 'Open lead details'
+              <td className="row-number">{index + 1}</td>
+              {columns.map((field) => (
+                <td
+                  key={field}
+                  data-field={field}
+                  onClick={
+                    field === 'stage' && onStageChange
+                      ? (event) => event.stopPropagation()
                       : undefined
                   }
-                  onKeyDown={(event) => {
-                    if (
-                      event.target === event.currentTarget &&
-                      (event.key === 'Enter' || event.key === ' ')
-                    ) {
-                      event.preventDefault();
-                      onSelect(lead);
-                    }
-                  }}
                 >
-                  {checkedIds && (
-                    <td
-                      className="lead-select-cell"
+                  {field === 'leadScore' ? (
+                    <ScoreBadge score={scores[lead.id]} />
+                  ) : field === 'stage' ? (
+                    stageControl(lead)
+                  ) : field === 'name' ? (
+                    <button
+                      className="text-button worksheet-name-button"
+                      title={displayFieldValue(lead.name)}
+                    >
+                      <span className="lead-avatar-inline">
+                        <LeadAvatar
+                          leadId={lead.id}
+                          name={lead.name} avatarId={lead.avatarId}
+                          photoId={lead.photoId}
+                        />
+                        <span>{displayFieldValue(lead.name)}</span>
+                      </span>
+                    </button>
+                  ) : field === 'assignedToUid' && assignees.some(member => member.id === lead.assignedToUid) ? (
+                    <MemberName name={value(lead, field)} />
+                  ) : field === 'phone' && /^\+?[0-9 ().-]{7,24}$/.test(value(lead, field)) ? (
+                    <a
+                      className="phone-number"
+                      href={'tel:' + value(lead, field).replace(/[^0-9+]/g, '')}
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <label className="lead-selection-control">
-                        <input
-                          type="checkbox"
-                          aria-label={'Select ' + (lead.name || 'unnamed lead')}
-                          checked={checkedIds.has(lead.id)}
-                          onChange={() => onToggle?.(lead.id)}
-                        />
-                      </label>
-                    </td>
-                  )}
-                  {columns.map(([field]) => (
-                    <td
-                      key={field}
-                      data-field={field}
-                      onClick={field === 'stage' && onStageChange ? (event) => event.stopPropagation() : undefined}
+                      {value(lead, field)}
+                    </a>
+                  ) : (
+                    <span
+                      className={'worksheet-cell ' + (field === 'phone' ? 'phone-number' : '')}
+                      title={value(lead, field)}
                     >
-                      {field === 'leadScore' ? (
-                        <ScoreBadge score={scores[lead.id]} />
-                      ) : field === 'stage' ? (
-                        stageControl(lead)
-                      ) : field === 'name' ? (
-                        <button
-                          className="text-button worksheet-name-button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelect(lead);
-                          }}
-                        >
-                          <span className="lead-avatar-inline">
-                            <LeadAvatar leadId={lead.id} avatarId={lead.avatarId} />
-                            <span>{displayFieldValue(lead.name)}</span>
-                          </span>
-                          {!config.hiddenFields.includes('company') &&
-                          lead.company ? (
-                            <small className="worksheet-company">
-                              {lead.company}
-                            </small>
-                          ) : null}
-                        </button>
-                      ) : (
-                        <span
-                          className={
-                            'worksheet-cell ' +
-                            (field === 'phone' ? 'phone-number' : '')
-                          }
-                          title={value(lead, field)}
-                        >
-                          {value(lead, field)}
-                        </span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
+                      {value(lead, field)}
+                    </span>
+                  )}
+                </td>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div className="worksheet-lead-cards">
-        {leads.map((lead) => (
-          <article
-            key={lead.id}
-            className={
-              'worksheet-lead-card ' +
-              (selectedId === lead.id ? 'selected' : '')
-            }
-          >
-            {checkedIds && (
-              <label className="mobile-lead-select">
-                <input
-                  type="checkbox"
-                  aria-label={'Select ' + (lead.name || 'lead')}
-                  checked={checkedIds.has(lead.id)}
-                  onChange={() => onToggle?.(lead.id)}
-                />
-                <span className="sr-only">Select lead</span>
-              </label>
-            )}
-            <button
-              className="worksheet-card-open"
-              aria-label={'Open ' + (lead.name || 'lead')}
-              onClick={() => onSelect(lead)}
-            >
-              <strong className="lead-avatar-inline">
-                <LeadAvatar leadId={lead.id} avatarId={lead.avatarId} />
-                <span>{displayFieldValue(lead.name)}</span>
-              </strong>
-              {showScores && <ScoreBadge score={scores[lead.id]} />}
-              <span className="worksheet-card-company">
-                {displayFieldValue(lead.company)}
-              </span>
-              <span className="worksheet-card-location">
-                {[lead.location, lead.zone].filter(Boolean).join(' · ') ||
-                  'N/A'}
-              </span>
-              <small className="worksheet-card-meta">
-                <span className="phone-number">{value(lead, 'phone')}</span>
-                {lead.legacyStatus ? ' · ' + lead.legacyStatus : ''}
-              </small>
-            </button>
-            {!config.hiddenFields.includes('stage') && (
-              <div className="worksheet-card-stage">{stageControl(lead)}</div>
-            )}
-          </article>
-        ))}
-      </div>
+            </tr>
+          )),
+      )}
     </>
   );
 }

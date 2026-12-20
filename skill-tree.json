@@ -136,7 +136,7 @@
     {
       "id": "salesdrone-calendar",
       "path": "skills/salesdrone-calendar/SKILL.md",
-      "description": "Maintain the SalesDrone Calendar and private iCalendar snapshots. Use for date-range navigation, calendar exports and provider compatibility. Task editing and reminder delivery belong to Tasks.",
+      "description": "Maintain the SalesDrone Calendar and private iCalendar snapshots and subscriptions. Use for date-range navigation, calendar exports and provider compatibility. Task editing and reminder delivery belong to Tasks.",
       "matchTerms": [
         "task calendar",
         "calendar view",
@@ -150,7 +150,9 @@
         "salesdrone-finops"
       ],
       "apiOperations": [
-        "GET /api/v1/calendar/snapshot"
+        "GET /api/v1/calendar/snapshot",
+        "GET /api/v1/calendar/subscription",
+        "POST /api/v1/calendar/subscription"
       ]
     },
     {

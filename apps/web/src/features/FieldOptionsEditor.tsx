@@ -134,7 +134,7 @@ export default function FieldOptionsEditor({
         <p className="field-hint">
           Sources, cities, sectors and enquiry statuses appear as suggestions.
           Stages, call outcomes, dispositions and country codes use these
-          dropdown choices. Retiring a value preserves existing records.
+          dropdown choices. Replace one value per save to rename it across all leads. Removing a choice preserves existing records.
         </p>
         <p className="field-hint">
           Keep New, Connected, No answer, None and Do not contact in their

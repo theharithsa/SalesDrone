@@ -9,15 +9,13 @@ import { useBookSheet } from '../lib/use-book-sheet';
 
 const leadsPerPage = 4;
 export default function BookLeadIndex({
-  leads, scores, showScores, hiddenFields, checkedIds, onToggle, onSelect,
+  leads, scores, showScores, hiddenFields, onSelect,
   returnLeadId, onRestoreFocus,
 }: {
   leads: Lead[];
   scores: Record<string, unknown>;
   showScores: boolean;
   hiddenFields: readonly string[];
-  checkedIds?: Set<string>;
-  onToggle?: (id: string) => void;
   onSelect: (lead: Lead) => void;
   returnLeadId?: string | null;
   onRestoreFocus?: () => void;
@@ -53,23 +51,14 @@ export default function BookLeadIndex({
           const company = showCompany ? lead.company : '';
           const name = hiddenFields.includes('name') ? '' : lead.name;
           const title = name || company || 'Lead enquiry';
-          const companyLabel = company || (showCompany && name ? 'Individual Customer' : '');
-          const context = [
-            companyLabel === title ? '' : companyLabel,
-            hiddenFields.includes('location') ? '' : lead.location,
-          ].filter(Boolean).join(' · ');
+          const context = hiddenFields.includes('location') ? '' : lead.location;
           return (
             <li key={lead.id} className="book-index-entry">
-              {checkedIds && <label className="lead-selection-control">
-                <input type="checkbox" checked={checkedIds.has(lead.id)}
-                  aria-label={`Select ${title}`}
-                  onChange={() => onToggle?.(lead.id)} />
-              </label>}
               <button type="button" className="book-index-link" data-book-lead={lead.id}
                 onClick={() => onSelect(lead)}>
                 <span className="book-index-identity">
                   <strong className="lead-avatar-inline">
-                    <LeadAvatar leadId={lead.id} avatarId={lead.avatarId} />
+                    <LeadAvatar leadId={lead.id} name={lead.name} avatarId={lead.avatarId} photoId={lead.photoId} />
                     <span>{title}</span>
                   </strong>
                   {context && <span>{context}</span>}

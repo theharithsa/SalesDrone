@@ -19,6 +19,16 @@ const { version } = JSON.parse(
 async function tap(selector) {
   // A drawer can still be moving after viewport/zoom changes. Hit its settled target.
   await js("Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect.getTiming().iterations)).map(a=>a.finished.catch(()=>{})))");
+  if (selector.startsWith('.task-menu') || selector.startsWith('.task-reschedule')) {
+    await js("document.querySelector('.tasks-panel .table-viewport')?.scrollTo({left: 9999, behavior: 'instant'})");
+    // Wait for the actual hit target after dismissing an editor or changing width.
+    await wait(`(() => {
+      const button = document.querySelector(${JSON.stringify(selector)});
+      if (!button) return false;
+      const r = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    })()`);
+  }
   const box = await js(
     `(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing '+${JSON.stringify(selector)});let r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:'center',behavior:'instant'});r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`,
   );
@@ -28,6 +38,15 @@ async function tap(selector) {
   });
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await delay(320);
+}
+async function chooseFilter(...labels) {
+  for (const label of labels) {
+    await tap('[role=option][aria-label="' + label + '"]');
+  }
+}
+async function taskStatus(status) {
+  await tap('.task-list-toolbar .query-token button');
+  await chooseFilter(status);
 }
 async function action(text) {
   const selector = await js(
@@ -79,11 +98,11 @@ try {
   await screenshot('test-results/mobile/login.jpg');
   await action('Explore the demo');
   await action('Leads');
-  await wait('!!document.querySelector(".worksheet-lead-card")');
+  await wait('!!document.querySelector(".leads-grid tbody tr")');
   for (const width of [320, 360, 390, 430, 600, 767, 768, 1000, 1280, 1440]) {
     await geometry('leads', width);
     const sizes = await js(
-      '({section:document.querySelector(".leads-table").getBoundingClientRect().width,area:document.querySelector(".leads-main").getBoundingClientRect().width-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingLeft)-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingRight)})',
+      '({section:document.querySelector(".leads-table .table-viewport").getBoundingClientRect().width,area:document.querySelector(".leads-main").getBoundingClientRect().width-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingLeft)-parseFloat(getComputedStyle(document.querySelector(".leads-main")).paddingRight)})',
     );
     assert.ok(
       sizes.section / sizes.area > 0.98,
@@ -91,11 +110,28 @@ try {
         JSON.stringify({ width, ...sizes }),
     );
   }
+  // Select two suggestions without refreshing the list until Enter.
+  await js("document.querySelector('.lead-query input').focus()");
+  const filterKey = async key => {
+    for(const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key,code:key});
+    await delay(100);
+  };
+  await filterKey('ArrowDown');
+  await filterKey('Enter');
+  await chooseFilter('Equals', 'Working', 'Enquiry source', 'Equals', 'Website');
+  assert.equal(await js("document.querySelectorAll('.leads-grid tbody tr').length"), 30);
+  await filterKey('Enter');
+  await wait("document.querySelectorAll('.leads-grid tbody tr').length < 24 && !!document.querySelector('.leads-grid tbody tr')");
+  await tap('[aria-label="Remove Enquiry source = Website"]');
+  await wait("document.querySelectorAll('.leads-grid tbody tr').length === 24");
+  await tap('[aria-label="Remove Sales stage = Working"]');
+  await wait("document.querySelectorAll('.leads-grid tbody tr').length === 30");
+  evidence.push({case:'desktop-guided-filters-keyboard-and-removal',passed:true});
   assert.equal(await js('!!document.querySelector(".topbar .enterprise-brand")'), false);
   for (const width of [320, 390, 600, 767]) {
     await viewport(width, 844);
     await wait('!!document.querySelector(".mobile-lead-search-trigger")');
-    const boxes = await js(`([...document.querySelectorAll('.worksheet-lead-card')].slice(0,6).map(e=>{const n=e.querySelector('strong').getBoundingClientRect(),b=e.getBoundingClientRect();return {select:!!e.querySelector('.mobile-lead-select'),nameLeft:n.left,left:b.left}}))`);
+    const boxes = await js(`([...document.querySelectorAll('.leads-grid tbody tr')].slice(0,6).map(e=>{const n=e.querySelector('.worksheet-name-button').getBoundingClientRect(),b=e.getBoundingClientRect();return {select:!!e.querySelector('.mobile-lead-select'),nameLeft:n.left,left:b.left}}))`);
     assert.ok(boxes.every(r=>!r.select && r.nameLeft>=r.left && Math.abs(r.nameLeft-boxes[0].nameLeft)<1), JSON.stringify({width,boxes}));
     assert.equal(await js('!!document.querySelector(".batch-toolbar")'),false);
     evidence.push({case:'mobile-leads-without-batch-selection',width,result:'passed'});
@@ -112,12 +148,12 @@ try {
   await wait('!document.querySelector(".mobile-lead-search-trigger[data-active]")');
   await screenshot('test-results/mobile/leads.jpg');
   const header = await js(
-    "({subtitle:getComputedStyle(document.querySelector('.leads-main > .page-title p')).display,chips:getComputedStyle(document.querySelector('.stage-tabs')).display,toolbar:!!document.querySelector('.page-title .mobile-lead-filter-trigger + .mobile-lead-search-trigger'),inline:getComputedStyle(document.querySelector('.lead-search-row')).display,listTop:document.querySelector('.leads-table').getBoundingClientRect().top})",
+    "({subtitle:getComputedStyle(document.querySelector('.leads-main > .page-title p')).display,chips:!!document.querySelector('.stage-tabs'),toolbar:!!document.querySelector('.page-title .mobile-lead-filter-trigger + .mobile-lead-search-trigger'),inline:!!document.querySelector('.lead-query'),listTop:document.querySelector('.leads-table').getBoundingClientRect().top})",
   );
   assert.equal(header.subtitle, 'none');
-  assert.equal(header.chips, 'none');
+  assert.equal(header.chips, false);
   assert.ok(header.toolbar);
-  assert.equal(header.inline, 'none');
+  assert.equal(header.inline, false);
   assert.ok(header.listTop < 380, JSON.stringify(header));
   await action('More lead actions');
   await wait("!!document.querySelector('.lead-action-popover.open')");
@@ -141,14 +177,14 @@ try {
 
   // Edits stay drafts until Apply, cancel discards them, and dialog returns focus.
   const before = await js(
-    'document.querySelectorAll(".worksheet-lead-card").length',
+    'document.querySelectorAll(".leads-grid tbody tr").length',
   );
   await tap('.mobile-lead-filter-trigger');
   await wait('!!document.querySelector("[role=dialog]")');
-  await select('[role=dialog] [aria-label="Filter stage"]', 'Working');
+  await chooseFilter('Sales stage','Equals','Working');
   await action('Cancel');
   assert.equal(
-    await js('document.querySelectorAll(".worksheet-lead-card").length'),
+    await js('document.querySelectorAll(".leads-grid tbody tr").length'),
     before,
   );
   assert.equal(
@@ -158,27 +194,57 @@ try {
     true,
   );
   await tap('.mobile-lead-filter-trigger');
-  await select('[role=dialog] [aria-label="Filter stage"]', 'Working');
+  await chooseFilter('Sales stage','Equals','Working');
   await screenshot('test-results/mobile/filters.jpg');
   await action('Apply filters');
   await wait('!document.querySelector("[role=dialog]")');
   assert.equal(
-    await js('document.querySelectorAll(".worksheet-lead-card").length'),
+    await js('document.querySelectorAll(".leads-grid tbody tr").length'),
     24,
   );
   await tap('.mobile-lead-filter-trigger');
   await action('Reset');
   await action('Apply filters');
-  await wait('document.querySelectorAll(".worksheet-lead-card").length===30');
+  await wait('document.querySelectorAll(".leads-grid tbody tr").length===30');
   evidence.push({
     case: 'mobile-filter-apply-cancel-reset-focus',
     passed: true,
   });
+  // Simulate a soft keyboard that shrinks only the visual viewport.
+  await viewport(375,812);
+  await tap('.mobile-lead-filter-trigger');
+  await tap('.query-dialog input');
+  try {
+    await js("Object.defineProperty(visualViewport,'height',{configurable:true,value:380});visualViewport.dispatchEvent(new Event('resize'))");
+    await send('Input.insertText', {text:'Ananya'});
+    await wait("!!document.querySelector('.dialog[data-compact-filter]')");
+    const fit=await js(`(()=>{
+      const dialog=document.querySelector('.dialog');
+      const actions=dialog.querySelector('.query-actions').getBoundingClientRect();
+      return actions.bottom<=visualViewport.height && dialog.scrollHeight<=dialog.clientHeight+1;
+    })()`);
+    assert.ok(fit,'Filter actions should stay above the simulated keyboard');
+    evidence.push({case:'mobile-filter-visual-viewport',width:375,visibleHeight:380,passed:true});
+  } finally {
+    await js("delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'))");
+  }
+  await action('Cancel');
+  await viewport(390,844);
   // Open a full lead at phone size and verify each tab and its content bounds.
-  await tap('.worksheet-card-open');
+  await tap('.worksheet-name-button');
   await wait('!!document.querySelector(".full-lead-page")');
   assert.equal(await js("document.querySelectorAll('.full-lead-page .detail-profile h1').length"), 1);
   evidence.push({case:'lead-record-heading', result:'passed'});
+  await js('window.scrollTo(0,0)');
+  await delay(300);
+  assert.ok(await js(`(() => {
+    const tabs=document.querySelector('.full-lead-page .lead-work-tabs');
+    const nav=document.querySelector('.bottom-nav');
+    return tabs.scrollWidth<=tabs.clientWidth+1 &&
+      tabs.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top &&
+      [...tabs.querySelectorAll('button')].every(b=>b.offsetHeight>=48 && b.offsetWidth>=44);
+  })()`), 'Lead activity tabs fit above navigation at 390px');
+  evidence.push({case:'lead-record-activity-tabs', width:390, result:'passed'});
   await wait('document.querySelectorAll(".combined-lead-timeline > li").length >= 4');
   assert.equal(await js('document.querySelector("#lead-tab-all").getAttribute("aria-selected")'), 'true');
   assert.deepEqual(
@@ -194,6 +260,22 @@ try {
     await geometry('lead-record', width);
   await viewport(390, 844);
   await screenshot('test-results/mobile/lead-record.jpg');
+  await viewport(320, 480);
+  await tap('.lead-avatar-pencil');
+  await wait('!!document.querySelector(".lead-avatar-picker")');
+  const avatarSheet = await js(`(() => {
+    const d = document.querySelector('.dialog');
+    const r = d.getBoundingClientRect();
+    const grid = d.querySelector('.lead-avatar-grid');
+    return {top:r.top, bottom:r.bottom, scroll:d.scrollTop, overflow:d.scrollWidth-d.clientWidth,
+      options:grid.querySelectorAll('input[type=radio]').length};
+  })()`);
+  assert.ok(avatarSheet.top >= 0 && avatarSheet.bottom <= 481 && avatarSheet.scroll < 1 &&
+    avatarSheet.overflow <= 1 && avatarSheet.options === 25, JSON.stringify(avatarSheet));
+  await tap('.lead-avatar-actions button:nth-child(2)');
+  await wait('document.activeElement.matches(".lead-avatar-pencil") && !document.querySelector(".dialog")');
+  evidence.push({case:'short-screen-avatar-cancel',width:320,height:480,passed:true});
+  await viewport(390,844);
   for (const tab of ['All', 'Comments', 'Calls', 'Tasks', 'Files', 'Review']) {
     await js(
       `[...document.querySelectorAll('.lead-work-tabs button')].find(e=>e.textContent.trim()===${JSON.stringify(tab)}).click()`,
@@ -233,19 +315,19 @@ try {
       const page=document.querySelector('.tasks-page');
       const panel=document.querySelector('.tasks-panel');
       const styles=getComputedStyle(page);
-      const rows=[...document.querySelectorAll('.task-row')];
-      const head=panel.querySelector('.task-list-head');
+      const rows=[...document.querySelectorAll('.tasks-grid tbody tr')];
+      const head=panel.querySelector('thead tr');
       const table=head.getClientRects().length>0;
       const edges=[...head.children].map(e=>e.getBoundingClientRect().left);
       return {compact:matchMedia('(max-width:767.99px)').matches, ratio:panel.getBoundingClientRect().width/(page.getBoundingClientRect().width-parseFloat(styles.paddingLeft)-parseFloat(styles.paddingRight)),
-        picker:getComputedStyle(document.querySelector('.task-status-picker')).display,
+        picker:getComputedStyle(document.querySelector('.task-list-toolbar .query-token')).display,
         subtitle:getComputedStyle(document.querySelector('.tasks-page .page-title p')).display,
         aligned:rows.every(e=>{
           const row=e.getBoundingClientRect();
           const bounds=s=>e.querySelector(s)?.getBoundingClientRect();
           const inside=s=>!bounds(s) || bounds(s).right<=row.right+1;
           return inside('.task-menu summary') && inside('.task-reschedule') &&
-            (table ? ['.task-body','.task-lead','.task-responsible','.task-time'].every((s,i)=>Math.abs(bounds(s).left-edges[i+1])<1) : bounds('.task-people').top>=bounds('.task-body').bottom);
+            table && [...e.children].every((cell,i)=>Math.abs(cell.getBoundingClientRect().left-edges[i])<1);
         }),
         symbol:document.querySelector('.task-check-symbol').getBoundingClientRect().width,
         target:document.querySelector('.task-check').getBoundingClientRect().width};
@@ -262,7 +344,7 @@ try {
   await viewport(390, 844);
   await screenshot('test-results/mobile/tasks.jpg');
   await js(
-    `(()=>{const menus=document.querySelectorAll('.task-menu');const e=menus[menus.length-1];e.setAttribute('data-edge-menu','true');const r=e.querySelector('summary').getBoundingClientRect();const n=document.querySelector('.bottom-nav').getBoundingClientRect();window.scrollBy(0,r.bottom-(n.top-8));})()`,
+    `(()=>{const menus=document.querySelectorAll('.task-menu');const e=menus[menus.length-1];e.closest('.table-viewport').scrollLeft=9999;e.setAttribute('data-edge-menu','true');const r=e.querySelector('summary').getBoundingClientRect();const n=document.querySelector('.bottom-nav').getBoundingClientRect();window.scrollBy(0,r.bottom-(n.top-8));})()`,
   );
   await tap('[data-edge-menu] summary');
   const menu = await js(
@@ -279,8 +361,10 @@ try {
   await js('window.scrollTo(0,0)');
   for (const name of ['Edit task', 'Reschedule', 'Delete task']) {
     if (name !== 'Reschedule') await tap('.task-menu summary');
-    await action(name);
-    await wait('!!document.querySelector("[role=dialog]")');
+    if(name==='Reschedule')await tap('.task-reschedule');else await action(name);
+    await wait('!!document.querySelector("[role=dialog]")').catch(error => {
+      throw new Error('Task action did not open its dialog: '+name,{cause:error});
+    });
     assert.equal(await js('!!document.querySelector(".task-menu[open]")'), false);
     await geometry('task-menu-' + name, 320);
     await action('Close dialog');
@@ -289,37 +373,37 @@ try {
   await tap('.task-menu summary');
   await tap('.tasks-page h1');
   assert.equal(await js('!!document.querySelector(".task-menu[open]")'), false, 'Outside tap dismisses');
-  await select('.task-status-picker select', 'Completed');
-  assert.equal(await js('document.querySelectorAll(".task-row").length'), 0);
-  await select('.task-status-picker select', 'Pending');
-  const pendingTaskCount = await js('document.querySelectorAll(".task-row").length');
-  await tap('.task-row .task-check');
+  await taskStatus('Completed');
+  assert.equal(await js('document.querySelectorAll(".tasks-grid tbody tr").length'), 0);
+  await taskStatus('Pending');
+  const pendingTaskCount = await js('document.querySelectorAll(".tasks-grid tbody tr").length');
+  await tap('.tasks-grid tbody tr .task-check');
   await wait('!!document.querySelector("[role=dialog] textarea[name=comment]")');
   assert.equal(await js('document.querySelector("[role=dialog] textarea[name=comment]").required'),true);
   await js('document.querySelector("[role=dialog] textarea[name=comment]").value="Fictional task completed";document.querySelector("[role=dialog] form").requestSubmit()');
-  await wait(`document.querySelectorAll(".task-row").length===${pendingTaskCount - 1}`);
-  await select('.task-status-picker select', 'Completed');
-  await wait('document.querySelectorAll(".task-row").length===1');
+  await wait(`document.querySelectorAll(".tasks-grid tbody tr").length===${pendingTaskCount - 1}`);
+  await taskStatus('Completed');
+  await wait('document.querySelectorAll(".tasks-grid tbody tr").length===1');
   assert.equal(await js('document.querySelector(".task-check").disabled'), true);
   await tap('.task-menu summary');
   assert.deepEqual(await js('[...document.querySelectorAll(".task-menu[open] button")].map(e=>e.textContent.trim())'), ['Edit task','Delete task']);
   await tap('.tasks-page h1');
-  await tap('.task-row .task-body');
+  await tap('.tasks-grid tbody tr .task-body');
   await action('Reopen task');
   await wait('!!document.querySelector("[role=dialog] textarea[name=comment]")');
   await js('document.querySelector("[role=dialog] textarea[name=comment]").value="Fictional task reopened";document.querySelector("[role=dialog] form").requestSubmit()');
   await wait('!document.querySelector("[role=dialog]")');
-  await select('.task-status-picker select', 'Pending');
+  await taskStatus('Pending');
   // The reopened fixture is the owned task. Menu hit testing is covered above.
-  await wait(`document.querySelectorAll(".task-row").length===${pendingTaskCount}`);
+  await wait(`document.querySelectorAll(".tasks-grid tbody tr").length===${pendingTaskCount}`);
   await js(`[...document.querySelectorAll('.task-menu button')].find(button => button.textContent.trim() === 'Cancel task').click()`);
-  await wait(`document.querySelectorAll(".task-row").length===${pendingTaskCount - 1}`);
-  await select('.task-status-picker select', 'Cancelled');
-  await wait('document.querySelectorAll(".task-row").length===1');
+  await wait(`document.querySelectorAll(".tasks-grid tbody tr").length===${pendingTaskCount - 1}`);
+  await taskStatus('Cancelled');
+  await wait('document.querySelectorAll(".tasks-grid tbody tr").length===1');
   await tap('.task-menu summary');
   assert.deepEqual(await js('[...document.querySelectorAll(".task-menu[open] button")].map(e=>e.textContent.trim())'), ['Edit task','Delete task']);
   await tap('.tasks-page h1');
-  await select('.task-status-picker select', 'Pending');
+  await taskStatus('Pending');
   evidence.push({case:'task-status-menu-actions', result:'passed', fixture:'synthetic in-memory only'});
 
   for (const [width, height] of [[320, 540], [390, 720], [599, 720]]) {
@@ -344,13 +428,43 @@ try {
     })()`);
     const end = await js(`(() => {
       const drawer = document.querySelector('.sidebar.mobile-open');
-      const last = drawer.querySelector('.sidebar-attribution').getBoundingClientRect();
-      const settings = drawer.querySelector('button[aria-label=Settings]').getBoundingClientRect();
       return {remaining: drawer.scrollHeight - drawer.clientHeight - drawer.scrollTop,
-        last: last.bottom, settings: settings.bottom, drawer: drawer.getBoundingClientRect().bottom};
+        last: drawer.querySelector('button.sidebar-profile').getBoundingClientRect().bottom, drawer: drawer.getBoundingClientRect().bottom};
     })()`);
-    assert.ok(end.remaining <= 1 && end.last <= end.drawer && end.settings <= end.drawer, JSON.stringify(end));
-    await tap('.sidebar button[aria-label=Settings]');
+    assert.ok(end.remaining <= 1 && end.last <= end.drawer, JSON.stringify(end));
+    await tap('.sidebar button.sidebar-profile');
+    await wait('!!document.querySelector(".account-sheet[open]")');
+    await delay(240);
+    assert.ok(await js(`(() => {
+      const sheet = document.querySelector('.account-sheet:modal');
+      const rect = sheet.getBoundingClientRect();
+      const rows = [...sheet.querySelectorAll('.account-action')];
+      return Math.abs(rect.left)<1 && Math.abs(rect.right-innerWidth)<1 &&
+        Math.abs(rect.bottom-innerHeight)<1 && document.activeElement===rows[0] &&
+        rows.length===4 && rows.every(row => {
+          const r=row.getBoundingClientRect();
+          return r.height>=44 && row.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }) && !!document.querySelector('.sidebar.mobile-open');
+    })()`), 'Phone profile must open at the bottom with reachable actions');
+    if (width === 390) await screenshot('test-results/mobile/account.jpg');
+    await tap('[aria-label="Close profile"]');
+    await wait('!document.querySelector(".account-actions") && document.activeElement.matches(".sidebar-profile")');
+    await tap('.sidebar-profile');
+    for (const type of ['keyDown','keyUp']) {
+      await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+    }
+    await wait('!!document.querySelector(".sidebar.mobile-open") && !document.querySelector(".account-sheet")');
+    await tap('.sidebar-profile');
+    await wait('!!document.querySelector(".account-sheet[open]")');
+    await delay(240);
+    await send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x:64,y:36}]});
+    await send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    await wait('!document.querySelector(".account-sheet") && document.activeElement.matches(".sidebar-profile")');
+    await action('Close navigation');
+    await wait('!document.querySelector(".main-shell").inert && document.activeElement.getAttribute("aria-label")==="Open navigation"');
+    await action('Open navigation');
+    await tap('.sidebar-profile');
+    await tap('.account-actions [aria-label=Settings]');
     await wait('!!document.querySelector(".settings-page") && !document.querySelector(".sidebar.mobile-open")');
     evidence.push({case:'mobile-drawer-scrolls-to-footer',width,height,result:'passed'});
   }
@@ -395,10 +509,18 @@ try {
     await action('Tasks');
     for (const width of [320, 390, 768]) await geometry('tasks-scale-' + scale, width);
     await viewport(390, 844);
-    const taskBounds = await js(`(()=>{const r=document.querySelector('.task-row');const b=r.getBoundingClientRect();const m=r.querySelector('.task-menu summary').getBoundingClientRect();const c=r.querySelector('.task-check').getBoundingClientRect();return {left:b.left,right:b.right,menuRight:m.right,target:c.width};})()`);
+    const taskBounds = await js(`(()=>{const r=document.querySelector('.tasks-grid tbody tr');const v=r.closest('.table-viewport');v.scrollLeft=v.scrollWidth;const b=v.getBoundingClientRect();const m=r.querySelector('.task-menu summary').getBoundingClientRect();const c=r.querySelector('.task-check').getBoundingClientRect();return {left:b.left,right:b.right,menuRight:m.right,target:c.width};})()`);
     assert.ok(taskBounds.left >= 0 && taskBounds.right <= 390 && taskBounds.menuRight <= 390 && taskBounds.target >= 44, JSON.stringify({scale,...taskBounds}));
-    // Return navigation is programmatic; the saved preference form and task geometry are real.
-    await js("document.querySelector('.sidebar button[aria-label=Settings]').click()");
+    await action('Open navigation');
+    await tap('.sidebar-profile');
+    await wait('!!document.querySelector(".account-sheet[open]")');
+    await delay(240);
+    assert.ok(await js(`Array.from(document.querySelectorAll('.account-actions .account-action')).every(el => {
+      const r = el.getBoundingClientRect();
+      return !r.width || el.contains(document.elementFromPoint(r.left + r.width/2, r.top + r.height/2));
+    })`), 'Account actions must remain tappable after saving display scale ' + scale);
+    await tap('.account-actions [aria-label=Settings]');
+    await wait('!!document.querySelector(".settings-page") && !document.querySelector(".sidebar.mobile-open")');
     await settingsSection('appearance');
 
   }
@@ -408,7 +530,7 @@ try {
   // Real admin components stay isolated: no token/device/membership or backend writes.
   await nav('/design-admin.html');
   for (const name of ['New enquiry', 'Log call', 'Reminder', 'Edit task']) {
-    await action(name);
+    if(name==='Reschedule')await tap('.task-reschedule');else await action(name);
     await wait('!!document.querySelector("[role=dialog]")');
     for (const width of [320, 390, 600]) await geometry('form-' + name, width);
     await viewport(390, 844);
@@ -491,6 +613,22 @@ try {
     "localStorage.setItem('salesdrone.guestBookMode','false');localStorage.setItem('salesdrone.theme','light')",
   );
   await nav('/');
+  // In-memory admin fixture uses the same permission-dependent lead toolbar.
+  await nav('/design-admin.html?preview=lead-header');
+  await wait('!!document.querySelector(".detail-email-button")');
+  for (const width of [320, 390, 600, 767, 1440]) {
+    await geometry('email-action', width);
+    const email = await js(`(() => {
+      const button=document.querySelector('.detail-email-button');
+      const label=button.querySelector('.lead-action-label');
+      const rect=button.getBoundingClientRect();
+      return {name:button.getAttribute('aria-label'), visible:!!label.offsetWidth,
+        size:Math.min(rect.width,rect.height),inside:rect.left>=0 && rect.right<=innerWidth};
+    })()`);
+    assert.equal(email.name,'Send email');
+    assert.equal(email.visible,width===1440);
+    assert.ok(email.inside && (width===1440 || email.size>=44),JSON.stringify(email));
+  }
   await writeFile(
     'test-results/mobile-review.json',
     JSON.stringify(

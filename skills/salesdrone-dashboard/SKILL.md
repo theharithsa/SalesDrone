@@ -48,6 +48,8 @@ Gemini model selection comes from the shared model-config default and the runtim
 
 Compare deterministic API aggregates to filters/membership before debugging chart geometry. Test no data, custom stage order, backlog, inaccessible tasks and invalid AI citations; verify a stage click opens matching leads.
 
+Check the desktop KPI strip and the adjacent trend and distribution panels with and without intelligence. Keep the Book sheets separate and reuse the existing snapshot.
+
 ## Verification
 
 - [functions/test/intelligence.test.js](../../functions/test/intelligence.test.js)
@@ -98,3 +100,5 @@ The chart field control lives in the lead distribution panel. Keep the current f
 Keep one decorative AI badge in the snapshot card. The manual insights action retains its own labelled button and existing behavior.
 
 Book mode groups the existing dashboard into Snapshot, Pipeline, Activity and Follow-ups sheets. Keep chart state and reuse the loaded snapshot when turning pages.
+
+Return picture references on scoped task and priority rows only. Exclude them from AI context.

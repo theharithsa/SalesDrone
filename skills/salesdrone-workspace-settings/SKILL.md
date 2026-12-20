@@ -5,9 +5,7 @@ description: "Maintain SalesDrone configurable field definitions/dropdowns, fiel
 
 # Workspace fields and preferences
 
-Read [the shared operating contract](../SHARED.md) before editing. Paths and commands
-are relative to the repository root. Inspect current source rather than assuming
-this map is an immutable schema or a standalone microservice.
+Read [the shared contract](../SHARED.md) first. Only illustrations switch off. Keep real photos, show initials otherwise and preserve saved reading styles.
 
 ## Responsibility and entry points
 
@@ -63,7 +61,7 @@ Leads Management groups Feature access, Field definitions, Field order, Lead pag
 
 ## Change and diagnosis
 
-Test current versus retired values, duplicate choices, type changes, essential-field removal, stale versions and optional hidden fields. If a dropdown differs across screens, inspect shared adapters before hardcoding another list.
+Test current versus retired values, duplicate choices, type changes, essential-field removal, stale versions and optional hidden fields. If a dropdown differs across screens, inspect shared adapters before hardcoding another list. Use permitted sections for desktop links. Check deep links.
 
 ## Verification
 
@@ -105,4 +103,4 @@ Field order and Lead page header are separate Admin controls on the versioned fi
 
 Align About cards to the section width. Limit the story text and illustration within the card.
 
-Product uses Multi-select and retains scalar values. Admin choice renames update active and archived leads in indexed batches. The completion event includes the lead count. Preserve field IDs.
+Replace one choice per save. Stable keys resolve active and archived records via settings/fields.choiceRefs. Preserve multi-select arrays.

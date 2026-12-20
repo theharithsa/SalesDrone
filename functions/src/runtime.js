@@ -161,6 +161,7 @@ export function createRuntime(environment = 'production') {
     store,
     emailRuntime,
     betaEmail,
+    calendarPreprod: preprod,
     bootstrapAdminEmails: preprod ? [] : undefined,
     telemetry: () => observability,
     extractScore: preprod ? null : (input) =>

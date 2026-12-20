@@ -1,5 +1,7 @@
+import {LeadAppearanceProvider} from './components/LeadAppearance';
 import { LeadAvatarEditor } from './components/LeadAvatar';
 import { commitLeadAvatar, type AvatarChange } from './lib/lead-avatar-mutation';
+import AccountDock from './components/AccountDock';
 import { Mail } from 'lucide-react';
 import type { EmailTarget, EmailThread } from './features/EmailBetaPage';
 import { normalizeAccent } from './lib/accent';
@@ -11,14 +13,14 @@ import { WorkspaceReadCache } from './lib/workspace-read-cache';
 import LeadCardOrder from './components/LeadCardOrder';
 import CompaniesPage from './features/CompaniesPage';
 import WorkspaceNavigation, { availableNavigation, navigationPages, type NavigationPage } from './components/WorkspaceNavigation';
-import AssigneeFilter, { type Assignee } from './components/AssigneeFilter';
 import { teamDemo, demoAssignees } from './lib/team-demo';
 import LeadHeaderContext, { dialNumber } from './components/LeadHeaderContext';
 import TaskRow from './components/TaskRow';
+import { useFeedMotion } from './lib/use-feed-motion';
 import './research.css';
 import LeadFiles from './features/LeadFiles';
 import InfiniteLeadLoader from './components/InfiniteLeadLoader';
-import { appendUniqueRows } from './lib/lead-pagination';
+import { appendUniqueRows, readLeadWindow } from './lib/lead-pagination';
 import { normalizeDisplayScale } from './lib/display-scale';
 import { normalizeFontStyle } from './lib/fonts';
 import { resolveVisualPreferences } from './lib/appearance';
@@ -36,15 +38,15 @@ import {
   tabAfterLeadLoad,
   type LeadWorkspaceTab,
 } from './lib/lead-workspace';
-import Assignment from './components/Assignment';
-import LeadPage, { LeadPageLoading } from './components/LeadPage';
+import LeadPage, { LeadPageLoading, LeadToolbar } from './components/LeadPage';
 import LeadStagePicker from './components/LeadStagePicker';
 import LeadReportExport from './features/LeadReportExport';
 import NotificationsPage from './features/NotificationsPage';
 import { setRumIdentity, rumPage } from './lib/rum';
 import NotificationOverlay from './components/NotificationOverlay';
 import LeadJourney from './components/LeadJourney';
-import { APP_VERSION } from './lib/version';
+import SelectionStrip from './components/SelectionStrip';
+
 import LeadScore, { ScoreBadge } from './components/LeadScore';
 import ThemeToggle from './components/ThemeToggle';
 import TaskEditForm from './components/TaskEditForm';
@@ -52,15 +54,15 @@ import TaskDeleteForm from './components/TaskDeleteForm';
 import {
   defaultFieldOptions,
   FieldOptions,
-  withCurrent,
   leadFieldValue,
   displayFieldValue,
   labelFor,
 } from './lib/field-options';
-import LeadFilters from './components/LeadFilters';
-import MobileLeadFilters from './components/MobileLeadFilters';
+import LeadFilters, {emptyFilters, type LeadFilterValues} from './components/LeadFilters';
+import TableFilter, {choices} from './components/TableFilter';
 import MobileLeadSearch from './components/MobileLeadSearch';
-import LeadBatchEditor from './features/LeadBatchEditor';
+import WorksheetLeads from './components/WorksheetLeads';
+import {TableOwner, taskColumns, useWorkspaceTable} from './components/WorkspaceTable';
 import {
   ColumnFilter,
   matchesColumnFilters,
@@ -77,19 +79,15 @@ import {
 } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import {
-  Archive,
-  Ban,
   LayoutDashboard,
   UsersRound,
   ListTodo,
   Bell,
   Settings,
   Plus,
-  Pencil,
   Search,
   ArrowUpRight,
   ChevronRight,
-  ChevronLeft,
   Phone,
   MoreHorizontal,
   Upload,
@@ -100,18 +98,19 @@ import {
   ArrowRight,
   RefreshCw,
   FileText,
-  BookOpen,
+  CircleHelp,
+  Building2,
+  SunMoon,
   ShieldCheck,
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
   LoaderCircle,
-  Filter,
   X,
 } from 'lucide-react';
-import { auth, login, redirectLogin, finishRedirect } from './lib/firebase';
+import { auth, login, redirectLogin, finishRedirect, preproductionBuild } from './lib/firebase';
 import { api, ApiError, revokeThisDevice } from './lib/api';
-import {Lead, Task, Entity, Session, displayDate} from './lib/types';
+import {type Assignee, Lead, Task, Entity, Session, displayDate} from './lib/types';
 import { demoData, demoSummary } from './lib/demo';
 import {
   Avatar,
@@ -141,7 +140,7 @@ const ResearchPage = lazy(() => import('./features/ResearchPage'));
 const EmailBetaPage = lazy(() => import('./features/EmailBetaPage'));
 const ImportPage = lazy(() => import('./features/ImportPage'));
 const SettingsPage = lazy(() => import('./features/SettingsPage'));
-type Page = NavigationPage | 'members' | 'settings';
+type Page = NavigationPage | 'members';
 type Data = {
   leads: Lead[];
   tasks: Task[];
@@ -210,17 +209,13 @@ export default function App({ onReady }: { onReady: () => void }) {
       | 'command'
       | 'edittask'
       | 'deletetask'
-      | 'reschedule'
-      | 'complete'
-      | 'reopen'
+      | 'taskchange'
       | 'taskdetail'
       | 'correction'
       | null
     >(null),
     [companyForNewLead, setCompanyForNewLead] = useState(''),
     [search, setSearch] = useState(''),
-    [searchDraft, setSearchDraft] = useState(''),
-    [searchField, setSearchField] = useState('all'),
     [columnFilters, setColumnFilters] = useState<ColumnFilter[]>([]),
     [stage, setStage] = useState(''),
     [source, setSource] = useState(''),
@@ -228,22 +223,23 @@ export default function App({ onReady }: { onReady: () => void }) {
     [assignees, setAssignees] = useState<Assignee[]>([]),
     [assigneesLoading, setAssigneesLoading] = useState(false),
     [assigneesError, setAssigneesError] = useState(''),
+    [taskSearch, setTaskSearch] = useState(''),
     [taskFilter, setTaskFilter] = useState(() => taskDigestWindow() ? 'Completed' : 'Pending'),
     [taskWindow, setTaskWindow] = useState(taskDigestWindow),
     [nextCursor, setNextCursor] = useState<string | null>(null),
     [demoLeadLimit, setDemoLeadLimit] = useState(30),
     [listLoadError, setListLoadError] = useState(false),
-    [menu, setMenu] = useState(false),
+    [navigationOpen, setNavigationOpen] = useState(false),
     [leadMoreOpen, setLeadMoreOpen] = useState(false),
-    [sidebarCollapsed, setSidebarCollapsed] = useState(
-      () =>
-        readStored('localStorage', 'salesdrone.sidebarCollapsed') === 'true',
+    [railPreference, setRailPreference] = useState(() =>
+      readStored('localStorage', 'salesdrone.sidebarCollapsed'),
     ),
     [detailBusy, setDetailBusy] = useState(
       !!leadPathId(window.location.pathname),
     ),
     [mutationBusy, setMutationBusy] = useState(false);
   const [focusedTask, setFocusedTask] = useState<Task | null>(null),
+    [taskAction, setTaskAction] = useState<'reschedule' | 'complete' | 'reopen'>('complete'),
     [taskProposedDue, setTaskProposedDue] = useState<string | undefined>(undefined),
     [selectedActivity, setSelectedActivity] = useState<Entity | null>(null);
   const [fieldOptions, setFieldOptions] =
@@ -294,27 +290,56 @@ export default function App({ onReady }: { onReady: () => void }) {
     };
   }, []);
   const [compact, setCompact] = useState(
-    () => window.matchMedia('(max-width: 599.99px)').matches,
+    () => window.matchMedia('(width < 600px)').matches,
   );
+  const [narrowDesktop, setNarrowDesktop] = useState(
+    () => window.matchMedia('(width < 1200px)').matches,
+  );
+  const sidebarCollapsed = !compact && (railPreference === 'true' ||
+    (railPreference !== 'false' && narrowDesktop));
+  const toggleRail = () => {
+    const next = String(!sidebarCollapsed);
+    setRailPreference(next);
+    writeStored('localStorage', 'salesdrone.sidebarCollapsed', next);
+  };
+  const active = guest || !!session;
+  const menu = compact && navigationOpen;
+  const navigationTrigger = useRef<HTMLElement | null>(null);
+  const drawerClose = useRef<HTMLButtonElement>(null);
+  function openNavigation(event: React.MouseEvent<HTMLButtonElement>) {
+    navigationTrigger.current = event.currentTarget;
+    setNavigationOpen(true);
+  }
+  function dismissNavigation() {
+    setNavigationOpen(false);
+    requestAnimationFrame(() => navigationTrigger.current?.focus({ preventScroll: true }));
+  }
+  useEffect(() => {
+    if (menu && active) drawerClose.current?.focus({ preventScroll: true });
+  }, [menu, active]);
   const [compactLeads, setCompactLeads] = useState(
     () => window.matchMedia('(max-width: 767.99px)').matches,
   );
   useEffect(() => {
-    const shell = window.matchMedia('(max-width: 599.99px)');
+    const shell = window.matchMedia('(width < 600px)');
+    const narrow = window.matchMedia('(width < 1200px)');
     const leads = window.matchMedia('(max-width: 767.99px)');
     const change = () => {
       setCompact(shell.matches);
+      setNarrowDesktop(narrow.matches);
+      if (!shell.matches) setNavigationOpen(false);
       setCompactLeads(leads.matches);
     };
     shell.addEventListener('change', change);
+    narrow.addEventListener('change', change);
     leads.addEventListener('change', change);
     return () => {
       shell.removeEventListener('change', change);
+      narrow.removeEventListener('change', change);
       leads.removeEventListener('change', change);
     };
   }, []);
   const demo = guest || session?.mode === 'demo';
-  const active = guest || !!session;
   useEffect(
     () =>
       setRumIdentity(
@@ -348,6 +373,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     return () => document.removeEventListener('pointerdown', outside);
   }, [leadMoreOpen]);
   const listEpoch = useRef(0);
+  const leadWindow = useRef({ count: 0, requests: 0 });
   const pendingList = useRef<number | null>(null);
   const detailEpoch = useRef(0);
   const leadTabRef = useRef(leadTab);
@@ -385,8 +411,7 @@ export default function App({ onReady }: { onReady: () => void }) {
       const result = await api<Session>('/me?includeCacheRevision=1');
       if (g !== generation.current) return;
       readCache.current.clear();
-      if (sessionRef.current?.identity.uid !== result.identity.uid)
-        setColumnFilters([]);
+      if (sessionRef.current?.identity.uid !== result.identity.uid) applyLeadFilters(emptyFilters);
       setInboxOpen(false);
       workspaceRevision.current = result.workspaceRevision;
       setSession(result);
@@ -571,7 +596,7 @@ export default function App({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     const keyboard = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && menu) {
-        setMenu(false);
+        dismissNavigation();
         return;
       }
       if (
@@ -584,6 +609,7 @@ export default function App({ onReady }: { onReady: () => void }) {
         )
       ) {
         e.preventDefault();
+        setNavigationOpen(false);
         setModal('command');
       }
     };
@@ -600,7 +626,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           off = m.onMessage(m.getMessaging(), (payload) => {
             notify(payload.data?.body || 'A workspace update is ready.');
             window.dispatchEvent(new Event('salesdrone:inbox'));
-            void loadRef.current();
+            void loadRef.current(false, !!selectedIdRef.current);
           });
         }
       })
@@ -824,7 +850,15 @@ export default function App({ onReady }: { onReady: () => void }) {
           ...body,
           version: body.expectedVersion + 1,
         };
-        d = { ...d, leads: d.leads.map((l) => (l.id === id ? result : l)) };
+        const cancelOutreach = body.doNotContact === true ||
+          (body.assignedToUid !== undefined && body.assignedToUid !== existing.assignedToUid);
+        d = {
+          ...d,
+          leads: d.leads.map((l) => (l.id === id ? result : l)),
+          tasks: cancelOutreach ? d.tasks.map(t =>
+            t.leadId === id && t.state === 'Pending' && t.kind === 'outreach'
+              ? { ...t, state: 'Cancelled', version: t.version + 1 } : t) : d.tasks,
+        };
       } else if (collection === 'leads' && parts[2] === 'activities') {
         const l = d.leads.find((l) => l.id === id)!;
         const activity = {
@@ -890,6 +924,8 @@ export default function App({ onReady }: { onReady: () => void }) {
         result = { ok: true };
         d = { ...d, tasks: d.tasks.filter((t) => t.id !== id) };
       } else if (collection === 'leads' && parts[2] === 'archive') {
+        if (d.leads.find(l => l.id === id)?.version !== body.expectedVersion)
+          throw new ApiError(409, 'STALE_VERSION', 'This record changed. Refresh before archiving.');
         d = {
           ...d,
           leads: d.leads.map((l) =>
@@ -946,7 +982,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     [demo, resolveSession],
   );
   const load = useCallback(
-    async (append = false) => {
+    async (append = false, refreshDetail = false) => {
       if (!active) return;
       if (demo) {
         setData(demoRef.current);
@@ -977,7 +1013,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           if (assignee) params.set('assignedToUid',assignee);
           if (search) {
             params.set('search', search);
-            params.set('field', searchField);
+            params.set('field', 'all');
           }
         }
         if (page === 'tasks') {
@@ -1000,17 +1036,25 @@ export default function App({ onReady }: { onReady: () => void }) {
                     ? '/devices'
                     : null;
         if (endpoint) {
-          let result = await request(endpoint + '?' + params);
-          // Global search has a bounded server scan. Continue past sparse pages
-          // automatically while the same search and workspace remain current.
-          if (page === 'leads' && search && searchField === 'all') {
-            for (let pages = 1; pages < 10 && !result.items.length && result.nextCursor; pages++) {
-              if (g !== generation.current || epoch !== listEpoch.current) return;
-              params.set('cursor', result.nextCursor);
-              result = await request(endpoint + '?' + params);
-            }
-          }
+          const previous = leadWindow.current;
+          const result = page === 'leads'
+            ? await readLeadWindow<Lead>(async (limit, cursor) => {
+                params.set('limit', String(limit));
+                if (cursor) params.set('cursor', cursor);
+                const batch = await request('/leads?' + params);
+                if (g !== generation.current || epoch !== listEpoch.current)
+                  return { items: [], nextCursor: null };
+                return batch;
+              }, append ? nextCursor : null, !!search,
+              refreshDetail ? previous : undefined)
+            : await request(endpoint + '?' + params);
           if (g !== generation.current || epoch !== listEpoch.current) return;
+          if (page === 'leads') {
+            leadWindow.current = {
+              count: (append ? previous.count : 0) + result.items.length,
+              requests: (append ? previous.requests : 0) + result.requests,
+            };
+          }
           const field = endpoint.slice(1) as keyof Data;
           setData((d) => ({
             ...d,
@@ -1058,7 +1102,6 @@ export default function App({ onReady }: { onReady: () => void }) {
       source,
       assignee,
       search,
-      searchField,
       columnFilters,
       taskFilter,
       taskWindow,
@@ -1078,6 +1121,7 @@ export default function App({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     setNextCursor(null);
     setDemoLeadLimit(30);
+    leadWindow.current = { count: 0, requests: 0 };
     void loadRef.current();
   }, [
     active,
@@ -1087,7 +1131,6 @@ export default function App({ onReady }: { onReady: () => void }) {
     source,
     assignee,
     search,
-    searchField,
     columnFilters,
     taskFilter,
     taskWindow,
@@ -1150,13 +1193,13 @@ export default function App({ onReady }: { onReady: () => void }) {
       window.removeEventListener('salesdrone:inbox', onInboxEvent);
     };
   }, [active, demo, session?.identity.uid, session?.member?.version, session?.member?.accessPolicyVersion, request]);
-  async function refresh() {
+  async function refresh(confirmedActivityId?: string, reportTimelineError = false) {
     readCache.current.clear();
     setDashboardRefreshKey((k) => k + 1);
     const currentGeneration = generation.current;
     const currentDetail = detailEpoch.current;
     const [, fields] = await Promise.allSettled([
-      loadRef.current(),
+      loadRef.current(false, !!routeLeadId),
       demo ? Promise.resolve(null) : request('/field-options'),
     ]);
     if (currentGeneration !== generation.current) return;
@@ -1174,6 +1217,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           currentDetail !== detailEpoch.current
         )
           return;
+        activityMotion.confirm(confirmedActivityId ? 'activity:' + confirmedActivityId : undefined);
         setSelected(l);
         setTimeline(a.items);
         setTimelineCursor(a.nextCursor);
@@ -1188,6 +1232,7 @@ export default function App({ onReady }: { onReady: () => void }) {
             setSelected(null);
             setTimeline([]);
           }
+          if (reportTimelineError && !(e instanceof ApiError && [401, 403, 404].includes(e.status))) throw e;
           setError((e as Error).message);
         }
       }
@@ -1223,6 +1268,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     ? leadEmail.items.map(thread => ({ kind: 'email' as const, id: thread.id, date: thread.updatedAt, thread })) : [])]
     .sort((left, right) => (right.date || '').localeCompare(left.date || ''));
 
+  const activityMotion = useFeedMotion(activityEntries.map(entry => entry.id));
   const pendingAutomatic = timeline.some(
     (a) => a.autoReminder?.status === 'Pending',
   );
@@ -1266,7 +1312,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     timelineMoreLock.current = false;
     setTimelineMoreBusy(false);
     setLeadTab(initialTab);
-    if (window.matchMedia('(max-width: 599.99px)').matches)
+    if (window.matchMedia('(width < 600px)').matches)
       window.scrollTo(0, 0);
     setTimeline([]);
     setTimelineCursor(null);
@@ -1312,7 +1358,9 @@ export default function App({ onReady }: { onReady: () => void }) {
   function changeTask(t: Task, action: 'reschedule' | 'complete' | 'reopen', dueAt?: string) {
     setTaskProposedDue(dueAt);
     setFocusedTask(t);
-    setModal(action);
+    // Keep the same form and title mounted through the phone sheet exit.
+    setTaskAction(action);
+    setModal('taskchange');
   }
   const taskDetailTrigger = useRef<HTMLElement>(null);
   async function openTask(t: Task, trigger?: HTMLElement) {
@@ -1369,7 +1417,7 @@ export default function App({ onReady }: { onReady: () => void }) {
         detailEpoch.current++;
         setSelected(null);
         const p = window.location.pathname.slice(1);
-        if ([...navigationPages,'settings'].includes(p))
+        if (navigationPages.includes(p as NavigationPage))
           setPage(p as Page);
       }
     };
@@ -1388,23 +1436,40 @@ export default function App({ onReady }: { onReady: () => void }) {
       setRouteLeadId(null);
     }
   }
-  function go(p: Page) {
+  const settingsNavigation = useRef<((section?: string) => void) | null>(null);
+  function openSettings(section?: 'profile' | 'appearance') {
+    setNavigationOpen(false);
+    if (settingsNavigation.current) {
+      // Use the settings editor's existing unsaved-changes guard.
+      settingsNavigation.current(section);
+      return;
+    }
+    go('settings', section);
+  }
+  function go(p: Page, section?: 'profile' | 'appearance') {
+    if (p === 'leads' && page === 'leads' && routeLeadId) {
+      setNavigationOpen(false);
+      setError('');
+      closeLead();
+      return;
+    }
     if (p === 'notifications') {
       setInboxOpen(true);
-      setMenu(false);
+      setNavigationOpen(false);
       return;
     }
     listEpoch.current++;
     detailEpoch.current++;
     setPage(p);
+    if (p !== page) setTaskSearch('');
     setTaskWindow(null);
     selectedIdRef.current = undefined;
     setRouteLeadId(null);
     setSelected(null);
-    setMenu(false);
+    setNavigationOpen(false);
     setError('');
     setNextCursor(null);
-    window.history.pushState({}, '', `/${p}`);
+    window.history.pushState({}, '', section ? `/settings?section=${section}` : `/${p}`);
     window.scrollTo(0, 0);
   }
   useEffect(() => {
@@ -1414,7 +1479,7 @@ export default function App({ onReady }: { onReady: () => void }) {
         : window.location.pathname.slice(1)
     ) as Page;
     if (
-      [...navigationPages,'settings'].includes(p)
+      navigationPages.includes(p as NavigationPage)
     )
       setPage(p);
   }, []);
@@ -1429,6 +1494,9 @@ export default function App({ onReady }: { onReady: () => void }) {
     }
   }
   async function logout() {
+    setTaskSearch('');
+    setNavigationOpen(false);
+    setModal(null);
     try {
       if (!demo) await revokeThisDevice();
     } catch {
@@ -1440,7 +1508,7 @@ export default function App({ onReady }: { onReady: () => void }) {
       setSelected(null);
       setTimeline([]);
       setGuest(false);
-      setColumnFilters([]);
+      applyLeadFilters(emptyFilters);
       setSession(null);
       demoRef.current = demoData();
       removeStored('sessionStorage', 'salesdrone.import');
@@ -1521,11 +1589,11 @@ export default function App({ onReady }: { onReady: () => void }) {
         (l) =>
           !l.archived &&
           matchesColumnFilters(l, columnFilters) &&
-          (!stage || l.stage === stage) &&
-          (!source || l.source === source) &&
+          (!stage || matchesColumnFilters(l, [{field:'stage',op:'equals',value:stage}])) &&
+          (!source || matchesColumnFilters(l, [{field:'source',op:'equals',value:source}])) &&
           (!assignee || (assignee==='__unassigned__'?!l.assignedToUid:l.assignedToUid===assignee)) &&
           (!search ||
-            (searchField === 'all' ? [l.name, l.company, l.phone, l.email, l.source, l.location, l.zone, l.latestComment, l.comments, l.initialDiscussion, ...Object.values(l.customFields || {}), ...data.activities.filter((row) => row.leadId === l.id && row.type === 'note').map((row) => row.notes)] : [l[searchField]])
+            [l.name, l.company, l.phone, l.email, l.source, l.location, l.zone, l.latestComment, l.comments, l.initialDiscussion, ...Object.values(l.customFields || {}), ...data.activities.filter((row) => row.leadId === l.id && row.type === 'note').map((row) => row.notes)]
               .some((value) => String(value ?? '').toLowerCase().includes(search.toLowerCase()))),
       )
     : data.leads;
@@ -1534,12 +1602,14 @@ export default function App({ onReady }: { onReady: () => void }) {
     : data.leads;
   const leadQueryKey = JSON.stringify([
     session?.identity.uid,
+    session?.member?.version,
+    session?.member?.accessPolicyVersion,
+    session?.member?.scope,
     demo,
     stage,
     source,
     assignee,
     search,
-    searchField,
     columnFilters,
   ]);
   const leadMoreCursor = demo
@@ -1590,9 +1660,21 @@ export default function App({ onReady }: { onReady: () => void }) {
     session?.identity.uid,
     session?.member?.version,
   ]);
-  const visibleTasks = (
+  const accountName = demo ? 'Demo User' : session?.identity.name || 'My profile';
+  const workspaceName = demo ? 'Demo workspace' : preproductionBuild ? 'SalesDrone pre-prod' : 'SalesDrone';
+  const accountRole = compact ? undefined : 'menuitem';
+  const [demoReset, setDemoReset] = useState(0);
+  const tableOwner=session?.identity.uid || 'demo';
+  const tasksTable=useWorkspaceTable('tasks',taskColumns,'title',tableOwner);
+  const loadedTasks = (
     demo ? data.tasks.map((t,i)=>({...t,responsible:{name:i===0?'You':i%2?'Maya Chen':'Alex Morgan'},canManage:true,canEditOwn:i===0,...(t.leadId?{sharedLeadContext:t.leadId}:{})})).filter((t) => t.state === taskFilter) : data.tasks
-  ).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  );
+  const term = page === 'tasks' ? taskSearch.trim().toLowerCase() : '';
+  const visibleTasks = loadedTasks.filter(task => {
+    if (!term) return true;
+    const lead = task.lead || data.leads.find(item => item.id === task.leadId);
+    return [task.title, task.responsible?.name, lead?.name].some(value => value?.toLowerCase().includes(term));
+  }).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   const todayEnd = new Date();
   todayEnd.setHours(23, 59, 59, 999);
   const todayTasks = data.tasks
@@ -1606,6 +1688,20 @@ export default function App({ onReady }: { onReady: () => void }) {
       ...data.leads.map((lead) => lead.source).filter(Boolean),
     ]),
   ];
+  function applyLeadFilters(values: LeadFilterValues) {
+    setSearch(values.search);
+    setStage(values.stage);
+    setSource(values.source);
+    setAssignee(values.assignee);
+    setColumnFilters(values.filters);
+  }
+  const leadFilters = page === 'leads' && <LeadFilters
+    key={[session?.identity.uid,session?.member?.accessPolicyVersion,admin,demo,fieldOptions.version].join(':')}
+    mobile={compactLeads} config={fieldOptions} sources={sourceOptions}
+    assignees={admin || demo ? assignees : undefined}
+    assigneesLoading={assigneesLoading} assigneesError={assigneesError}
+    applied={{search,stage,source,assignee,filters:columnFilters}} onApply={applyLeadFilters}
+  />;
   if (!authReady) return null;
   if (!active) {
     const openDemo = () => {
@@ -1626,7 +1722,7 @@ export default function App({ onReady }: { onReady: () => void }) {
       signIn={<section className="login-card" id="sign-in" aria-labelledby="sign-in-title" tabIndex={-1}>
         <h2 id="sign-in-title">Sign in to SalesDrone</h2>
         <p>Use the Google account approved by your workspace Admin.</p>
-        <button className="button google-button" type="button" disabled={sessionBusy} onClick={() => authAction()}>
+        <button className="button primary google-button" type="button" disabled={sessionBusy} onClick={() => authAction()}>
           {sessionBusy ? <LoaderCircle className="spin" size={18} /> : <GoogleIcon />}
           Continue with Google
         </button>
@@ -1634,7 +1730,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           Having trouble? Use redirect sign-in
         </button>
         <div className="login-divider">or try it with sample data</div>
-        <button className="button demo-button" type="button" onClick={openDemo}>
+        <button className="button tonal demo-button" type="button" onClick={openDemo}>
           Explore the demo <ArrowRight size={16} aria-hidden="true" />
         </button>
         <ErrorMessage error={error} />
@@ -1642,6 +1738,7 @@ export default function App({ onReady }: { onReady: () => void }) {
     />;
   }
   return (
+    <TableOwner.Provider value={tableOwner}><LeadAppearanceProvider key={demo ? 'demo:' + demoReset : tableOwner} owner={tableOwner}>
     <div
       className={'app-shell ' + (sidebarCollapsed ? 'sidebar-collapsed' : '')}
     >
@@ -1652,13 +1749,15 @@ export default function App({ onReady }: { onReady: () => void }) {
       <aside
         className={'sidebar ' + (menu ? 'mobile-open' : '')}
         inert={compact && !menu}
+        aria-label="Workspace navigation"
       >
         <div className="sidebar-brand">
           <Brand />
           <button
             className="icon-button mobile-only"
             aria-label="Close navigation"
-            onClick={() => setMenu(false)}
+            ref={drawerClose}
+            onClick={dismissNavigation}
           >
             <X size={20} />
           </button>
@@ -1667,113 +1766,87 @@ export default function App({ onReady }: { onReady: () => void }) {
           aria-label="Quick navigation"
           title="Quick navigation"
           className="quick-search"
-          onClick={() => setModal('command')}
+          onClick={() => { setNavigationOpen(false); setModal('command'); }}
         >
           <Search size={16} />
           <span>Quick navigation</span>
           <kbd>⌘ K</kbd>
         </button>
         <WorkspaceNavigation page={page} onNavigate={id=>go(id as Page)} admin={!!(admin||demo)} imports={!!importAccess} can={c=>!!can(c)} taskCount={todayTasks.length} unread={inboxHasUnread}/>
-        <div className="sidebar-bottom">
-          {can('tasks:write') ? (
-            <button
-              className="nav-item"
-              aria-label="Set a reminder"
-              title="Set a reminder"
-              onClick={() => {
-                setMenu(false);
-                setModal('task');
-              }}
-            >
-              <Bell size={19} />
-              <span>Set a reminder</span>
+        <div className="sidebar-tools">
+          {can('tasks:write') && (
+            <button type="button" aria-label="Set a reminder" title="Set a reminder"
+              onClick={() => { setNavigationOpen(false); setModal('task'); }}>
+              <Bell size={18} /><span>Set a reminder</span>
             </button>
-          ) : null}
-          <button
-            className="nav-item sidebar-collapse-control desktop-only"
-            aria-label={
-              sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
-            }
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!sidebarCollapsed}
-            onClick={() => {
-              setSidebarCollapsed(!sidebarCollapsed);
-              writeStored(
-                'localStorage',
-                'salesdrone.sidebarCollapsed',
-                String(!sidebarCollapsed),
-              );
-            }}
-          >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen size={19} />
-            ) : (
-              <PanelLeftClose size={19} />
-            )}
-            <span>{sidebarCollapsed ? 'Expand menu' : 'Collapse menu'}</span>
-          </button>
-          <a
-            className="nav-item documentation-link"
-            href="https://theharithsa.github.io/SalesDrone/product.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Documentation"
-            title="Documentation"
-          >
-            <BookOpen size={19} />
-            <span>Documentation</span>
+          )}
+          <a href="https://theharithsa.github.io/SalesDrone/product.html"
+            target="_blank" rel="noopener noreferrer" aria-label="Documentation" title="Documentation">
+            <CircleHelp size={18} /><span>Help &amp; documentation</span>
           </a>
-          <button
-            aria-label="Settings"
-            title="Settings"
-            className={
-              'nav-item ' +
-              (['settings', 'members'].includes(page) ? 'active' : '')
-            }
-            onClick={() => go('settings')}
-          >
-            <Settings size={19} />
-            <span>Settings</span>
+          <button className="sidebar-resize" type="button"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!sidebarCollapsed} onClick={toggleRail}>
+            {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            <span>Collapse sidebar</span>
           </button>
-          <div className="sidebar-profile">
-            <Avatar
-              small
-              name={session?.identity.name || 'Demo User'}
-              photoURL={session?.identity.photoURL}
-            />
-            <div>
-              <strong>
-                {demo
-                  ? 'Demo workspace'
-                  : session?.identity.name?.split(' ')[0]}
-              </strong>
-              <small>{demo ? 'Sample data only' : session?.member?.role}</small>
-            </div>
-            <button
-              className="icon-button"
-              onClick={logout}
-              aria-label="Sign out"
-            >
-              <LogOut size={16} />
-            </button>
-          </div>
-          <small className="sidebar-attribution">
-            by AvinyaTech · Avinya Enterprises · v{APP_VERSION}
-          </small>
         </div>
+        <AccountDock key={compact ? String(menu) : 'desktop'} compact={compact} profile={<>
+          <Avatar small name={accountName} photoURL={session?.identity.photoURL} />
+          <div data-dtrum-mask="" data-dt-mask="">
+            <strong>{accountName}</strong>
+            <small>{workspaceName}</small>
+          </div>
+        </>}>
+          <button className="account-action account-identity" type="button" role={accountRole}
+            aria-label="My profile" onClick={() => openSettings('profile')}>
+            <Avatar small name={accountName} photoURL={session?.identity.photoURL} />
+            <span className="account-lines" data-dtrum-mask="" data-dt-mask="">
+              <strong>{accountName}</strong>
+              <small>{demo ? 'Sample data only' : session?.identity.email}</small>
+            </span>
+            <ChevronRight size={16} />
+          </button>
+          <hr />
+          <div className="account-workspace">
+            <Building2 size={20} />
+            <span className="account-lines"><small>Workspace</small><strong>{workspaceName}</strong></span>
+            <span className="account-role">{demo ? 'Demo' : session?.member?.role}</span>
+          </div>
+          <hr />
+          <button className="account-action" type="button" role={accountRole} aria-label="Appearance"
+            onClick={() => openSettings('appearance')}>
+            <SunMoon size={20} />Appearance<ChevronRight size={16} />
+          </button>
+          <button className="account-action" type="button" role={accountRole} aria-label="Settings"
+            onClick={() => openSettings()}>
+            <Settings size={20} />Settings<ChevronRight size={16} />
+          </button>
+          <hr />
+          <button className="account-action" type="button" role={accountRole} onClick={() => void logout()}>
+            <LogOut size={20} />Sign out
+          </button>
+        </AccountDock>
       </aside>
       {menu ? (
-        <div className="mobile-nav-scrim" onClick={() => setMenu(false)} />
+        <div className="mobile-nav-scrim" onClick={dismissNavigation} />
       ) : null}
       <div className="main-shell" inert={compact && menu}>
         <header className="topbar">
           <div className="breadcrumb">
             <button
               className="icon-button mobile-only"
-              onClick={() => setMenu(true)}
+              onClick={openNavigation}
               aria-label="Open navigation"
             >
               <Menu size={20} />
+            </button>
+            <button className="icon-button desktop-rail-toggle"
+              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-label={sidebarCollapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
+              aria-expanded={!sidebarCollapsed} onClick={toggleRail}>
+              {sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
             </button>
             <span>Workspace</span>
             <ChevronRight size={13} />
@@ -1863,11 +1936,6 @@ export default function App({ onReady }: { onReady: () => void }) {
                 </button>
               }
             />
-            <Avatar
-              name={session?.identity.name || 'Demo User'}
-              photoURL={session?.identity.photoURL}
-              small
-            />
             <ThemeToggle
               appearance={appearance}
               onChange={(next) => void changeTheme(next)}
@@ -1897,6 +1965,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                     demoRef.current.activities,
                   ),
                 );
+                setDemoReset(n => n + 1);
                 notify('Demo reset.');
               }}
             >
@@ -1946,19 +2015,22 @@ export default function App({ onReady }: { onReady: () => void }) {
           <Suspense fallback={<Loading />}>
             {page === 'calendar' && (can('leads:read') ? <CalendarPage
               key={[session?.identity.uid, session?.member?.version, session?.member?.accessPolicyVersion, demo].join(':')}
-              request={request} timezone={timezone} refreshKey={dashboardRefreshKey} onTask={openTask} demo={!!demo}/>
+              request={request} timezone={timezone} refreshKey={dashboardRefreshKey} onTask={openTask}
+              onAddReminder={can('tasks:write') ? () => setModal('task') : undefined} demo={!!demo}/>
               : <div className="page-body"><ErrorMessage error="Calendar requires access to the workspace task list."/></div>)}
             {page === 'companies' && <CompaniesPage
               key={[session?.identity.uid, session?.member?.version, session?.member?.accessPolicyVersion, demo].join(':')}
               request={request} refreshKey={dashboardRefreshKey} hidden={fieldOptions.hiddenFields.includes('company')}
-              demoLeads={demo ? data.leads : undefined}
+              demoLeads={demo ? data.leads : undefined} demoTasks={demo ? data.tasks : undefined}
+              assignees={assignees} viewer={session?.identity.uid} timezone={timezone}
+              hiddenFields={fieldOptions.hiddenFields}
               onLeads={company => {
-                setAssignee(''); setStage(''); setSource(''); setSearch(''); setSearchDraft('');
+                setAssignee(''); setStage(''); setSource(''); setSearch('');
                 setColumnFilters([{ field: 'company', op: 'exact', value: company }]); go('leads');
               }}
               onAdd={can('leads:create') ? company => { setCompanyForNewLead(company); setModal('lead'); } : undefined}
             />}
-            {page==='team' ? (admin||demo ? <TeamPage key={(session?.identity.uid||'demo')+':'+session?.member?.version+':'+session?.member?.accessPolicyVersion} request={request} demo={!!demo} onLeads={id=>{setAssignee(id);setStage('');setSource('');setSearch('');setSearchDraft('');setColumnFilters([]);go('leads');}}/> : <div className="page-body"><ErrorMessage error="Team insights are available to workspace administrators."/></div>) : null}
+            {page==='team' ? (admin||demo ? <TeamPage key={(session?.identity.uid||'demo')+':'+session?.member?.version+':'+session?.member?.accessPolicyVersion} request={request} demo={!!demo} onLeads={id=>{setAssignee(id);setStage('');setSource('');setSearch('');setColumnFilters([]);go('leads');}}/> : <div className="page-body"><ErrorMessage error="Team insights are available to workspace administrators."/></div>) : null}
 
             {page === 'today' ? (
               <DashboardPage
@@ -1985,7 +2057,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                   setSession(current=>current && current.identity.uid===owner?{...current,preferences:{...current.preferences,dashboardField:value}}:current);
                 }}
                 onCategory={(field,value,empty)=>{
-                  setStage('');setSource('');setSearch('');setSearchDraft('');
+                  setAssignee('');setStage('');setSource('');setSearch('');
                   setColumnFilters([{field,op:empty?'empty':'equals',value:empty?'':value}]);go('leads');
                 }}
                 stageOrder={fieldOptions.values.stage}
@@ -1993,7 +2065,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                   setStage(value);
                   setSource('');
                   setSearch('');
-                  setSearchDraft('');
+                  setAssignee('');
                   setColumnFilters([]);
                   go('leads');
                 }}
@@ -2103,7 +2175,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                                     ...(stage ? { stage } : {}),
                                     ...(source ? { source } : {}),
                                     ...(search
-                                      ? { search, field: searchField }
+                                      ? { search, field: 'all' }
                                       : {}),
                                   }}
                                   demo={demo}
@@ -2141,32 +2213,10 @@ export default function App({ onReady }: { onReady: () => void }) {
                         ) : null}
                         {compactLeads ? (
                           <>
-                            <MobileLeadFilters
-                              key={session?.identity.uid || 'demo'}
-                              config={fieldOptions}
-                              sources={sourceOptions}
-                              assignees={admin || demo ? assignees : undefined}
-                              assigneesLoading={assigneesLoading}
-                              assigneesError={assigneesError}
-                              applied={{
-                                searchField,
-                                stage,
-                                source,
-                                assignee,
-                                filters: columnFilters,
-                              }}
-                              onApply={(values) => {
-                                setSearchField(values.searchField);
-                                setStage(values.stage);
-                                setSource(values.source);
-                                setAssignee(values.assignee || '');
-                                setColumnFilters(values.filters);
-                              }}
-                            />
+                            {leadFilters}
                             <MobileLeadSearch
                               value={search}
                               onApply={(value) => {
-                                setSearchDraft(value);
                                 setSearch(value);
                               }}
                             />
@@ -2175,150 +2225,18 @@ export default function App({ onReady }: { onReady: () => void }) {
                       </div>
                     }
                   />
-                  <div className="lead-search-row">
-                    <form
-                      className="search-field"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        setSearch(searchDraft);
-                      }}
-                    >
-                      <Search size={17} />
-                      <input
-                        aria-label="Search leads"
-                        placeholder="Search leads and comments…"
-                        value={searchDraft}
-                        onChange={(e) => {
-                          setSearchDraft(e.target.value);
-                          if (!e.target.value) setSearch('');
-                        }}
-                      />
-                      <button
-                        type="submit"
-                        className="search-submit"
-                        aria-label="Run search"
-                      >
-                        <ArrowRight size={15} />
-                      </button>
-                    </form>
-                  </div>
-                  <details className="lead-filters-disclosure">
-                    <summary>
-                      <Filter size={16} /> Filters
-                      {columnFilters.length || stage || source || assignee ? (
-                        <span className="filter-count">
-                          {columnFilters.length +
-                            Number(!!stage) +
-                            Number(!!source) + Number(!!assignee)}{' '}
-                          active
-                        </span>
-                      ) : null}
-                    </summary>
-                    <div className="lead-filter-sheet">
-                      {admin || demo ? <ErrorMessage error={assigneesError} /> : null}
-                      <div className="leads-toolbar">
-                        {admin || demo ? <AssigneeFilter value={assignee} onChange={setAssignee}
-                          members={assignees} loading={assigneesLoading} /> : null}
-                        <label>
-                          Search field
-                          <select
-                            aria-label="Search field"
-                            value={searchField}
-                            onChange={(e) => setSearchField(e.target.value)}
-                          >
-                            <option value="all">All fields</option>
-                            <option value="name">
-                              {labelFor(fieldOptions, 'name')}
-                            </option>
-                            <option value="company">
-                              {labelFor(fieldOptions, 'company')}
-                            </option>
-                            <option value="phone">
-                              {labelFor(fieldOptions, 'phone')}
-                            </option>
-                            <option value="email">
-                              {labelFor(fieldOptions, 'email')}
-                            </option>
-                            <option value="location">
-                              {labelFor(fieldOptions, 'location')}
-                            </option>
-                            <option value="zone">
-                              {labelFor(fieldOptions, 'zone')}
-                            </option>
-                          </select>
-                        </label>
-                        <label>
-                          {labelFor(fieldOptions, 'stage')}
-                          <select
-                            aria-label="Filter stage"
-                            value={stage}
-                            onChange={(e) => setStage(e.target.value)}
-                          >
-                            <option value="">
-                              All {labelFor(fieldOptions, 'stage').toLowerCase()}
-                            </option>
-                            {withCurrent(
-                              fieldOptions.values.stage,
-                              selected?.stage,
-                            ).map((s) => (
-                              <option key={s}>{s}</option>
-                            ))}
-                          </select>
-                        </label>
-                        <label>
-                          {labelFor(fieldOptions, 'source')}
-                          <select
-                            aria-label="Filter source"
-                            value={source}
-                            onChange={(e) => setSource(e.target.value)}
-                          >
-                            <option value="">
-                              All {labelFor(fieldOptions, 'source').toLowerCase()}
-                            </option>
-                            {sourceOptions.map((s) => (
-                              <option key={s}>{s}</option>
-                            ))}
-                          </select>
-                        </label>
-                      </div>
-                      <LeadFilters
-                        config={fieldOptions}
-                        key={session?.identity.uid || 'demo'}
-                        applied={columnFilters}
-                        onApply={setColumnFilters}
-                      />
-                    </div>
-                  </details>
-                  <div
-                    className="stage-tabs"
-                    role="group"
-                    aria-label="Quick stage filter"
-                  >
-                    {['', ...fieldOptions.values.stage.slice(0, 4)].map((s) => (
-                      <button
-                        key={s}
-                        className={stage === s ? 'active' : ''}
-                        aria-pressed={stage === s}
-                        onClick={() => setStage(s)}
-                      >
-                        {s || 'All leads'}
-                      </button>
-                    ))}
-                  </div>
+                  {!compactLeads && leadFilters}
                   <section className="panel leads-table">
                     {loading && !visibleLeads.length ? (
                       <Loading />
                     ) : visibleLeads.length ? (
-                      <LeadBatchEditor
+                      <WorksheetLeads
+                        assignees={assignees}
                         key={leadQueryKey}
-                        canEdit={!compactLeads && !!can('leads:edit')}
-                        canAssign={!!can('assignments:write')}
                         stageBusy={mutationBusy}
                         onStageChange={can('leads:edit')
                           ? (lead, value) => void leadAction({ stage: value }, lead)
                           : undefined}
-                        request={request}
-                        onDone={() => void load()}
                         config={fieldOptions}
                         scores={leadScores}
                         showScores={canUseIntelligence}
@@ -2326,7 +2244,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                         returnLeadId={routeLeadId ? null : bookReturnLead}
                         onRestoreFocus={clearBookReturnLead}
                         leads={visibleLeads}
-                        selectedId={selected?.id || null}
+                        selectedId={routeLeadId}
                         onSelect={inspectLead}
                       />
                     ) : (
@@ -2384,44 +2302,21 @@ export default function App({ onReady }: { onReady: () => void }) {
                 {routeLeadId && selected ? (
                   <LeadPage
                     toolbar={
-                      <>
-                        <button
-                          className="text-button"
-                          aria-label="Back to leads"
-                          title="Back to leads"
-                          onClick={() => {
-                            closeLead();
-                          }}
-                        >
-                          <ChevronLeft size={16} />
-                          <span className="lead-action-label">
-                            Back to leads
-                          </span>
-                        </button>
-                        {canEmailBeta && can('leads:edit') && selected.email && !selected.doNotContact &&
-                            !selected.needsReview && !selected.archived && (
-                          <button className="button" onClick={() => {
-                            setEmailTarget({ lead: { id: selected.id, name: selected.name || selected.company || 'Unnamed lead', avatarId: selected.avatarId } });
+                      <LeadToolbar
+                        onBack={closeLead}
+                        onEmail={canEmailBeta && can('leads:edit') && selected.email && !selected.doNotContact &&
+                          !selected.needsReview && !selected.archived ? () => {
+                            setEmailTarget({ lead: { id: selected.id, name: selected.name || selected.company || 'Unnamed lead', avatarId: selected.avatarId, photoId: selected.photoId } });
                             go('email');
-                          }}><Mail size={16} /> Send email</button>
-                        )}
-                        {can('leads:edit') ? (
-                          <button
-                            className="button detail-edit-button"
-                            aria-label="Edit lead"
-                            title="Edit lead"
-                            onClick={() => setModal('edit')}
-                          >
-                            <Pencil size={16} />
-                            <span className="lead-action-label">Edit lead</span>
-                          </button>
-                        ) : null}
-                      </>
+                          } : undefined}
+                        onEdit={can('leads:edit') ? () => setModal('edit') : undefined}
+                      />
                     }
                     identity={
                       <div className="detail-profile">
                         <LeadAvatarEditor key={selected.id} lead={selected}
                           editable={!!can('leads:edit') && !selected.archived}
+                          upload={{ demo, request, onPhotoChanged: () => void refresh() }}
                           onSave={change => saveLeadAvatar(selected, change)} />
                         <h1>
                           <LeadName name={selected.name} detail />
@@ -2565,7 +2460,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                                   </div>
                                 ))}
                               {!fieldOptions.hiddenFields.includes('email') ? (
-                                <div>
+                                <div className="lead-email-field">
                                   <dt>
                                     {labelFor(fieldOptions, 'email', 'Email')}
                                   </dt>
@@ -2628,7 +2523,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                               {can('activities:write') ? (
                                 <>
                                   <button
-                                    className="button"
+                                    className="button primary"
                                     disabled={
                                       selected.doNotContact ||
                                       selected.needsReview ||
@@ -2642,14 +2537,15 @@ export default function App({ onReady }: { onReady: () => void }) {
                               ) : null}
                               {can('tasks:write') ? (
                                 <button
-                                  className="button"
+                                  className="button tonal"
                                   onClick={() => setModal('task')}
                                 >
                                   <Bell size={16} /> Remind me
                                 </button>
                               ) : null}
                             </div>
-                            <div
+                            <SelectionStrip
+                              value={leadTab}
                               className="lead-work-tabs"
                               role="tablist"
                               aria-label="Lead workspace"
@@ -2703,9 +2599,10 @@ export default function App({ onReady }: { onReady: () => void }) {
                                     reviewActivities(timeline).length > 0)
                                     ? ' •'
                                     : ''}
+                                  <span className="selection-ink" aria-hidden="true" />
                                 </button>
                               ))}
-                            </div>
+                            </SelectionStrip>
                           </>
                         ) : null}
                         <div
@@ -2762,7 +2659,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                                 leadId={selected.id}
                                 version={selected.version}
                                 request={request}
-                                onSaved={refresh}
+                                onSaved={id => refresh(id, true)}
                                 disabled={detailBusy}
                               />
                             </div>
@@ -2803,6 +2700,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                               ) : activityEntries.length ? (
                                 <ol
                                   className={showCombinedTimeline ? 'timeline combined-lead-timeline' : 'timeline'}
+                                  ref={activityMotion.list}
                                   aria-label="Lead activity"
                                   key={leadTab}
                                 >
@@ -2998,11 +2896,13 @@ export default function App({ onReady }: { onReady: () => void }) {
                           ) : null}
                           {routeLeadId && leadTab === 'files' ? (
                             <LeadFiles
-                              key={'files:' + selected.id}
+                              key={'files:' + selected.id + ':' + selected.photoId}
+                              photoId={selected.photoId}
+                              onPhotoChanged={()=>void refresh()}
                               leadId={selected.id}
                               request={request}
                               demo={demo}
-                              canEdit={!!can('leads:edit')}
+                              canEdit={!!can('leads:edit') && !selected.archived}
                             />
                           ) : null}
                           {routeLeadId && leadTab === 'tasks' ? (
@@ -3023,75 +2923,6 @@ export default function App({ onReady }: { onReady: () => void }) {
                         </div>
                       </div>),
                     }} />
-                    <div className="lead-detail-controls">
-                      {can('leads:edit') ? (
-                        <div className="detail-section detail-admin-actions">
-                          {selected.needsReview ? (
-                            <button
-                              className="button"
-                              type="button"
-                              disabled={mutationBusy || detailBusy}
-                              onClick={() =>
-                                void leadAction({ needsReview: false })
-                              }
-                            >
-                              Clear contact review
-                            </button>
-                          ) : null}
-                          <button
-                            className="button lead-contact-action"
-                            type="button"
-                            disabled={mutationBusy || detailBusy}
-                            onClick={() => {
-                              if (selected.doNotContact)
-                                void leadAction({
-                                  doNotContact: false,
-                                  suppressionReason: '',
-                                });
-                              else {
-                                const reason = window.prompt(
-                                  'Reason for marking do not contact:',
-                                );
-                                if (reason?.trim())
-                                  void leadAction({
-                                    doNotContact: true,
-                                    suppressionReason: reason.trim(),
-                                  });
-                              }
-                            }}
-                          >
-                            <Ban size={18} aria-hidden="true" />
-                            {selected.doNotContact
-                              ? 'Remove do-not-contact flag'
-                              : 'Mark as do not contact'}
-                          </button>
-                          <button
-                            className="button lead-archive-action"
-                            type="button"
-                            disabled={mutationBusy || detailBusy}
-                            onClick={async () => {
-                              try {
-                                await request(
-                                  '/leads/' + selected.id + '/archive',
-                                  'POST',
-                                  { expectedVersion: selected.version },
-                                );
-                                closeLead();
-                                await loadRef.current();
-                                notify(
-                                  'Lead archived. Pending outreach was cancelled.',
-                                );
-                              } catch (e) {
-                                setError((e as Error).message);
-                              }
-                            }}
-                          >
-                            <Archive size={18} aria-hidden="true" /> Archive
-                            lead
-                          </button>
-                        </div>
-                      ) : null}
-                    </div>
                   </LeadPage>
                 ) : null}
               </div>
@@ -3101,8 +2932,13 @@ export default function App({ onReady }: { onReady: () => void }) {
                 <WorkspacePageHeader
                   title="Tasks"
                   description="Track shared lead work and your private reminders."
-                  actions={
-                    can('tasks:write') ? (
+                  actions={<>
+                    {can('leads:read') && (
+                      <button className="button task-calendar-link" onClick={() => go('calendar')}>
+                        <CalendarDays size={16} aria-hidden="true" /> Calendar
+                      </button>
+                    )}
+                    {can('tasks:write') ? (
                       <button
                         className="button primary task-create-button"
                         aria-label="Add reminder"
@@ -3115,47 +2951,37 @@ export default function App({ onReady }: { onReady: () => void }) {
                         </span>
                         <span className="task-create-label-mobile">New</span>
                       </button>
-                    ) : null
-                  }
+                    ) : null}
+                  </>}
                 />
+                <SelectionStrip value={taskFilter} className="task-state-tabs" role="group" aria-label="Task status">
+                  {['Pending', 'Completed', 'Cancelled'].map(state => (
+                    <button key={state} type="button" aria-pressed={state === taskFilter}
+                      onClick={() => setTaskFilter(state)}>
+                      {state}<span className="selection-ink" aria-hidden="true" />
+                    </button>
+                  ))}
+                </SelectionStrip>
                 <div className="task-list-toolbar">
-                  <div
-                    className="stage-tabs task-status-tabs"
-                    role="group"
-                    aria-label="Task status"
-                  >
-                    {['Pending', 'Completed', 'Cancelled'].map((s) => (
-                      <button
-                        key={s}
-                        aria-pressed={taskFilter === s}
-                        onClick={() => setTaskFilter(s)}
-                        className={taskFilter === s ? 'active' : ''}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                  <label className="task-status-picker">
-                    <span className="sr-only">Task status</span>
-                    <select
-                      aria-label="Task status"
-                      value={taskFilter}
-                      onChange={(event) => setTaskFilter(event.target.value)}
-                    >
-                      {['Pending', 'Completed', 'Cancelled'].map((s) => (
-                        <option key={s}>{s}</option>
-                      ))}
-                    </select>
+                  <label className="task-search" data-dt-mask="" data-dtrum-mask="">
+                    <Search size={16} aria-hidden="true" />
+                    <input type="search" value={taskSearch} onChange={event => setTaskSearch(event.target.value)}
+                      aria-label="Search loaded tasks" placeholder="Search loaded tasks by title, lead or responsible person" />
                   </label>
+                  <TableFilter label="Task status" placeholder="Change status…" requiredChoice
+                    fields={[{ id:'state', label:'Status', operators:['equals'], restricted:true, unique:true,
+                      choices:choices(['Pending','Completed','Cancelled']) }]}
+                    applied={[{field:'state',op:'equals',value:taskFilter}]}
+                    onApply={terms=>setTaskFilter(terms[0].value)} />
                   <span className="task-loaded-count" aria-live="polite">
-                    {visibleTasks.length} loaded
+                    {term ? visibleTasks.length + ' of ' : ''}{loadedTasks.length} loaded
                   </span>
                 </div>
                 <section
                   className="panel tasks-panel"
                   aria-label={`${taskFilter} tasks`}
                 >
-                  <div className="task-list-context">
+                  <div className="table-topline"><div className="task-list-context">
                     <Clock size={14} aria-hidden="true" />
                     <span>Times in {timezone}</span>
                     {taskWindow && taskFilter === 'Completed' && !demo ? <>
@@ -3166,14 +2992,12 @@ export default function App({ onReady }: { onReady: () => void }) {
                       }}>Show all completed tasks</button>
                     </> : null}
                   </div>
-                  <div className="task-list-head" aria-hidden="true">
-                    <span /><span>Task</span><span>Lead</span><span>Responsible</span><span>Due</span><span>Actions</span>
-                  </div>
+                  {tasksTable.toolbar}</div>
                   {loading && !visibleTasks.length ? (
                     <Loading />
                   ) : visibleTasks.length ? (
-                    visibleTasks.map((t) => (
-                      <TaskRow
+                    tasksTable.render(tasksTable.sorted(visibleTasks,(t,key)=>key==='lead'?(t.lead || data.leads.find(l=>l.id===t.leadId))?.name:key==='responsible'?t.responsible?.name:key==='dueAt'?t.dueAt:t.title).map((t) => (
+                      <TaskRow columns={tasksTable.columns}
                         key={t.id}
                         task={t}
                         lead={t.lead || data.leads.find((l) => l.id === t.leadId)}
@@ -3195,9 +3019,11 @@ export default function App({ onReady }: { onReady: () => void }) {
                         canComplete={demo || !!t.canManage}
                         disabled={mutationBusy}
                       />
-                    ))
+                    )))
                   ) : (
-                    <Empty title="A little breathing room.">
+                    term ? <Empty title="No matching tasks on this page." action={
+                      <button className="button" onClick={() => setTaskSearch('')}>Clear search</button>
+                    }>Try another name or task title.</Empty> : <Empty title="A little breathing room.">
                       {nextCursor ? "No accessible tasks in this page. Load more to keep checking." : "Your "+taskFilter.toLowerCase()+" accessible tasks will appear here."}
                     </Empty>
                   )}
@@ -3289,6 +3115,7 @@ export default function App({ onReady }: { onReady: () => void }) {
             ):null}
             {page === 'settings' || page === 'members' ? (
               <SettingsPage
+                navigationRef={settingsNavigation}
                 onOpenLead={inspectLead}
                 onWorkspacePolicyChanged={() => void resolveSession()}
                 initialSection={page === 'members' ? 'access' : undefined}
@@ -3358,14 +3185,14 @@ export default function App({ onReady }: { onReady: () => void }) {
         ))}
         <button
           className={!['today','leads','tasks'].includes(page) ? 'active' : ''}
-          onClick={() => setMenu(true)}
+          onClick={openNavigation}
         >
           <MoreHorizontal size={21} />
           <span>More</span>
         </button>
       </nav>
       {toast ? (
-        <div className="toast" role="status">
+        <div key={toast} className="toast" role="status">
           <span>
             <Check size={14} />
           </span>
@@ -3373,9 +3200,10 @@ export default function App({ onReady }: { onReady: () => void }) {
         </div>
       ) : null}
       <Modal
+        placement="editor"
         open={modal === 'lead' || modal === 'edit'}
         onClose={() => setModal(null)}
-        title={modal === 'edit' ? 'Edit enquiry' : 'New enquiry'}
+        title={modal === 'edit' ? 'Edit lead' : 'New enquiry'}
         description={
           modal === 'edit'
             ? 'Keep contact details and enquiry context up to date.'
@@ -3383,18 +3211,25 @@ export default function App({ onReady }: { onReady: () => void }) {
         }
         wide
       >
-        {modal === 'lead' || modal === 'edit' ? (
-          <>
+        {modal === 'lead' || (modal === 'edit' && selected && can('leads:edit')) ? (
           <LeadForm
+            key={modal === 'edit' ? selected?.id : 'create'}
             config={fieldOptions}
             lead={modal === 'edit' ? selected || undefined : undefined}
             initialCompany={modal === 'lead' && page === 'companies' ? companyForNewLead : undefined}
-            admin={admin}
-            assignment={modal === 'lead' && admin && can('assignments:write') && session ? {
+            admin={admin || (demo && modal === 'edit')}
+            assignment={(admin || (demo && modal === 'edit')) && can('assignments:write') ? {
               members: assignees,
-              creatorUid: session.identity.uid,
+              creatorUid: session?.identity.uid ?? 'demo',
               loading: assigneesLoading,
               error: assigneesError,
+            } : undefined}
+            onArchive={modal === 'edit' ? async (lead) => {
+              await request('/leads/' + lead.id + '/archive', 'POST', { expectedVersion: lead.version });
+              setModal(null);
+              closeLead();
+              await loadRef.current();
+              notify('Lead archived. Pending outreach was cancelled.');
             } : undefined}
             choices={fieldOptions.values}
             onCancel={() => setModal(null)}
@@ -3407,16 +3242,12 @@ export default function App({ onReady }: { onReady: () => void }) {
               );
               notify(
                 modal === 'edit'
-                  ? 'Enquiry updated.'
+                  ? 'Lead updated.'
                   : 'Enquiry created. Ready for its first conversation.',
               );
               await refresh();
             }}
           />
-          {modal === 'edit' && selected && can('assignments:write') ? (
-            <Assignment key={selected.id} lead={selected} request={request} onSaved={refresh} />
-          ) : null}
-          </>
         ) : null}
       </Modal>
       <Modal
@@ -3434,13 +3265,13 @@ export default function App({ onReady }: { onReady: () => void }) {
             canTask={can('tasks:write')}
             onCancel={() => setModal(null)}
             onSave={async (d, k) => {
-              await request(
+              const result = await request(
                 '/leads/' + selected.id + '/activities',
                 'POST',
                 d,
                 k,
               );
-              await refresh();
+              await refresh(result?.activity?.id);
               notify(
                 'Call saved. Any dated follow-up in your comment will be checked in the background.',
               );
@@ -3451,7 +3282,7 @@ export default function App({ onReady }: { onReady: () => void }) {
       <Modal
         open={modal === 'task'}
         onClose={() => setModal(null)}
-        title="Give it a next step."
+        title={selected ? 'Add lead task' : 'Add reminder'}
         description={
           selected
             ? `A reminder for ${selected.name}.`
@@ -3482,7 +3313,7 @@ export default function App({ onReady }: { onReady: () => void }) {
           <NoteForm
             onCancel={() => setModal(null)}
             onSave={async (d, k) => {
-              await request(
+              const result = await request(
                 '/leads/' + selected.id + '/activities',
                 'POST',
                 {
@@ -3492,7 +3323,7 @@ export default function App({ onReady }: { onReady: () => void }) {
                 },
                 k,
               );
-              await refresh();
+              await refresh(result?.activity?.id);
               notify(
                 'Note saved. Any dated follow-up will be checked in the background.',
               );
@@ -3539,21 +3370,22 @@ export default function App({ onReady }: { onReady: () => void }) {
         ) : null}
       </Modal>
       <Modal
-        open={modal === 'reschedule' || modal === 'complete' || modal === 'reopen'}
+        placement="task"
+        open={modal === 'taskchange'}
         onClose={() => setModal(null)}
-        title={modal === 'complete' ? 'Complete task' : modal === 'reopen' ? 'Reopen task' : 'Reschedule task'}
+        title={taskAction === 'complete' ? 'Complete task' : taskAction === 'reopen' ? 'Reopen task' : 'Reschedule task'}
         description={focusedTask?.title}
       >
-        {focusedTask && (modal === 'reschedule' || modal === 'complete' || modal === 'reopen') ? (
+        {focusedTask ? (
           <RescheduleForm
-            action={modal}
+            action={taskAction}
             initialDueAt={taskProposedDue}
             task={focusedTask}
             onCancel={() => setModal(null)}
             onSave={async (d, key) => {
               await request(focusedTask.sharedLeadContext ? '/leads/'+encodeURIComponent(focusedTask.sharedLeadContext)+'/tasks/'+encodeURIComponent(focusedTask.id) : '/tasks/' + focusedTask.id, 'PATCH', d, key);
               await refresh();
-              notify(modal === 'complete' ? 'Task completed.' : modal === 'reopen' ? 'Task reopened.' : 'Reminder rescheduled.');
+              notify(taskAction === 'complete' ? 'Task completed.' : taskAction === 'reopen' ? 'Task reopened.' : 'Reminder rescheduled.');
             }}
           />
         ) : null}
@@ -3682,7 +3514,6 @@ export default function App({ onReady }: { onReady: () => void }) {
         <div className="command-list">
           {[
             ...availableNavigation(!!(admin||demo),!!importAccess,c=>!!can(c)).flatMap(g=>g.items),
-            { id: 'settings', label: 'Settings', icon: Settings },
             ...(admin
               ? [
                   {
@@ -3708,6 +3539,7 @@ export default function App({ onReady }: { onReady: () => void }) {
         </div>
       </Modal>
     </div>
+    </LeadAppearanceProvider></TableOwner.Provider>
   );
 }
 

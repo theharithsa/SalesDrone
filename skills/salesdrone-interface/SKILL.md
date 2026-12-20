@@ -25,7 +25,7 @@ Read [SHARED.md](../SHARED.md), [design system](../../docs/DESIGN-SYSTEM.md) and
 
 ## Primary API ownership
 
-UI uses the owning modules’ versioned API through lib/api.ts. LeadAvatar uses authorized detail and confirmed saves. Staff photos remain separate.
+UI uses the owning modules’ versioned API through lib/api.ts. LeadAvatar prefers photos over icons or initials. Use sans controls with serif or handwritten notes outside Book mode.
 
 ## Data and invariants
 
@@ -34,18 +34,22 @@ Never weaken Google/App Check, membership or scoped file/token access for a prev
 Preserve immutable comments/corrections, reminder privacy, import replay, optimistic
 versions and cancellation epochs. No private records or credentials in screenshots.
 
+Set a 34px logo width and check rail alignment in WebKit.
+
+Anchor desktop menus beside the rail. Use phone sheets. Check [SelectionStrip and motion](references/operations.md#local-design-review-and-verification).
+
 Use Astryx Neutral Figtree by default, with saved font choices and monospace phone identifiers. Book mode and personal font/scale choices must preserve accessible touch targets, focus, Escape and independent scrolling. Breakpoints follow content rather than platform detection. Keep synthetic preview transports isolated from production.
 
 For domain controls, also load [leads](../salesdrone-leads/SKILL.md), [tasks](../salesdrone-tasks-reminders/SKILL.md), [workspace settings](../salesdrone-workspace-settings/SKILL.md) or [Book mode](../salesdrone-book-mode/SKILL.md) as applicable. [Product guide](../salesdrone-product-guide/SKILL.md) owns public captures.
 
-Shared desktop/mobile column filters expose Exact match only for source, stage and active custom dropdowns. Keep Equals available and explain literal case/spacing/Unicode matching. Changing columns resets comparison. Mobile search and filters open from the title with focus return. Align Tasks by panel width.
+Use TableFilter for guided field, operator and value suggestions. Keep drafts local, mask terms, support arrows, Enter and Escape. LeadFilters maps chips to search and scoped API criteria. Phone dialogs restore trigger focus. Align Tasks by panel width.
 
 The workspace uses Astryx Neutral tokens. Import and Email load component CSS on demand. Keep native mapping controls and labelled comment choices with column positions. Popup selects keep one-line labels and bounded pickers. In dialogs use native pickers for Escape and focus, and review opened pickers in a browser.
 
 Transactional emails apply Astryx Neutral spacing and typography with the same
 Open Sans and SalesDrone mark as the public docs. Keep email CSS inline and the
 settings preview sandboxed. Use a measured phone-width preview and verify actual
-inbox fallback separately.
+inbox fallback separately. Run `npm run review:desktop` then `npm run review:mobile` in isolated Chromium for forms, keyboard dismissal and table alignment.
 
 ## Conditional reference
 
@@ -57,7 +61,7 @@ These are tracked follow-ups, not implemented behavior: [#37](https://github.com
 
 Field-dependent dashboard copy must remain readable with 80-character configured labels at narrow widths and larger display scales. Import conflict messages use local focus links to existing controls; do not silently change column mappings or discard their data.
 
-Modal closed selects use appearance:none so control heights and separate labels remain CSS-controlled, including Country code/custom dropdowns. Keep the shared chevron and native open menu; appearance:auto belongs only to the picker pseudo-element. Check label/value separation in actual synthetic dialogs.
+Keep appearance:none and shared chevrons on closed modal selects. Preserve native menus. Align option labels at the start and reserve stage dot and check columns. Test long and legacy stages, keyboard use and display scales.
 
 Lead Hygiene and Lead Assistant are capability-gated navigation destinations with responsive private history/results, explicit loading/stale states and source links. Demo is isolated and disables live scans/AI. The shared ResearchPage marks private content for masking. Keep controls usable at narrow widths and protect async component state across identity/mode changes.
 
@@ -70,16 +74,16 @@ Homepage chapters use deep links, contained previews and an actual-size viewer. 
 
 ResearchPage uses page-body for the same responsive padding/max-width as other workspace pages. Assistant compound answers render one conversational message, with supporting context in a collapsed native details element and independent result controls beneath it. Preserve visible partial/setup warnings and use returned counts only; no additional model call is required for presentation.
 
-Tasks uses components/TaskRow.tsx with matching header/row grid columns, a minimal current lead summary and a direct Reschedule action. A container query stacks the same information below 900px of panel width; review actual row overflow, keyboard Escape and large-text dialogs. Keep pending-only scheduling and link semantics, including opening the full lead page.
+Keep WorkspaceTable identity pinned after Sl. No. Run scripts/review-lead-return.mjs for both Back actions. Test sort, resize, dialog focus, phone overflow and TaskRow actions.
 
 LeadHeaderContext wraps company and masked monospace phone links without changing first-name typography. LeadTaskTab shows shared responsibility and direct Complete task; its card opens existing rescheduling details. Review narrow/large-text/dark layouts and keyboard focus with fictional data.
 
 LeadHeaderContext uses the canonical phone-number utility; mono was undefined in Material styles and inherited the body font. Check computed font-family against mono-font in real browser themes. Main Tasks adds responsibility with shared column geometry and a 1100px panel stacking threshold; preserve link independence, access-gated actions and compact phone layout.
 
-Settings uses a searchable directory with permission-filtered categories, focused pages and draft feedback. WorkspaceNavigation shares the capability-gated sidebar and quick navigation registry. Desktop rows are 36px; phone/coarse targets are at least 48px. Phones and short rails scroll through Settings and account actions as one surface. Keep safe-area padding and all permitted links in collapsed rail mode.
+Settings uses a searchable directory with permission-filtered categories, focused pages and draft feedback. WorkspaceNavigation shares the capability-gated sidebar and quick navigation registry. Use 24/28px desktop actions, 37px rows and 48px phone targets. Keep drawer scrolling, safe areas and all named links on the icon-only rail.
 
-Use LeadPage for every lead at all breakpoints. Comments is the initial activity tab. LeadCardOrder renders Journey, Details and Activity in saved DOM order with a touch grip and keyboard/button equivalents. Card order is personal on the current browser, and reduced motion disables the animated rearrangement. Card controls share the heading row. Lead loading reserves the page shape and qualification and timeline updates fade briefly with reduced-motion support. Stage and assignee are read-only outside Edit enquiry.
+Use LeadPage for every lead at all breakpoints. All opens first. LeadCardOrder renders Journey, Details and Activity in saved DOM order with a touch grip and keyboard/button equivalents. Card order is personal on the current browser, and reduced motion disables the animated rearrangement. Card controls share the heading row. Reserve the page shape. Follow references/operations.md for confirmed activity motion. Gate stage and assignment controls by permission.
 
 Use [workspace structure](../../docs/DESIGN-SYSTEM.md#workspace-structure) to align headings and contextual controls.
 
-Companies uses Workspace navigation and the lead form. Check wrapping, exact-company navigation and prefill on narrow and wide screens.
+Check Companies on phone and desktop. Verify one scroll area under the pre-prod banner on desktop Leads and Companies. Keep the name pinned, flag partial counts and verify prefill and exact-company navigation.

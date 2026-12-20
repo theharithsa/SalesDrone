@@ -94,13 +94,12 @@ export function previewRows(input, allowedStages = STAGES, {stageHidden = false,
       const nonemptyComments = comments.filter((c) => c.notes);
 
       if (
-        !identifiedUpdate && (!Object.hasOwn(r, 'name') ||
-        (!Object.hasOwn(r, 'phone') && !Object.hasOwn(r, 'email')))
+        !identifiedUpdate && !Object.hasOwn(r, 'phone') && !Object.hasOwn(r, 'email')
       )
         throw new AppError(
           400,
           'MAPPING',
-          'Map the Name and Contact No. (or Email) columns before importing',
+          'Map Phone number or Email before importing',
         );
       if (Object.keys(r).length > 20)
         throw new AppError(400, 'COLUMNS', 'A row has too many mapped columns');
@@ -175,6 +174,9 @@ export function previewRows(input, allowedStages = STAGES, {stageHidden = false,
         throw new AppError(400, 'CELL', 'Correct the contact number or enquiry date before updating this lead');
       if (warnings.length) r.needsReview = true;
       if (!String(r.countryCode ?? '').trim()) delete r.countryCode;
+      if (r.countryCode && !/^\+\d{1,3}$/.test(r.countryCode)) throw new AppError(400,'CELL','Country code must be a dialling prefix such as +91.');
+      if (r.email && !z.email().safeParse(r.email).success) throw new AppError(400,'CELL','Email must be a single address such as name@example.com. Clear it if unavailable.');
+      if (r.enquiryDate && !z.iso.date().safeParse(r.enquiryDate).success) throw new AppError(400,'DATE','Enquiry date must be a real date. Use YYYY-MM-DD.');
       const normalized = normalizeLead(r);
       // A partial export omits required creation fields. Only mapped differences are applied.
       if (identifiedUpdate) {

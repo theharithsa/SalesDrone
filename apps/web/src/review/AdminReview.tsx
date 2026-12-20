@@ -14,12 +14,10 @@ import SettingsPage from '../features/SettingsPage';
 import ImportPage from '../features/ImportPage';
 import DashboardPage from '../features/DashboardPage';
 import ImportReviewFixture from './ImportReviewFixture';
-import { Badge, Brand, LeadName, Loading, Modal } from '../components/UI';
+import { Brand, LeadName, Loading, Modal } from '../components/UI';
 import LeadBlade from '../components/LeadBlade';
-import LeadPage from '../components/LeadPage';
-import Assignment from '../components/Assignment';
+import LeadPage, { LeadToolbar } from '../components/LeadPage';
 import LeadScore, { ScoreBadge } from '../components/LeadScore';
-import { ChevronLeft, Pencil } from 'lucide-react';
 import { LeadForm, CallForm, TaskForm } from '../components/Forms';
 import TaskEditForm from '../components/TaskEditForm';
 import { demoData } from '../lib/demo';
@@ -41,6 +39,8 @@ import '../material/base.css';
 import '../material/controls.css';
 import '../material/shell.css';
 import '../material/workspaces.css';
+import '../material/lead-avatars.css';
+import LeadStagePicker from '../components/LeadStagePicker';
 import '../material/dashboard.css';
 import '../material/settings.css';
 import '../material/personalization.css';
@@ -316,13 +316,6 @@ function AdminReview() {
     },
     [config],
   );
-  const headerRequest = useCallback(async (path: string, method = 'GET', body?: any) => {
-    if (path === '/leads/synthetic-header/assignment' && method === 'PATCH') {
-      setHeaderLead((old) => ({ ...old, assignedToUid: body.assignedToUid }));
-      return {};
-    }
-    return request(path, method, body);
-  }, [request]);
   if (new URLSearchParams(window.location.search).get('preview') === 'lead-score') {
     return <main className="page-body" style={{ maxWidth: 700 }}>
       <div className="panel">
@@ -358,10 +351,7 @@ function AdminReview() {
         {overlay && <div className="lead-header-score"><span>Lead score</span><ScoreBadge/></div>}
       </div>
     );
-    const toolbar = <>
-      <button className="text-button" aria-label="Back to leads"><ChevronLeft size={16}/><span className="lead-action-label">Back to leads</span></button>
-      <button className="button detail-edit-button" aria-label="Edit lead"><Pencil size={16}/><span className="lead-action-label">Edit lead</span></button>
-    </>;
+    const toolbar = <LeadToolbar onBack={() => history.back()} onEmail={() => window.location.assign('/design-admin.html?preview=email')} onEdit={() => window.location.assign('/design-admin.html?preview=lead-form-selects')} />;
     return <>
       <div className="review-admin-banner">Fictional lead header · in-memory preview only</div>
       {overlay ? (
@@ -376,14 +366,17 @@ function AdminReview() {
                 {config.values.stage.map(stage=><option key={stage}>{stage}</option>)}
               </select>
             </div>
-            <Assignment compact lead={headerLead} request={headerRequest} onSaved={async()=>{}}/>
+            <div className="lead-assignment-summary"><h3>Assigned to</h3><span>Unassigned</span></div>
           </>}
         ><p className="notice">Synthetic layout preview. No customer records or live API calls.</p></LeadBlade>
       ) : (
         <div className="leads-page">
           <LeadPage toolbar={toolbar} identity={identity} workflow={<>
             <div className="lead-header-score"><span>Lead score</span><ScoreBadge/></div>
-            <div className="detail-section"><h3>Sales stage</h3><Badge stage={headerLead.stage}/></div>
+            <div className="detail-section"><h3>Sales stage</h3>
+              <LeadStagePicker label="Sales stage" stage={headerLead.stage} stages={config.values.stage}
+                busy={false} onChange={stage => setHeaderLead(old => ({...old,stage}))} />
+            </div>
             <div className="lead-assignment-summary"><h3>Assigned to</h3><span>Unassigned</span></div>
           </>}>
             <p className="notice">Synthetic layout preview. No customer records or live API calls.</p>

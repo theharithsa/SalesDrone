@@ -76,7 +76,9 @@ SettingsAuditTransaction snapshots tracked writes and emits durable per-control 
 
 ## Conditional reference
 
-For detailed UI, recovery and integration recipes, read [module recipes](references/maintenance.md) and [observability runbook](references/operations.md) when the affected behavior requires it. Follow current source and the shared contract when older examples differ.
+See [module recipes](references/maintenance.md) for UI and recovery, and the [runbook](references/operations.md) for CI receipts, reconciliation and export validation. Prefer current source and the shared contract.
+
+For Product renames, verify one event and zero physical lead writes. [Check the receipt and Grail separately](../../docs/observability.md#choice-rename-completion) even on green deployments.
 
 ## Known gaps
 
@@ -87,8 +89,6 @@ Lead research reuses HTTP RED, safe Firestore/Gemini dependency spans and worker
 Cloud Run ingress completes HTTP-to-api.forward instrumentation and bounded export before finishing the response. Query synthetic trace IDs and revision metrics separately from deployment probes. Keep proxy rejections operational and exclude raw request URLs.
 
 For source-owned detector policies, offline notebook, weighted rates, `_bucket` p95 and read-only validation, follow [the operator handoff](../../observability/README.md). Never auto-install tenant resources; missing data must not resolve an incident. Regress obs:check and observability-pack.test.ts; use verify-monitoring-inputs.mjs only for labelled synthetic transport proof.
-
-For complete per-suite case receipts, reconciliation and export validation, read [the CI evidence runbook](references/operations.md).
 
 Task reschedules join completion/reopen semantic events with fixed action names and allowlisted facts. Task comments and lead-note search/export values stay out of telemetry. Field layout audits use static control keys. Read-only Team ranges and global search reuse route metrics, traces and logs.
 

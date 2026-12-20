@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { animate } from 'motion/mini';
 import { ArrowRight } from 'lucide-react';
 import { Lead, Entity, displayDate } from '../lib/types';
 import { ErrorMessage, Loading } from './UI';
@@ -65,6 +66,19 @@ export default function LeadJourney({
       setBusy(false);
     }
   }
+  const marker = useRef<HTMLSpanElement>(null);
+  const lastStage = useRef(lead.stage);
+  useLayoutEffect(() => {
+    const changed = lastStage.current !== lead.stage;
+    lastStage.current = lead.stage;
+    const dot = marker.current;
+    if (!changed || !dot?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Highlight only the confirmed destination. Skipped stages may never have been visited.
+    const pulse = animate(dot, { transform: ['scale(1.4)', 'none'] },
+      { duration: 0.24, ease: [0.2, 0, 0, 1] });
+    return () => pulse.cancel();
+  }, [lead.stage]);
+
   const labels = [...new Set([...stages, lead.stage])];
   return (
     <section className="detail-section lead-journey">
@@ -79,7 +93,7 @@ export default function LeadJourney({
             className={label === lead.stage ? 'current-stage' : ''}
             aria-current={label === lead.stage ? 'step' : undefined}
           >
-            <span />
+            <span ref={label === lead.stage ? marker : null} />
             {label}
           </li>
         ))}

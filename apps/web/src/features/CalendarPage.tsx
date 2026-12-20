@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Plus } from 'lucide-react';
 import WorkspacePageHeader from '../components/WorkspacePageHeader';
 import { WorkspaceDateField } from '../components/WorkspaceDateField';
 import { ErrorMessage, Loading, Modal } from '../components/UI';
@@ -9,6 +9,7 @@ import {
   dayInTimezone, formatCalendarDay, moveCalendarDay, type CalendarView,
 } from '../lib/calendar-dates';
 import type { Task } from '../lib/types';
+import { CalendarSubscription } from './CalendarSubscription';
 import './calendar-page.css';
 
 type TaskPage = { items: Task[]; nextCursor: string | null };
@@ -85,10 +86,11 @@ function TimeGrid({ days, events, clock, selected, onDate, onTask }: {
   </div>;
 }
 
-export default function CalendarPage({ request, timezone, refreshKey, onTask, demo }: {
+export default function CalendarPage({ request, timezone, refreshKey, onTask, onAddReminder, demo }: {
   request: ApiClient<TaskPage>;
   timezone: string;
   refreshKey: number;
+  onAddReminder?: () => void;
   onTask: (task: Task, trigger: HTMLButtonElement) => void;
   demo: boolean;
 }) {
@@ -221,6 +223,14 @@ export default function CalendarPage({ request, timezone, refreshKey, onTask, de
           {!month ? <small>{shortDay(date)}</small> : null}
           <span>{Number(date.slice(-2))}</span>
           {count > 0 ? <small className="calendar-day-count">{month ? count : '•'}</small> : null}
+          {month && count > 0 && (
+            <span className="month-tasks" aria-hidden="true" data-dt-mask="" data-dtrum-mask="">
+              {events.get(date)?.slice(0, 2).map(({ task, overdue }) => (
+                <span key={task.id} data-overdue={overdue || undefined}>{task.title}</span>
+              ))}
+              {count > 2 && <small>+{count - 2} more</small>}
+            </span>
+          )}
         </button>;
       })}
     </div>;
@@ -231,11 +241,16 @@ export default function CalendarPage({ request, timezone, refreshKey, onTask, de
   const marker = { day: today, minute: clock[0] * 60 + clock[1] };
   return <section className="page-body calendar-workspace" data-dt-mask>
     <WorkspacePageHeader title="Calendar"
-      actions={<button type="button" className="button calendar-snapshot" onClick={() => void saveSnapshot()}
+      actions={<div className="calendar-links">
+        {onAddReminder && <button type="button" className="button primary calendar-add" onClick={onAddReminder}>
+          <Plus size={16} aria-hidden="true" /> Add reminder
+        </button>}
+        <CalendarSubscription demo={demo}/>
+        <button type="button" className="button calendar-snapshot" onClick={() => void saveSnapshot()}
         disabled={demo || download === 'Preparing calendar…'}
         aria-label="Download .ics" title={demo ? 'Sign in to download your calendar' : 'Download calendar snapshot'}>
         <Download size={17}/> <span>Download .ics</span>
-      </button>}/>
+      </button></div>}/>
     <div role="status" className="calendar-download-status">{download}</div>
     <article className="panel calendar-panel">
       <div className="calendar-toolbar">
@@ -255,7 +270,7 @@ export default function CalendarPage({ request, timezone, refreshKey, onTask, de
         </div>
       </div>
       <div className="calendar-period">
-        <h2 aria-live="polite">{calendarHeading(day, view)}</h2>
+        <h2 aria-live="polite"><span key={calendarHeading(day, view)}>{calendarHeading(day, view)}</span></h2>
         <p>{timezone.replaceAll('_', ' ')}</p>
       </div>
       <div className="calendar-content" onTouchStart={event => {

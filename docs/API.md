@@ -25,6 +25,12 @@ GET /api/v1/companies requires leads:read and applies current lead scope. It ret
 
 POST /api/v1/leads/export includes each row’s id and version. In reviewed import update mode, send these as leadId and leadVersion on the corresponding row. A supplied ID must resolve within current access. Preview compares editable nonblank columns, canonicalizes sales stage names and requires explicit review for differing values on a stale version. Changes after review require a refreshed comparison before commit.
 
+## Edit lead details and assignment together
+
+Contract 1.50.0 adds optional `assignedToUid` to `PATCH /api/v1/leads/{id}`. Include the current `expectedVersion`. Omit the owner to leave it unchanged, pass an active member ID with lead access to reassign, or pass JSON null to unassign. Only Admins with both `leads:edit` and `assignments:write` can supply this field. Personal access tokens require both scopes. A UUID `Idempotency-Key` supports replay of the same assignment edit. The separate assignment route remains available.
+
+The response includes the updated lead. Reassignment cancels pending outreach and notifies the new owner. A missing permission (403), invalid assignee or missing contact restriction reason (400), or stale version or archived assignment (409) rejects the entire edit. Refresh before retrying a version conflict. Archiving remains a separate confirmed POST.
+
 ## Assign a new lead
 
 Send an optional `assignedToUid` in `POST /api/v1/leads`. Omitting it assigns
@@ -55,9 +61,13 @@ native client releases are managed independently.
 Admins can send `renameChoice: { fieldId, from, to }` on the existing
 `PATCH /api/v1/field-options` with the current `expectedVersion` and `values`.
 A successful rename updates matching saved selections, including archived leads.
-The Admin response includes `choiceRename` progress. If `Pending`, recheck
-with GET before submitting another field edit. Duplicate names and unavailable
-choices return 400. Stale versions and pending renames return 409.
+Contract 1.49.0 adds optional `GET /api/v1/companies?view=summary` for signed-in Google members with App Check and `leads:read`. Omit the view for the existing names-only response, including scoped tokens. An invalid view or cursor returns 400. Personal tokens cannot request summaries (403). A hidden company field returns no rows. Search by case-insensitive prefix with `search`.
+
+The limit applies to active leads in scope (default 30, maximum 100). Each row counts leads and pending shared tasks on that page. When `hasMoreLeads` is true, show a lower bound. Follow `nextCursor` with the same view and search. Merge the repeated key once, sum both counts and retain the newest call and associated name. Without calls, keep the first available name. Distinct assignments, including a mix with unassigned leads, set `multipleOwners` and clear the common UID. Restart on access or filter changes. The directory is a live read and pages can change between requests.
+
+Contract 1.48.0 resolves indexed choice keys to current labels on read, including custom multi-selects. Replacing one value in a list also renames that choice. Save removals separately. A completed rename can report zero physical lead rewrites. Earlier pending jobs must drain before editing. Duplicate or invalid values return 400 and stale settings return 409.
+
+File reservations optionally accept `category` (document, billing, kyc or photo). An active photo is referenced by `photoId`. Fetch content through the authenticated lead attachment endpoint. Existing file access and version checks apply.
 
 ## Choose authentication
 
@@ -529,9 +539,25 @@ policy. The renderer is pinned to the queued message for retries.
 
 ## Shared lead avatars
 
-Lead detail and authorized lead-list projections include nullable `avatarId`.
+Lead detail and authorized lead-list projections include nullable `avatarId`. Authorized linked lead summaries can include an optional `photoId`. Read its private attachment through the authenticated content endpoint. The shared photo takes precedence over icon preferences.
 Use `PATCH /api/v1/leads/{id}` with the current `expectedVersion` and an ID from
 `sd-01` through `sd-25`. Null selects the automatic icon. Omission preserves the
 selection. Send a UUID `Idempotency-Key` for replay and reconcile uncertain
 responses with a fresh authorized detail read. An archived lead must be restored
 before editing its avatar. See the [shared contract and rollout](LEAD-AVATARS.md).
+
+## Calendar subscription (contract 1.47.0, pre-production only)
+
+GET /api/v1/calendar/subscription returns enabled, active and version (initially 0).
+POST the action create, rotate or revoke and expectedVersion to that path with a
+UUID Idempotency-Key. Both require Google sign-in, App Check and active leads:read.
+Conflicts return 409. Only the initial successful creation or rotation returns
+a private url. Read status after a lost response and replace a lost link.
+Status and replay never reveal the URL. Revoke remains available while paused.
+
+Providers use GET or HEAD on the issued HTTPS URL with no extra credentials.
+No queries, request bodies or writes. The direct pre-production ingress strips
+the path credential and forwards a proof to the fixed calendar feed handler.
+Expect 200 text/calendar (including an empty calendar), 304 for a matching
+ETag after fresh access checks, 404 for unavailable links, 413 above the snapshot
+limit or 429 on throttling. The snapshot window and event privacy rules apply.

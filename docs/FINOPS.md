@@ -2,7 +2,9 @@
 
 ## Companies and workbook edits
 
-The directory reuses the lead company-name index. Opening it requests 30 projected lead records plus one lookahead, with a 100-row request ceiling before lookahead. A cursor seeks past the last company's key even if many leads belong to it. Search submits explicitly, and the first unfiltered page uses the member's 15-second in-memory read cache. Directory reads create zero documents and require no backfill. A reviewed workbook row with an exported ID uses one scoped lead lookup to identify its target. Changed contact keys and the comparison baseline are read separately. The emulator exercises the database query and staged update. Billed index reads and live usage depend on traffic.
+The directory reuses the lead company-name index. Opening it requests 30 projected lead records plus one lookahead, with a 100-row request ceiling before lookahead. Names-only cursors skip the last group. Summary cursors continue by lead ID within the group. Search submits explicitly, and the first unfiltered page uses the member's 15-second in-memory read cache. Directory reads create zero documents and require no backfill. A reviewed workbook row with an exported ID uses one scoped lead lookup to identify its target. Changed contact keys and the comparison baseline are read separately. The emulator exercises the database query and staged update. Billed index reads and live usage depend on traffic.
+
+Summaries add one projection of up to 121 pending tasks per batch of up to 30 visible lead IDs. At 121 matches, the service uses indexed counts per company within that batch, with up to four concurrent reads. At most 30 such aggregations are needed on the default page and 100 at maximum size, plus the usual access and settings checks. The 100-lead page reads up to 101 leads and four task projections. Aggregation charges depend on matching index entries. Separate search and continuation requests bypass the tab cache. No polling or per-row browser calls are added.
 
 ## Baseline and attribution
 
@@ -152,3 +154,29 @@ policy reads. One aggregate document per member retains up to 98 daily counts
 and historical streak totals. No new listener, scheduled job, index or
 backfill. Measure actual reads and transaction retries in pre-prod before
 promoting v2.19.0.
+
+### Calendar feed budget
+
+Per refresh, budget one lookup for an unknown well-formed link. Valid links
+read the gate, owner, membership and policy plus the existing indexed 30-day
+query (101 candidate limit, at most 100 distinct leads). A 304 saves bytes,
+not database reads. No fetch writes, scheduler or new worker. A shared limit
+of 60 requests per minute per API instance bounds bursts. Measure actual
+provider refresh intervals and reads before production approval.
+
+## Workspace tables and lead data
+
+The choice dictionary adds a settings read to independent choice-backed queries. Transactions share a snapshot. The tables only request another page near their last row. Photo downloads start on visibility and use private file reads. One authenticated content request starts per visible mounted photo, up to 128 KiB each. Toggling illustrations does not repeat that request. Shared summaries reuse authorized rows. Initials need no network reads. Previewing the crop is local. Saving uses the existing reservation and content requests followed by a workspace refresh.
+
+Table filter suggestions use the field catalog, permitted member directory and
+source values already in memory. Typing, arrow navigation and editing a draft
+add zero backend reads and writes. Apply uses the existing paged list request.
+Global search can still scan up to ten sparse pages before the next continuation.
+
+Serial numbers and Back navigation use the mounted worksheet with no new API
+requests for positioning. An existing detail refresh after an edit or revision
+revalidates the loaded results instead of truncating them to the first 30.
+It can request up to 100 results per call and stops at the previous result
+count or request budget. For example, refreshing 144 loaded leads takes two
+requests on a dense list. Sparse queries can return fewer matches and retain
+a continuation. No new polling, persistent storage or writes are required.

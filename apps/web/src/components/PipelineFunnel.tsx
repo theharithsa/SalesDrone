@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ArrowUpRight, GitBranch } from 'lucide-react';
 type StageCount = { label: string; value: number };
 export function funnelStages(counts: StageCount[], order: string[]) {
@@ -45,11 +45,6 @@ export default function PipelineFunnel({
             role="listitem"
             key={'key' in s ? String(s.key) : s.label}
             className="funnel-stage"
-            style={
-              {
-                '--stage-delay': `${Math.min(i, 8) * 30}ms`,
-              } as React.CSSProperties
-            }
           >
             <span className="funnel-stage-index">
               {String(i + 1).padStart(2, '0')}
@@ -63,12 +58,7 @@ export default function PipelineFunnel({
               <span className="funnel-volume">
                 <span
                   className="funnel-bar"
-                  style={
-                    {
-                      width: `${(s.value / max) * 100}%`,
-                      '--stage-color': `hsl(${209 - i * 4} 64% ${42 + Math.min(i, 8) * 3}%)`,
-                    } as React.CSSProperties
-                  }
+                  style={{ '--stage-share': s.value / max } as CSSProperties}
                 />
               </span>
               <span className="funnel-count">

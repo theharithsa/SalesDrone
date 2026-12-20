@@ -18,7 +18,7 @@ async function fixture(t, handler) {
     if (handler) return handler(req, res, body);
     res.setHeader('Content-Type', 'application/json'); res.end('{"ok":true}');
   }).listen(0, '127.0.0.1'); await once(upstream, 'listening');
-  const gateway = createGateway({ upstream: `http://127.0.0.1:${upstream.address().port}`, allowLocalTest: true, version: '2.6.1', commit: 'synthetic', log: x => logs.push(x), timeoutMs: 1000 }).listen(0, '127.0.0.1'); await once(gateway, 'listening');
+  const gateway = createGateway({ calendarPreprod:true, upstream: `http://127.0.0.1:${upstream.address().port}`, allowLocalTest: true, version: '2.6.1', commit: 'synthetic', log: x => logs.push(x), timeoutMs: 1000 }).listen(0, '127.0.0.1'); await once(gateway, 'listening');
   t.after(() => { gateway.closeAllConnections(); gateway.close(); upstream.closeAllConnections(); upstream.close(); });
   return { calls, logs, url: `http://127.0.0.1:${gateway.address().port}` };
 }
@@ -91,8 +91,8 @@ test('unavailable upstream returns a safe envelope without transport details', a
   const r = await fetch(f.url + '/api/v1/leads'); assert.equal(r.status, 502); assert.equal((await r.json()).error.code, 'UPSTREAM_UNAVAILABLE');
 });
 test('fixed origin rejects unsafe configuration and non-api routes', async t => {
-  assert.throws(() => createGateway({ upstream: 'http://example.com' }));
-  assert.throws(() => createGateway({ upstream: 'https://example.com/?target=private' }));
+  assert.throws(() => createGateway({ calendarPreprod:true, upstream: 'http://example.com' }));
+  assert.throws(() => createGateway({ calendarPreprod:true, upstream: 'https://example.com/?target=private' }));
   const f = await fixture(t); const r = await fetch(f.url + '/other'); assert.equal(r.status, 404); assert.equal(f.calls.length, 0);
   const health = await fetch(f.url + HEALTH_PATH); assert.deepEqual(await health.json(), { version: '2.6.1', commit: 'synthetic' });
   assert.deepEqual(await checkIngressIdentity(f.url,{version:'2.6.1',commit:'synthetic'}),{version:'2.6.1',commit:'synthetic'});
@@ -165,4 +165,30 @@ test('the hosted full-size upload can have a longer deadline without weakening a
   const result = await checkIngress(f.url, {version: '2.6.1'}, {largeBodyTimeoutMs: 60000});
   assert.equal(result.length, 5);
   assert.deepEqual(deadlines, [30000, 30000, 30000, 30000, 60000]);
+});
+
+test('private feed removes URL, identity and spoofed headers before forwarding',async t=>{
+  const {calls,logs,url}=await fixture(t,(_req,res)=>{
+    res.setHeader('x-request-id','internal-only');
+    res.end('ok');
+  });
+  const secret='q'.repeat(43);
+  const target=url+'/api/v1/calendar/feed/'+secret+'.ics';
+  const headers={authorization:'Bearer synthetic','x-sdr-calendar-proof':'bogus','x-sdr-calendar-probe':'empty','if-none-match':secret};
+  for(const method of ['GET','HEAD']) {
+    const response = await fetch(target,{method,headers});
+    assert.equal(response.status,200);
+    assert.ok(logs.some(line => JSON.parse(line).requestId === response.headers.get('x-request-id')));
+  }
+  for(const targetUrl of [target+'?other=1',target+'x',url+'/api/v1/calendar/feed',target+'a'.repeat(2000)])
+    assert.equal((await fetch(targetUrl,{headers})).status,404);
+  assert.equal((await fetch(target,{method:'POST'})).status,404);
+  assert.equal(calls.length,2);
+  for(const call of calls){
+    assert.equal(call.url,'/api/v1/calendar/feed');
+    assert.match(call.headers['x-sdr-calendar-proof'],/^[a-f0-9]{64}$/);
+    assert.equal(call.headers.authorization,undefined);
+    assert.equal(call.headers['x-sdr-calendar-probe'],undefined);
+  }
+  assert.ok(!JSON.stringify([calls,logs]).includes(secret));
 });

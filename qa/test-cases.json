@@ -285,6 +285,8 @@
       "module": "salesdrone-interface",
       "ownerSkill": "skills/salesdrone-interface/SKILL.md",
       "automatedTests": [
+        "tests/lead-pagination.test.ts",
+        "scripts/review-lead-return.mjs",
         "tests/dates.test.ts",
         "tests/import-mapping.test.ts",
         "tests/lead-fields.test.ts",
@@ -293,6 +295,16 @@
         "apps/web/test/workflows.test.tsx"
       ],
       "manualCases": [
+        {
+          "id": "LEAD-RETURN-01",
+          "expected": "Sl. No. follows the sorted and filtered order. Open row 43 using touch or keyboard. Both Back actions restore the lead, focus, highlight and scroll offsets. A missing lead never highlights its replacement.",
+          "fixture": "Synthetic demo, phone and desktop in the same tab"
+        },
+        {
+          "id": "INTERFACE-FEEDBACK-01",
+          "expected": "Keyboard focus is immediate, typing keeps editor height stable and posting twice creates one entry. A failed request retains its draft. A failed refresh after success offers reload. Reduced motion skips travel. Phone task sheets keep actions visible and return focus on dismissal. Sales stage labels share one left edge in the table and lead header, including selected and legacy stages. The menu stays on screen at 85% to 125% display scale.",
+          "fixture": "Isolated synthetic guest in Chromium and WebKit, desktop and mobile. Component tests simulate failures."
+        },
         {
           "id": "INTERFACE-01",
           "expected": "At each desktop scale check navigation, overlays, resizing, dialogs and no document overflow.",
@@ -327,6 +339,31 @@
           "id": "INTERFACE-MATERIAL-05",
           "expected": "New enquiry, call, reminder and edit-task forms have labelled outlined fields, required date validation, working keyboard selection, and spaced actions. Custom dropdown popup is tested where base-select is supported; native fallback remains usable elsewhere.",
           "fixture": "development-only fictional admin form preview; no record writes; light/dark/Book and long fields"
+        },
+        {
+          "id": "COMPANY-SUMMARY",
+          "fixture": "Use assigned and all-access members with a split company, mixed owners, a recorded call, archived leads, private reminders and pending shared work.",
+          "expected": "Only active accessible leads and their pending tasks count. Retry the next page and check exact totals, latest caller, mixed ownership and hidden fields. Check mobile scrolling and Add lead."
+        },
+        {
+          "id": "WORKSPACE-MOTION",
+          "fixture": "Run scripts/review-motion.mjs on the isolated demo, then apps/web/test/workspace-motion.test.tsx.",
+          "expected": "Only the active underline moves. Rapid selection, keyboard focus and zoom preserve the final state. Reduced motion skips playback. A saved stage change emphasizes only the destination. Pipeline bars share a baseline and match the counts."
+        },
+        {
+          "id": "DESKTOP-WORKSPACE-LAYOUT",
+          "fixture": "Run scripts/review-desktop.mjs with the isolated Chromium demo at 100% scale.",
+          "expected": "Default Leads, Tasks and Companies tables align without horizontal scrolling at 1280, 1440 and 1680 pixels. Task search filters loaded records and clears. Calendar opens the reminder form. Check 28 px primary actions, search and fields, 24 px compact actions and 12 px descriptions. Verify icons without captions, accessible names, both toggles, reload persistence and a labelled phone drawer. Open the profile beside both desktop rail widths, test outside dismissal and Escape focus return, then check dark mode."
+        },
+        {
+          "id": "MOBILE-ACCOUNT-LEAD-ACTIONS",
+          "fixture": "Synthetic workspace and lead-header admin fixture in scripts/review-mobile.mjs and apps/web/test/lead-toolbar.test.tsx.",
+          "expected": "The bottom sheet spans the phone width. Close, Escape and backdrop taps restore profile focus. Choosing Settings closes the sheet and drawer. Desktop actions open beside either rail width and respect unsaved settings. A permitted Send email action keeps its accessible name and at least 44 pixels of touch area on phones. Desktop shows the label."
+        },
+        {
+          "id": "WORKSPACE-TABLE-FILTERS",
+          "fixture": "Synthetic Leads, Companies and Tasks. Run scripts/review-mobile.mjs and apps/web/test/table-filter.test.tsx.",
+          "expected": "Use arrows and Enter to choose Sales stage = Working and Enquiry source = Website. Check the list stays unchanged until Apply. Remove one condition and then both. On phones confirm Cancel returns focus without submitting. Check company prefixes and a single task status. No lead or task writes."
         },
         {
           "id": "MOBILE-2.0.1-01",
@@ -508,6 +545,7 @@
       "module": "salesdrone-observability",
       "ownerSkill": "skills/salesdrone-observability/SKILL.md",
       "automatedTests": [
+        "functions/test/preprod-product-event.test.js",
         "functions/test/app.test.js",
         "functions/test/observability.test.js",
         "functions/test/telemetry-health.test.js",
@@ -800,9 +838,20 @@
       "automatedTests": [
         "functions/test/bulk-and-files.test.js",
         "functions/test/emulator.integration.js",
+        "apps/web/test/lead-picture.test.tsx",
         "tests/lead-workspace.test.ts"
       ],
       "manualCases": [
+        {
+          "id": "LEAD-EDIT-01",
+          "fixture": "Synthetic lead with an eligible member, pending outreach and an administrative task",
+          "expected": "Edit lead places the owner beside the stage or directly below on phones. One save commits all details. A stale version or invalid owner rejects all edits. Blocking contact requires a reason. Cancelling archive keeps the draft. Confirming archive discards unsaved changes and preserves administrative tasks."
+        },
+        {
+          "id": "LEAD-PICTURE-01",
+          "fixture": "Synthetic lead and PNG in isolated demo",
+          "expected": "Disable illustrations. Click initials, preview a square crop and save. Verify the photo in the header and list with either preference. Files offers only Document, Billing and KYC. Upload an image attachment and verify the portrait is unchanged. Remove the active photo to restore initials when illustrations are off."
+        },
         {
           "id": "ATTACHMENTS-01",
           "fixture": "Fictional text/PDF/image only; guest memory or demo-salesdrone emulator",
@@ -900,7 +949,7 @@
         },
         {
           "id": "NAV-TEAM-01",
-          "expected": "Compact grouped sidebar, collapsed rail, permission gates and Quick navigation keep all allowed modules reachable. A swipe anywhere inside the phone drawer can reach Settings, account controls and attribution using one scroll surface; phone targets retain 48px.",
+          "expected": "The collapsed logo fits its wrapper and aligns with the navigation icons in WebKit and Chromium. Compact grouped sidebar, collapsed rail, permission gates and Quick navigation keep all allowed modules reachable. A swipe anywhere inside the phone drawer can reach Settings, account controls and attribution using one scroll surface; phone targets retain 48px.",
           "fixture": "synthetic demo across phone/tablet/laptop/wide, short windows, themes and large text"
         }
       ]
