@@ -29,6 +29,12 @@ The optional workspace revision on `GET /api/v1/me` is scoped to the current Goo
 An explicit assignee on lead creation requires current Admin membership and
 assignment permission. The API rechecks authorization inside the transaction,
 including on request replay. Ineligible recipients create no record or alert.
+Changing the assignee during a lead edit also requires lead edit access and
+the current lead version. An API token needs both leads:edit and assignments:write.
+The update and reassignment succeed or fail together.
+
+Live calendar subscriptions remain disabled in production. The pre-production
+preview and its private feed use the isolated environment only.
 
 - Google identities must be verified by Firebase Auth; server membership and
   capabilities decide live access. A successful Google login alone grants no data.

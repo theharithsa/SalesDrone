@@ -75,7 +75,7 @@ The initial published-version check retries boundedly for Hosting propagation, u
 
 Explicit human instructions may authorize a single same-version maintenance push. releases/maintenance.json pins the exact prior commit, version, date, instruction and reason; maintenance-policy rejects reuse for a later base. Default releases still require a SemVer advance. github-release verifies descendant status and preserves the original tag/notes instead of overwriting them; commit/run identify the maintenance deployment. The file alone never authorizes another agent to skip versioning.
 
-Verify Pages HTML commit/version stamps and reviewed screenshot hashes, including maintenance releases. Match the Pages announcement to the live commit before checking delivery.
+Check Pages version, commit and screenshot hashes even for maintenance. Match announcements to the live commit. Exclude preview features from email highlights.
 
 Bind each new maintenance authorization to the immediate parent. Keep the original tag. Match the impact plan to the maintenance diff. See [maintenance publication](references/operations.md#same-version-publication).
 

@@ -6,11 +6,11 @@ API contract versions track compatibility independently.
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
 
-## [2.20.0] - 2026-12-18
+## [2.20.0] - 2026-12-20
 
 ### Fixed
 - Sales stage names now line up on the left in the Leads table and lead header. The menu stays on screen at larger display sizes (#376).
-- The pre-production banner no longer pushes the desktop Leads and Companies tables below the viewport (#373).
+- The pre-production banner no longer pushes the desktop Leads and Companies tables below the viewport (#365, #373).
 - The SalesDrone logo stays centered and fully visible when you collapse the sidebar in Safari (#372).
 - The Leads table now numbers each row in the current order. Back to leads and browser Back restore your place and highlight the lead you just opened (#370).
 - Pre-production now checks that renaming a Product updates the displayed label, preserves other selections and sends one synthetic Dynatrace event without rewriting leads (#355).
@@ -30,8 +30,7 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 - Lead actions use a compact envelope on phones. The lead avatar picker opens as a scrollable sheet. Workspace headings, table text and controls follow the Astryx type scale.
 - Build filters in one bar with suggestions, editable conditions and keyboard controls. Combine lead search with fields, filter companies by name prefix and switch task status from the same control.
 - Leads, Companies and Tasks use configurable tables at all widths. The web batch editor and duplicate stage tabs have been removed. Account shortcuts open from the sidebar profile.
-- Lead photos, personal illustration preferences, KYC and billing file categories, shared dropdown labels and phone-first workbook review are available for testing in the release candidate (#349).
-- Pre-production Calendar adds opt-in, read-only subscriptions for personal tasks. Private links can be replaced or revoked. Activation requires URL privacy verification and production remains disabled.
+- Choose Document, Billing or KYC when adding a lead file. Shared dropdown labels follow renamed choices. Import review checks phone numbers and explains which rows need attention (#349).
 
 ## [2.19.0] - 2026-12-18
 

@@ -1,4 +1,14 @@
 {
+  "2.20.0": {
+    "summary": "Return to the lead you just opened, tailor your tables and update a lead in one place.",
+    "emailHighlights": [
+      "Back to leads restores your position and highlights the row you just left. Row numbers follow the current order.",
+      "Use Columns to choose and arrange the fields you see in Leads, Companies and Tasks. Refine the list with the filter bar.",
+      "Open Edit lead for Do not contact and Archive lead. Admins can save a new assignee with other lead changes.",
+      "Select a lead’s photo or initials to change the picture. Upload billing and KYC documents in Files.",
+      "Review spreadsheet matches by phone number before importing. Check row errors and correct the workbook before saving."
+    ]
+  },
   "2.19.0": {
     "summary": "Plan your follow-ups in Calendar and see your own activity streak in Profile.",
     "emailHighlights": [
