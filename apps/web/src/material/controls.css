@@ -1,5 +1,6 @@
 /* Shared filled fields. Native form submission, validation and keyboard behavior
    are preserved. Browsers with customizable select support also use our menu surface. */
+select, select option { text-align: start; }
 select {
   -webkit-appearance: none;
   appearance: none;
@@ -47,6 +48,7 @@ select:disabled {
     font: inherit;
   }
   select option {
+    justify-content: flex-start;
     padding: 12px 16px;
     min-height: max(var(--md-touch-target, 0px), 48px);
     gap: 12px;
@@ -221,4 +223,36 @@ select:disabled {
   .dialog .dialog-heading p { margin-top: 3px; font-size: var(--md-type-caption); line-height: 1.4; }
   .dialog .dialog-heading { margin-bottom: 8px; }
   .dialog .form-footer { margin-top: 12px; }
+}
+
+/* Keep ownership with stage even when the workspace reorders form fields. */
+.dialog .lead-routing {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+  row-gap: 12px;
+}
+.dialog .lead-routing > .material-field { margin: 0; min-width: 0; }
+.dialog .lead-routing > .field-hint { grid-column: 1 / -1; margin: 0; }
+.lead-edit-actions {
+  margin-top: var(--form-section-gap);
+  border-top: 1px solid var(--line);
+}
+.lead-edit-actions > div { padding-block: 14px; }
+.lead-edit-actions > div + div { border-top: 1px solid var(--line); padding-bottom: 0; }
+.dialog .lead-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+}
+.lead-edit-row > span { display: grid; min-width: 0; gap: 3px; }
+.lead-edit-row strong { color: var(--text); font-size: var(--md-type-label); font-weight: 600; }
+.lead-edit-actions .field-hint { margin: 0; overflow-wrap: anywhere; font-weight: 400; }
+.lead-edit-actions .lead-edit-row + :is(.material-field,p) { margin: 12px 0 0; }
+.lead-edit-actions label.lead-edit-row { cursor: pointer; }
+/* The confirmation overlay follows the editor in the portal stack. */
+.dialog[data-placement='editor']:has(.lead-edit-actions) ~ .dialog-overlay {
+  z-index: 61;
 }

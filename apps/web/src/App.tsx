@@ -38,7 +38,6 @@ import {
   tabAfterLeadLoad,
   type LeadWorkspaceTab,
 } from './lib/lead-workspace';
-import Assignment from './components/Assignment';
 import LeadPage, { LeadPageLoading, LeadToolbar } from './components/LeadPage';
 import LeadStagePicker from './components/LeadStagePicker';
 import LeadReportExport from './features/LeadReportExport';
@@ -80,8 +79,6 @@ import {
 } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import {
-  Archive,
-  Ban,
   LayoutDashboard,
   UsersRound,
   ListTodo,
@@ -853,7 +850,15 @@ export default function App({ onReady }: { onReady: () => void }) {
           ...body,
           version: body.expectedVersion + 1,
         };
-        d = { ...d, leads: d.leads.map((l) => (l.id === id ? result : l)) };
+        const cancelOutreach = body.doNotContact === true ||
+          (body.assignedToUid !== undefined && body.assignedToUid !== existing.assignedToUid);
+        d = {
+          ...d,
+          leads: d.leads.map((l) => (l.id === id ? result : l)),
+          tasks: cancelOutreach ? d.tasks.map(t =>
+            t.leadId === id && t.state === 'Pending' && t.kind === 'outreach'
+              ? { ...t, state: 'Cancelled', version: t.version + 1 } : t) : d.tasks,
+        };
       } else if (collection === 'leads' && parts[2] === 'activities') {
         const l = d.leads.find((l) => l.id === id)!;
         const activity = {
@@ -919,6 +924,8 @@ export default function App({ onReady }: { onReady: () => void }) {
         result = { ok: true };
         d = { ...d, tasks: d.tasks.filter((t) => t.id !== id) };
       } else if (collection === 'leads' && parts[2] === 'archive') {
+        if (d.leads.find(l => l.id === id)?.version !== body.expectedVersion)
+          throw new ApiError(409, 'STALE_VERSION', 'This record changed. Refresh before archiving.');
         d = {
           ...d,
           leads: d.leads.map((l) =>
@@ -2916,75 +2923,6 @@ export default function App({ onReady }: { onReady: () => void }) {
                         </div>
                       </div>),
                     }} />
-                    <div className="lead-detail-controls">
-                      {can('leads:edit') ? (
-                        <div className="detail-section detail-admin-actions">
-                          {selected.needsReview ? (
-                            <button
-                              className="button"
-                              type="button"
-                              disabled={mutationBusy || detailBusy}
-                              onClick={() =>
-                                void leadAction({ needsReview: false })
-                              }
-                            >
-                              Clear contact review
-                            </button>
-                          ) : null}
-                          <button
-                            className="button lead-contact-action"
-                            type="button"
-                            disabled={mutationBusy || detailBusy}
-                            onClick={() => {
-                              if (selected.doNotContact)
-                                void leadAction({
-                                  doNotContact: false,
-                                  suppressionReason: '',
-                                });
-                              else {
-                                const reason = window.prompt(
-                                  'Reason for marking do not contact:',
-                                );
-                                if (reason?.trim())
-                                  void leadAction({
-                                    doNotContact: true,
-                                    suppressionReason: reason.trim(),
-                                  });
-                              }
-                            }}
-                          >
-                            <Ban size={18} aria-hidden="true" />
-                            {selected.doNotContact
-                              ? 'Remove do-not-contact flag'
-                              : 'Mark as do not contact'}
-                          </button>
-                          <button
-                            className="button lead-archive-action"
-                            type="button"
-                            disabled={mutationBusy || detailBusy}
-                            onClick={async () => {
-                              try {
-                                await request(
-                                  '/leads/' + selected.id + '/archive',
-                                  'POST',
-                                  { expectedVersion: selected.version },
-                                );
-                                closeLead();
-                                await loadRef.current();
-                                notify(
-                                  'Lead archived. Pending outreach was cancelled.',
-                                );
-                              } catch (e) {
-                                setError((e as Error).message);
-                              }
-                            }}
-                          >
-                            <Archive size={18} aria-hidden="true" /> Archive
-                            lead
-                          </button>
-                        </div>
-                      ) : null}
-                    </div>
                   </LeadPage>
                 ) : null}
               </div>
@@ -3265,7 +3203,7 @@ export default function App({ onReady }: { onReady: () => void }) {
         placement="editor"
         open={modal === 'lead' || modal === 'edit'}
         onClose={() => setModal(null)}
-        title={modal === 'edit' ? 'Edit enquiry' : 'New enquiry'}
+        title={modal === 'edit' ? 'Edit lead' : 'New enquiry'}
         description={
           modal === 'edit'
             ? 'Keep contact details and enquiry context up to date.'
@@ -3273,18 +3211,25 @@ export default function App({ onReady }: { onReady: () => void }) {
         }
         wide
       >
-        {modal === 'lead' || modal === 'edit' ? (
-          <>
+        {modal === 'lead' || (modal === 'edit' && selected && can('leads:edit')) ? (
           <LeadForm
+            key={modal === 'edit' ? selected?.id : 'create'}
             config={fieldOptions}
             lead={modal === 'edit' ? selected || undefined : undefined}
             initialCompany={modal === 'lead' && page === 'companies' ? companyForNewLead : undefined}
-            admin={admin}
-            assignment={modal === 'lead' && admin && can('assignments:write') && session ? {
+            admin={admin || (demo && modal === 'edit')}
+            assignment={(admin || (demo && modal === 'edit')) && can('assignments:write') ? {
               members: assignees,
-              creatorUid: session.identity.uid,
+              creatorUid: session?.identity.uid ?? 'demo',
               loading: assigneesLoading,
               error: assigneesError,
+            } : undefined}
+            onArchive={modal === 'edit' ? async (lead) => {
+              await request('/leads/' + lead.id + '/archive', 'POST', { expectedVersion: lead.version });
+              setModal(null);
+              closeLead();
+              await loadRef.current();
+              notify('Lead archived. Pending outreach was cancelled.');
             } : undefined}
             choices={fieldOptions.values}
             onCancel={() => setModal(null)}
@@ -3297,16 +3242,12 @@ export default function App({ onReady }: { onReady: () => void }) {
               );
               notify(
                 modal === 'edit'
-                  ? 'Enquiry updated.'
+                  ? 'Lead updated.'
                   : 'Enquiry created. Ready for its first conversation.',
               );
               await refresh();
             }}
           />
-          {modal === 'edit' && selected && can('assignments:write') ? (
-            <Assignment key={selected.id} lead={selected} request={request} onSaved={refresh} />
-          ) : null}
-          </>
         ) : null}
       </Modal>
       <Modal

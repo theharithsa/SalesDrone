@@ -1,6 +1,6 @@
 # SalesDrone technical guide
 
-This guide describes the **v2.20.0** candidate and **OpenAPI 1.49.0**. Check the
+This guide describes the **v2.20.0** candidate and **OpenAPI 1.50.0**. Check the
 [published app version](https://salesdrone.in/version.json) and
 [pre-production build](https://sales-drone-avinya-preprod.web.app/version.json)
 separately. SalesDrone by AvinyaTech is part of Avinya Enterprises. The code
@@ -362,5 +362,7 @@ access. The response ETag binds the rendered content and current link. No feed
 is served from a shared cache. See the [activation procedure](observability.md#calendar-link-verification).
 
 ## Workspace tables and lead data
+
+Edit lead reuses the existing admin assignee directory and sends a single versioned PATCH. The transaction checks role, scopes, active membership, target eligibility and contact ownership before committing any field. Only a changed owner advances the assignment revision and queues a new assignment notification when applicable. A simultaneous contact block and owner change share one bounded pending outreach query (101 rows including the overflow check). Unchanged owners require no assignment lookup. The existing committed assignment and suppression events follow the lead diff. Archive runs independently after confirmation.
 
 The store translates choice labels at the read and write boundary. Existing indexed selections retain their original keys. New choices get stable keys in settings/fields.choiceRefs. Query filters use the same dictionary. Rename changes a settings document and its revision. No lead copy job is needed. During rollback, keep a reader that understands keys before accepting further writes.

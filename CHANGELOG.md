@@ -9,14 +9,16 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 ## [2.20.0] - 2026-12-18
 
 ### Fixed
+- Sales stage names now line up on the left in the Leads table and lead header. The menu stays on screen at larger display sizes (#376).
 - The pre-production banner no longer pushes the desktop Leads and Companies tables below the viewport (#373).
 - The SalesDrone logo stays centered and fully visible when you collapse the sidebar in Safari (#372).
 - The Leads table now numbers each row in the current order. Back to leads and browser Back restore your place and highlight the lead you just opened (#370).
 - Pre-production now checks that renaming a Product updates the displayed label, preserves other selections and sends one synthetic Dynatrace event without rewriting leads (#355).
 
 ### Changed
+- Edit lead now saves the assignee and lead details together. Find Do not contact and Archive lead at the end of the editor. Archiving asks for confirmation and discards unsaved edits (#378).
 - Forms use consistent spacing and keep actions steady during saves. Posted comments settle into the timeline once, and task confirmations open at the bottom on phones. Enable reduced motion on your device for instant updates (#373).
-- Select a lead’s picture or initials to upload, preview and save a photo. Turning off **Illustrated lead avatars** now shows initials only where a photo is missing. Existing photos stay visible.
+- Select a lead’s picture or initials to upload, preview and save a photo. Images uploaded through Files stay as attachments and never replace the portrait. Turning off **Illustrated lead avatars** now shows initials only where a photo is missing. Existing photos stay visible.
 - Shared headings, field labels and buttons use a compact sans serif across the website. Serif and handwriting choices stay available for reading and writing. Lead files now have an aligned upload toolbar.
 - Follow the moving underline in lead activity and task status tabs. The journey highlights a newly saved stage, and pipeline bars grow from a common baseline. Reduced motion keeps changes instant.
 - See more leads, companies and tasks at once on desktop. Search tasks beside the status tabs and view recent activity alongside lead details. The phone lead view keeps more room for activity and actions.

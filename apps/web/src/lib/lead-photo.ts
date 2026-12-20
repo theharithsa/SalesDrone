@@ -1,5 +1,5 @@
 // Re-encode the centre square. The original file, filename and EXIF location
-// never leave the browser when the user selects the lead photo category.
+// never leave the browser when saving a portrait from the lead header.
 export async function prepareLeadPhoto(file: File) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
     throw Error('Choose a JPEG, PNG or WebP photo.');

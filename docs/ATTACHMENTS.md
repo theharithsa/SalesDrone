@@ -35,4 +35,4 @@ Binary PUT admission initializes the attachments:write PAT requirement before au
 
 ## Workspace tables and lead data
 
-Choose Document, KYC, Billing or Lead photo in Files. Categories organize files. All categories inherit the lead file access policy. The web client crops photos to a 256 × 256 JPEG. The photo reservation accepts up to 128 KiB. Only a completed upload becomes active. Click the lead picture to preview a crop before saving. Removing the active file restores the icon or initials. Replacing a photo leaves the previous file in Files until separately removed.
+Choose Document, Billing or KYC in Files. Images uploaded there stay as attachments. To add or replace a portrait, select the picture or initials in the lead header. All categories inherit the lead file access policy. The web client crops photos to a 256 × 256 JPEG. The photo reservation accepts up to 128 KiB. Only a completed upload becomes active. Removing the active file restores the icon or initials. Replacing a photo leaves the previous file in Files until separately removed.

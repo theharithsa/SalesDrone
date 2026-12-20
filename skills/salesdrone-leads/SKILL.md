@@ -45,9 +45,9 @@ and the route handler in [app.js](../../functions/src/app.js) when changing an A
 leads, dedupeKeys, requests, leadTransitions, activities, tasks, reminderDeliveries, auditEvents; creation and assignment can enqueue recipient notifications.
 
 - Lead choices resolve centrally. Preserve raw contact input, phone-first import review, existing legacy contacts and explicit duplicate overrides. Manual creation needs phone and date. Name is optional.
-- Keep stage, call outcome, legacy status and disposition distinct. Archive retains records; the scoped Settings archive browser is read-only and restore is not implemented (#4).
-- Use expectedVersion, reauthorize idempotent replays, and preserve contact-key ownership. Admins with assignment permission may assign new leads to an eligible member.
-- Do-not-contact and needsReview suppress outreach, while administrative tasks can remain. Assignment changes invalidate old inference and delivery eligibility. Archive and reassignment currently cancel all pending tasks; outreach-only behavior is an unresolved policy (#15/#21).
+- Keep stage, outcome, legacy status and disposition distinct. Confirm archive separately at the end of Edit lead.
+- Use expectedVersion and reauthorize replays. Edit lead saves details and assignment atomically. Require Admin, leads:edit and assignments:write for owner changes.
+- Block outreach during review. Do not contact requires a reason. Reassignment, suppression and archive cancel pending outreach and preserve administrative tasks.
 - Map LeadFilters chips to server filters with validated custom fields and matching demo semantics. Preserve bounded scans and cursor bindings; do not fetch the whole workspace to filter in the browser.
 
 Archive writes one actor/time-attributed “Lead archived” activity in the same transaction. Repeating an already-archived transition creates no second timeline entry.

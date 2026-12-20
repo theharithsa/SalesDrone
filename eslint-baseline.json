@@ -27,7 +27,6 @@
     "apps/web/src/features/WorkspacePolicySettings.tsx::react-hooks/exhaustive-deps": 1,
     "apps/web/src/features/WorkspacePolicySettings.tsx::jsx-a11y/label-has-associated-control": 2,
     "apps/web/src/App.tsx::@typescript-eslint/no-explicit-any": 13,
-    "apps/web/src/components/Assignment.tsx::@typescript-eslint/no-explicit-any": 2,
     "apps/web/src/components/AutomaticReminder.tsx::@typescript-eslint/no-explicit-any": 2,
     "apps/web/src/components/CustomFieldInputs.tsx::@typescript-eslint/no-explicit-any": 1,
     "apps/web/src/components/Forms.tsx::@typescript-eslint/no-explicit-any": 7,

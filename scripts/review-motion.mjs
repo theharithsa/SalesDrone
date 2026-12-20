@@ -14,6 +14,26 @@ const press = async selector => {
   await js('document.querySelector('+JSON.stringify(selector)+').click()');
   await delay(330);
 };
+async function checkStageMenu(selector) {
+  await js('document.querySelector('+JSON.stringify(selector)+').focus()');
+  for (const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await wait('!!document.querySelector(".lead-stage-options [role=option]")');
+  await delay(200);
+  assert.ok(await js(`(() => {
+    const menu = document.querySelector('.lead-stage-options');
+    const bounds = menu.getBoundingClientRect();
+    const rows = [...menu.querySelectorAll('[role=option]')];
+    const starts = rows.map(row => {
+      const label = document.createRange();
+      label.selectNodeContents(row.firstElementChild);
+      return label.getBoundingClientRect().left;
+    });
+    return rows.length > 1 && rows.some(row => row.dataset.state === 'checked')
+      && Math.max(...starts) - Math.min(...starts) < 1
+      && rows.every(row => row.scrollWidth <= row.clientWidth + 1)
+      && bounds.left >= 0 && bounds.right <= innerWidth;
+  })()`), 'Keep stage labels aligned with the selected row and the menu on screen');
+}
 async function postDemoComment(reduced) {
   assert.ok(await js('!!document.querySelector(".demo-banner")'));
   await wait('!!document.querySelector("#lead-inline-comment")');
@@ -81,6 +101,9 @@ try {
   await preference('reduce');
   await select('.task-state-tabs button:first-child', false, true);
   await press('.sidebar [aria-label="Leads"]');
+  await checkStageMenu('.workspace-table .lead-stage-trigger');
+  for (const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await wait('!document.querySelector(".lead-stage-options")');
   await press('.worksheet-name-button');
   await wait('!!document.querySelector(".lead-work-tabs [aria-selected=true]")');
   await postDemoComment(true);
@@ -93,9 +116,7 @@ try {
   await delay(240);
   // Change only a guest record and observe the real stage picker and refreshed lead.
   assert.ok(await js('!!document.querySelector(".demo-banner")'));
-  await js('document.querySelector(".full-lead-page .lead-stage-trigger").focus()');
-  for (const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-  await wait('!!document.querySelector(".lead-stage-options [role=option]")');
+  await checkStageMenu('.full-lead-page .lead-stage-trigger');
   const updated = await js(`(async () => {
     const current = document.querySelector('.current-stage').textContent;
     const choice = [...document.querySelectorAll('.lead-stage-options [role=option]')]

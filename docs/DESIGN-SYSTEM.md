@@ -71,6 +71,8 @@ Use [Motion Mini](https://motion.dev/docs/animate) on the selected underline in 
 
 ### Workspace feedback
 
+Align dropdown labels to the start. In the Sales stage picker, reserve space for the colour dot on desktop and the checkmark on the right. Keep the text in place as the selection changes. Test the menu near screen edges at 85% and 125% display scale.
+
 On desktop, reserve a grid row for the actual height of the pre-production notice above Leads and Companies. Only the table should scroll vertically when the rows exceed the available space. Check the banner at both one and two lines.
 
 Use the shared rules in `material/motion.css`. Keep labels 4px from their controls, a 12px row gap, 16px from a dialog heading to the first field and 20px on phones or 24px on desktop before grouped actions. Keep touch targets and text scale independent of those gaps.

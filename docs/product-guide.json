@@ -194,11 +194,12 @@
     },
     {
       "id": "lead-workspace",
+      "screenshot": "edit-lead-demo.jpg",
       "title": "Full lead page and activity tabs",
       "audience": "Members who can read the lead",
       "steps": [
         "Select a lead from the list to open its full page on desktop or mobile. The URL is /leads/{leadId}. Bookmarks require current workspace access.",
-        "Tap the current sales stage in the lead header, then choose a stage from the dropdown. A checkmark identifies the active stage. Use Edit lead to change the assignee when your permissions allow it.",
+        "Select the current sales stage in the Leads table or lead header to open the menu. A checkmark on the right shows the active stage. Choose another stage to update the lead. Use Edit lead to change the assignee when your permissions allow it.",
         "Read the horizontal journey. Expand Recorded stage changes for actual recorded transitions. Open Details & qualification when you need the full enquiry context.",
         "All opens first with comments, logged calls, lead-linked reminders and tasks together. Choose Comments for notes and imported discussion comments, Calls for call entries only, Tasks for shared lead work, or Review for issues needing attention. All and Comments include the inline Write a comment field. Arrow keys move between tabs; Home/End select the first/last tab. The card grip and move buttons save your Journey, Details and Activity order in this browser.",
         "Use Back to leads to return to the list. Filters remain available during the current session; a shared link still requires sign-in and current permission."
@@ -208,7 +209,9 @@
         "Tasks for this lead is shared with everyone who can read the lead. Each task shows its responsible member. Lead editors add a comment when completing or rescheduling Pending work. They can reopen Completed work with a comment and a future due time. Status filtering and Load more tasks remain available. Personal reminders and notification delivery remain private; shared editors cannot retitle, delete or reassign another recipient’s task.",
         "Review shows contact review/suppression information and automatic follow-ups with Pending, Failed or NeedsReview state in the loaded activity. It is not an approval queue for every company operation. Load earlier activity to inspect older entries; an empty loaded page does not prove all historical work is reviewed. Use the existing reminder card to set a date, retry or dismiss when allowed.",
         "The full-page identity header reads first and last names horizontally. Long names wrap naturally, with company below and the stage control moving below the name in narrow containers.",
-        "Lead actions at the bottom use full-size buttons. Mark as do not contact pauses eligible outreach; Archive lead archives the record. Neither label means permanent deletion. Buttons wrap on narrow screens, retain keyboard focus and follow the existing permission/loading checks.",
+        "Under Edit lead, admins with assignment access can choose Assigned to beside Sales stage. Choose Unassigned to remove the owner. Save changes updates all fields together. Changing the owner cancels pending outreach tasks.",
+        "At the end of Edit lead, turn on Do not contact, enter the reason and select Save changes. Turning it off allows outreach again. Cancelled tasks stay cancelled.",
+        "To archive a lead, open Edit lead, scroll to Archive lead and choose Archive. Confirm to remove the lead from active lists and cancel pending outreach. This discards unsaved edits. Choose Keep lead to return to your draft. Restore the record in Settings under Archived leads.",
         "Mobile typography uses a 28px page-title role, 22px lead identity, 17px body/form text and 15px supporting text at default browser settings. Existing font families are retained. Stage/assignment controls reflow to available width and the journey scrolls horizontally, without widening the document. Browser text preferences and zoom may change the visual sizes.",
         "Log call and Remind me appear once above the tabs. Expanding Details & qualification shows a single labelled Lead information list, including email. Available phone/email links follow contact review and do-not-contact guards.",
         "The lead header groups the person, a small score ring, current sales stage and assignee. It reflows by available content width. The journey is a compact horizontally scrollable path; About this journey and Recorded stage changes expand separately. The ring shows a known score out of 100; a dashed ring means Unscored, which is different from a known zero. Reported risks retain an explicit warning label; a score is not a verified commercial guarantee.",
@@ -231,7 +234,7 @@
       "title": "Lead files and attachments",
       "audience": "Lead readers; editors for upload and removal",
       "steps": [
-        "Open a lead, choose Files, then select Document, KYC, Billing or Lead photo under File type. Choose Upload file. Everyone who can read the lead and its files can read every category. Only upload records appropriate for that audience.",
+        "Open a lead, choose Files, then select Document, Billing or KYC under File type. Choose Upload file. Images added here stay as attachments. Everyone who can read the lead and its files can read every category. Only upload records appropriate for that audience.",
         "Wait for upload progress and File uploaded. A failed upload offers Retry upload or Discard pending upload; Cancel upload stops the transfer. Keep the tab open until completion.",
         "Choose Download to save a file to your device. There is no permanent public sharing link. Refresh files retrieves current metadata; Load more files follows the next page.",
         "Choose Remove, then Confirm removal. The file becomes unavailable in SalesDrone immediately. Removal has no in-app restore button; underlying Storage cleanup happens later."
@@ -241,7 +244,7 @@
         "Pending reservations expire after one hour. Cleanup grants an additional hour before deleting expired pending bytes, protecting against late uploads. Explicit removal hides access immediately and waits an hour for physical deletion. Failed cleanup retries.",
         "Existing completed files follow the lead after reassignment. New/current authorized owners may download them; former assigned-only owners lose access. Only the reserving user can finish a pending upload, and assignment changes invalidate it.",
         "Demo uploads stay in page memory and never go to Firebase. Demo photos last until you exit the demo. Other demo attachments clear when you leave Files.",
-        "For a lead photo, select the picture beside the name and choose a JPEG, PNG or WebP. To remove it, open Files and confirm removal of the active lead photo. The lead returns to its illustration or initials. Older uploads remain in Files until removed."
+        "To add or replace a lead photo, select the picture or initials beside the name. Choose Upload photo or Replace photo, select a JPEG, PNG or WebP, check the square preview and choose Save photo. To remove it, open Files and confirm removal of the active lead photo. The lead returns to its illustration or initials. Older uploads remain in Files until removed."
       ],
       "faq": [
         [

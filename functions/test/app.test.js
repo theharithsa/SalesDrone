@@ -993,3 +993,43 @@ test('saved write responses expire exactly at seven days and retired keys cannot
   assert.equal((await s.store.scan(path('leads'))).length, 1);
   await s.call('admin', 'post', '/leads', lead(2), randomUUID()).expect(200);
 });
+
+test('edit lead commits details, assignment and suppression together with one outreach cancellation', async () => {
+  const s = setup();
+  await bootstrap(s);
+  await grant(s, 'sdr');
+  const record = await createLead(s);
+  const url = '/leads/' + record.id;
+  const patch = { expectedVersion: record.version, name: 'Updated contact', assignedToUid: 'sdr' };
+  await s.store.run(tx => {
+    for (const kind of ['outreach', 'administrative']) {
+      tx.set(path('tasks', kind), { id: kind, leadId: record.id, kind, state: 'Pending', version: 1 });
+    }
+  });
+  await s.call('admin', 'patch', url, { ...patch, assignedToUid: 'missing' }).expect(400);
+  await s.call('admin', 'patch', url, { ...patch, doNotContact: true }).expect(400);
+  assert.equal((await s.call('admin', 'get', url)).body.name, record.name);
+  assert.equal((await s.store.get(path('tasks', 'outreach'))).state, 'Pending');
+  const key = randomUUID();
+  const changes = { ...patch, doNotContact: true, suppressionReason: 'Requested by customer' };
+  const saved = (await s.call('admin', 'patch', url, changes, key).expect(200)).body;
+  assert.equal(saved.version, record.version + 1);
+  assert.equal(saved.assignmentRevision, 2);
+  assert.equal(saved.doNotContact, true);
+  assert.equal(saved.name, patch.name);
+  assert.equal(saved.assignedToUid, 'sdr');
+  assert.deepEqual((await s.call('admin', 'patch', url, changes, key).expect(200)).body, saved);
+  await s.call('admin', 'patch', url, patch).expect(409);
+  assert.equal((await s.store.get(path('tasks', 'outreach'))).version, 2);
+  assert.equal((await s.store.get(path('tasks', 'administrative'))).state, 'Pending');
+  const alerts = (await s.call('sdr', 'get', '/notifications')).body.items;
+  assert.equal(alerts.filter(n => n.leadId === record.id && n.kind === 'lead_assigned').length, 1);
+  const unassign = { assignedToUid: null, expectedVersion: saved.version };
+  await s.call('sdr', 'patch', url, unassign).expect(403);
+  const next = (await s.call('admin', 'patch', url, unassign).expect(200)).body;
+  assert.equal(next.assignedToUid, null);
+  assert.equal(next.assignmentRevision, 3);
+  await s.call('admin', 'post', url + '/archive', { expectedVersion: next.version }).expect(200);
+  await s.call('admin', 'patch', url, { ...patch, expectedVersion: next.version + 1 }).expect(409);
+  await s.call('admin', 'patch', url, changes, key).expect(409);
+});

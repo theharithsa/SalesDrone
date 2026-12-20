@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { LeadAppearanceProvider, LeadAppearanceSwitch } from '../src/components/LeadAppearance';
 import { LeadAvatar, LeadAvatarEditor } from '../src/components/LeadAvatar';
+import LeadFiles from '../src/features/LeadFiles';
 import { downloadFileBytes, uploadFileBytes } from '../src/lib/api';
 
 vi.mock('../src/lib/api', () => ({ downloadFileBytes: vi.fn(), uploadFileBytes: vi.fn() }));
@@ -104,4 +105,36 @@ test('clicking initials previews the crop, then retries the same reservation bef
   expect(request).toHaveBeenCalledTimes(1);
   expect(uploadFileBytes).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('Files accepts images as attachments without replacing the saved portrait', async () => {
+  const request = vi.fn()
+    .mockResolvedValueOnce({ items: [{
+      id: 'portrait', category: 'photo', name: 'lead-photo.jpg', size: 3,
+      createdAt: '2026-01-01T00:00:00Z', version: 2, state: 'Ready',
+    }] })
+    .mockResolvedValueOnce({ id: 'receipt', state: 'Pending' });
+  const onPhotoChanged = vi.fn();
+  render(
+    <LeadFiles leadId="fixture" photoId="portrait" request={request} canEdit demo={false}
+      onPhotoChanged={onPhotoChanged} />,
+  );
+  expect(await screen.findByText(/Active lead photo/)).toBeTruthy();
+  const types = screen.getByRole('combobox', { name: 'File type' }) as HTMLSelectElement;
+  expect(Array.from(types.options, option => option.value)).toEqual(['document', 'billing', 'kyc']);
+  fireEvent.change(types, { target: { value: 'billing' } });
+  const file = new File(['png'], 'receipt.png', { type: 'image/png' });
+  vi.mocked(uploadFileBytes).mockResolvedValueOnce({
+    id: 'receipt', category: 'billing', state: 'Ready', name: file.name,
+    size: file.size, createdAt: '2026-01-02T00:00:00Z',
+  });
+  fireEvent.change(screen.getByLabelText('Upload lead attachment'), { target: { files: [file] } });
+  expect(await screen.findByText('receipt.png')).toBeTruthy();
+  expect(request).toHaveBeenLastCalledWith(
+    '/leads/fixture/attachments', 'POST',
+    { name: file.name, size: file.size, contentType: 'image/png', category: 'billing' },
+    expect.any(String),
+  );
+  expect(screen.getByText(/Active lead photo/)).toBeTruthy();
+  expect(onPhotoChanged).not.toHaveBeenCalled();
 });

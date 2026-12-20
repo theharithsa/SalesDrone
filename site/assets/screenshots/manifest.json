@@ -100,24 +100,34 @@
     "review": "Visually and privacy reviewed. Fictional local demo or in-memory Admin preview. No customer records, credentials or live writes. Browser viewport review."
   },
   {
-    "file": "lead-files-demo.jpg",
+    "file": "edit-lead-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "99aa3375bacfc1111cfc597b60aa68c00cbfe81b8c4deff0b18ed715f46a0200",
-    "capturedAt": "2026-12-19T16:56:00.124Z",
+    "sha256": "6b7a9801beafbe093ad4fd21afedf76330cab95236d5c87651f2fbb514fa3b9a",
+    "capturedAt": "2026-12-19T21:16:30.018Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
+    "review": "Reviewed the edit form and placement of contact and archive actions in isolated Chromium with synthetic demo leads only."
+  },
+  {
+    "file": "lead-files-demo.jpg",
+    "mode": "synthetic-demo",
+    "sha256": "966f2ab8e9e2ae815d6b534fb35193d10a8aa580acffd037a9ffbcbbb9e65593",
+    "capturedAt": "2026-12-19T21:02:00.396Z",
+    "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
+    "capturePixels": "1440 x 900",
+    "version": "2.20.0",
+    "review": "Reviewed the Files tab and upload controls in isolated Chromium with synthetic demo data only."
   },
   {
     "file": "lead-files-mobile.jpg",
     "mode": "synthetic-demo",
-    "sha256": "8c5bcfed3be129b0f63ed5faadb21a1d79d0020546f68327bf2ec43e8bd4b14c",
-    "capturedAt": "2026-12-19T16:56:01.258Z",
+    "sha256": "4aaacf3f8f3e8cb31fdc02398b497abc2425876e554065cfba2301b0d6ea410e",
+    "capturedAt": "2026-12-19T21:15:12.385Z",
     "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "390 x 844",
     "version": "2.20.0",
-    "review": "Reviewed in isolated Chromium using synthetic demo data only. No signed-in customer information. Browser viewport evidence only."
+    "review": "Reviewed the edit form and placement of contact and archive actions in isolated Chromium with synthetic demo leads only."
   },
   {
     "file": "mobile-tasks-demo.jpg",
@@ -442,12 +452,12 @@
   {
     "file": "journey-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "ed3955ebaf6f8e4529761e50867c2aabb8698205049e8eb758607c03e751016a",
-    "capturedAt": "2026-12-19T19:32:11.205Z",
+    "sha256": "0d215e4759a8babe1392c0efae7236118f0d0fbca0cb922b3e68a5a2fd6a2dec",
+    "capturedAt": "2026-12-19T20:53:52.759Z",
     "viewport": "1440 x 900 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "1440 x 900",
     "version": "2.20.0",
-    "review": "Reviewed the lead layout and activity controls with synthetic demo data in isolated Chromium at the stated viewport."
+    "review": "Reviewed the open Sales stage menu in the isolated Chromium demo with synthetic records only."
   },
   {
     "file": "import-fields-demo.jpg",

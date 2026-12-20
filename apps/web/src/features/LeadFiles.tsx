@@ -7,7 +7,8 @@ import { ErrorMessage, Loading } from '../components/UI';
 import { downloadFileBytes, uploadFileBytes } from '../lib/api';
 import FILE_TYPES from '../../../../functions/src/attachment-types.json';
 const MAX = 8 * 1024 * 1024;
-const categories = { document: 'Document', billing: 'Billing', kyc: 'KYC', photo: 'Lead photo' };
+const fileTypes = { document: 'Document', billing: 'Billing', kyc: 'KYC' };
+const categories = { ...fileTypes, photo: 'Lead photo' };
 type Attachment = {
   category?: keyof typeof categories;
   id: string;
@@ -48,7 +49,8 @@ export default function LeadFiles({
 }) {
   const { photos, setPhoto } = useContext(DemoPhotos);
   const demoPhoto = demo ? photos.get(leadId) : undefined;
-  const [category, setCategory] = useState<keyof typeof categories>(photoEditor ? 'photo' : 'document');
+  const [fileType, setFileType] = useState<keyof typeof fileTypes>('document');
+  const category = photoEditor ? 'photo' : fileType;
   const [preview, setPreview] = useState<{ file: File; url: string }>();
   useEffect(
     () => () => {
@@ -117,15 +119,13 @@ export default function LeadFiles({
     setStatus('Preparing upload…');
     let record = existing;
     try {
-      if (!record && category === 'photo' && file !== preview?.file) {
+      if (photoEditor && !record && file !== preview?.file) {
         file = await prepareLeadPhoto(file);
         if (!alive.current) return;
-        if (photoEditor) {
-          photoEditor.onPreview();
-          setPreview({ file, url: URL.createObjectURL(file) });
-          setStatus('');
-          return;
-        }
+        photoEditor.onPreview();
+        setPreview({ file, url: URL.createObjectURL(file) });
+        setStatus('');
+        return;
       }
       if (!alive.current) return;
       if (!record)
@@ -372,11 +372,11 @@ export default function LeadFiles({
           <div className="files-actions">
             <select
               aria-label="File type"
-              value={category}
+              value={fileType}
               disabled={busy || !!pending}
-              onChange={(e) => setCategory(e.target.value as keyof typeof categories)}
+              onChange={(e) => setFileType(e.target.value as keyof typeof fileTypes)}
             >
-              {Object.entries(categories).map(([id, label]) => (
+              {Object.entries(fileTypes).map(([id, label]) => (
                 <option value={id} key={id}>
                   {label}
                 </option>
@@ -398,7 +398,6 @@ export default function LeadFiles({
       <p className="field-hint">
         Everyone with access to this lead can view these files.
         {canEdit && ' Up to 50 files, 8 MB each.'}
-        {category === 'photo' && ' The centre square becomes the lead photo.'}
       </p>
       {demo && <p className="field-hint">Demo files stay in memory and are never uploaded.</p>}
       {feedback}
@@ -407,7 +406,7 @@ export default function LeadFiles({
         <div className="files-empty">
           <FolderOpen size={24} aria-hidden="true" />
           <strong>No files yet</strong>
-          {canEdit && <span>Upload a photo, PDF, Office document, text or CSV file.</span>}
+          {canEdit && <span>Upload an image, PDF, Office document, text or CSV file.</span>}
         </div>
       )}
       <ul className="lead-file-list">

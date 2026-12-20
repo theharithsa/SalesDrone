@@ -520,3 +520,67 @@ describe('lead layout settings', () => {
     expect(onChanged).toHaveBeenCalledOnce();
   });
 });
+
+describe('Edit lead', () => {
+  const assignment = {
+    members: [{ id: 'rep', name: 'Maya', active: true, leadAssignable: true }],
+    creatorUid: 'admin', loading: false, error: '',
+  };
+
+  it('saves assignment, contact restriction and details in one versioned update', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const { rerender } = render(<LeadForm admin lead={lead} assignment={assignment} onSave={onSave} onCancel={vi.fn()} />);
+    const owner = screen.getByRole('combobox', { name: 'Assigned to' });
+    expect(owner.closest('.form-grid')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save assignment' })).toBeNull();
+    await user.selectOptions(owner, 'rep');
+    await user.click(screen.getByRole('switch', { name: 'Do not contact' }));
+    const save = screen.getByRole('button', { name: 'Save changes' });
+    await user.click(save);
+    expect(onSave).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('Reason for no contact'), '  Requested  ');
+    rerender(<LeadForm admin lead={{...lead, version: 7}} assignment={assignment} onSave={onSave} onCancel={vi.fn()} />);
+    await user.click(save);
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+      name: lead.name, expectedVersion: 3, assignedToUid: 'rep', doNotContact: true,
+      suppressionReason: 'Requested',
+    }), expect.any(String));
+  });
+
+  it('omits unchanged permissions and preserves an unavailable owner until explicitly cleared', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const current = { ...lead, assignedToUid: 'previous', doNotContact: true, suppressionReason: 'Requested' };
+    const { rerender } = render(<LeadForm lead={current} assignment={assignment} onSave={onSave} onCancel={vi.fn()} />);
+    expect(screen.queryByRole('combobox', { name: 'Assigned to' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(onSave.mock.calls[0][0]).not.toHaveProperty('assignedToUid');
+    expect(onSave.mock.calls[0][0]).not.toHaveProperty('doNotContact');
+    rerender(<LeadForm admin lead={current} assignment={assignment} onSave={onSave} onCancel={vi.fn()} />);
+    const owner = screen.getByRole('combobox', { name: 'Assigned to' });
+    expect(owner).toHaveValue('previous');
+    await user.selectOptions(owner, '');
+    await user.click(screen.getByRole('switch', { name: 'Do not contact' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({
+      assignedToUid: null, doNotContact: false, suppressionReason: '',
+    }), expect.any(String));
+  });
+
+  it('keeps archive independent of save and requires a separate confirmation', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn(), onArchive = vi.fn().mockRejectedValueOnce(new Error('Refresh before archiving'));
+    render(<LeadForm lead={lead} onSave={onSave} onArchive={onArchive} onCancel={vi.fn()} />);
+    const open = screen.getByRole('button', { name: 'Archive lead' });
+    await user.click(open);
+    await user.click(screen.getByRole('button', { name: 'Keep lead' }));
+    expect(onArchive).not.toHaveBeenCalled();
+    await user.click(open);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Archive lead' }));
+    expect(onArchive).toHaveBeenCalledWith(lead);
+    expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('Refresh before archiving');
+    expect(onSave).not.toHaveBeenCalled();
+  });
+});
