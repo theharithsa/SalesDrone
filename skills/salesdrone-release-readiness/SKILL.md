@@ -11,6 +11,10 @@ Read [SHARED.md](../SHARED.md), the affected module from [the skill tree](../../
 
 Resolve the intended behavior, defaults, personal/workspace scope, data exposure and migration impact. Inspect current source; the tree routes prompts to logical modules, not independently deployed services. Select only the relevant modules. A user request to improve a feature is not authorization to change unrelated tenant policy or query/export customer records.
 
+## Dependency patches
+
+Audit both lockfiles after clean installs. Test the standalone Functions package outside the workspace on its declared Node runtime. Compare affected versions with GitHub alerts and recheck their resolution on main.
+
 ## Before every version release
 
 For approved carryovers, reconcile the live milestone with the issue list before marking it ready. Keep deferred provider checks on the open issues. Verify the production feature stays off and exclude it from the announcement.

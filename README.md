@@ -33,6 +33,10 @@ In **Leads**, use **Columns** to arrange fields. Return from a lead to reopen th
 
 ![The dashboard shows lead counts grouped by the selected field. Synthetic demo data only.](site/assets/screenshots/dashboard-demo.jpg)
 
+## Security maintenance
+
+SalesDrone v2.20.1 updates email processing and build dependencies. See the [security policy](SECURITY.md) for independent checks of the workspace and Firebase Functions.
+
 ## Why SalesDrone
 
 For a small business, the hard part is often keeping track of the conversation behind each spreadsheet row. SalesDrone helps founders, SDRs and small teams carry that context from the first enquiry to the next follow-up. AI provides a starting point for reminders and priorities; people stay in control of the relationship.

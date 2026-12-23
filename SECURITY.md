@@ -9,6 +9,10 @@ contract has its own version. Report suspected vulnerabilities privately through
 repository's Security > Report a vulnerability feature. Do not put customer data,
 access tokens, account screenshots or exploit credentials in public issues.
 
+## Dependency verification
+
+Run a clean install and a full npm audit in the Node 24 workspace. Repeat both with Node 22 in an isolated copy of the Functions package using its own lockfile. Check GitHub alerts against the default branch after promotion. Keep unresolved advisories visible until a patched dependency is verified.
+
 ## Trust boundaries
 
 Company summaries require a Google session, App Check and current lead access.
