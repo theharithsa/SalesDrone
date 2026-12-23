@@ -6,6 +6,12 @@ API contract versions track compatibility independently.
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
 
+
+## [2.20.1] - 2026-12-23
+
+### Security
+- This security patch updates the libraries that process email content and the tools used to build and deploy SalesDrone. Existing leads, permissions, settings and calendar downloads are unchanged (#384).
+
 ## [2.20.0] - 2026-12-20
 
 ### Fixed

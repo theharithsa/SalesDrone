@@ -1,4 +1,11 @@
 {
+  "2.20.1": {
+    "summary": "SalesDrone has received a security update.",
+    "emailHighlights": [
+      "We updated the libraries that handle formatted emails and the tools used to publish SalesDrone.",
+      "Your leads, settings and permissions are unchanged. No action is needed."
+    ]
+  },
   "2.20.0": {
     "summary": "Return to the lead you just opened, tailor your tables and update a lead in one place.",
     "emailHighlights": [

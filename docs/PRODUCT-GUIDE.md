@@ -1,6 +1,6 @@
 # SalesDrone product handbook
 
-Version 2.20.0
+Version 2.20.1
 
 [Complete settings reference](SETTINGS.md) · [API guide](API.md) · [Technical architecture](TECHNICAL.md)
 

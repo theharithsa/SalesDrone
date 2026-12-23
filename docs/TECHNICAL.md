@@ -1,10 +1,14 @@
 # SalesDrone technical guide
 
-This guide describes the **v2.20.0** workspace and **OpenAPI 1.50.0**. Check the
+This guide describes the **v2.20.1** workspace and **OpenAPI 1.50.0**. Check the
 [published app version](https://salesdrone.in/version.json) and
 [pre-production build](https://sales-drone-avinya-preprod.web.app/version.json)
 separately. SalesDrone by AvinyaTech is part of Avinya Enterprises. The code
 uses the MIT license. See the third-party notices for bundled assets and libraries.
+
+## Dependency checks
+
+The workspace lockfile supplies the web build and Firebase CLI. The Functions deployment uses a separate lockfile. The CLI override selects tar 8 for packaging. Both dependency trees use domutils 4 for the HTML parser used in email conversion. Retest packaging, rich email cleaning and plain text conversion when updating or retiring these overrides. Keep the standalone Node 22 install outside the npm workspace so its audit checks the deployed tree.
 
 ## Android workspace revisions
 
