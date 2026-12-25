@@ -1,4 +1,11 @@
 {
+  "2.21.0": {
+    "summary": "Check upcoming tasks and understand when your calendar updates.",
+    "emailHighlights": [
+      "Download .ics saves a one-time copy of the next 30 days of eligible assignments and reminders.",
+      "The Calendar guide explains how to protect a private link and remove older copies. Live subscriptions are still in pre-production."
+    ]
+  },
   "2.20.1": {
     "summary": "SalesDrone has received a security update.",
     "emailHighlights": [

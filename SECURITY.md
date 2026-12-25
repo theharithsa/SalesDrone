@@ -38,7 +38,10 @@ the current lead version. An API token needs both leads:edit and assignments:wri
 The update and reassignment succeed or fail together.
 
 Live calendar subscriptions remain disabled in production. The pre-production
-preview and its private feed use the isolated environment only.
+preview and its private feed use the isolated environment only. A 304 response
+requires a fresh authorization check. A replaced link can no longer fetch
+changes, even with an old ETag. Never send a link to a public iCalendar validator.
+Use [the Calendar checklist](docs/CALENDAR-ACCEPTANCE.md) for verification.
 
 - Google identities must be verified by Firebase Auth; server membership and
   capabilities decide live access. A successful Google login alone grants no data.

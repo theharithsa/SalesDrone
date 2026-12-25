@@ -64,5 +64,26 @@ Firestore tests in [emulator.integration.js](../../functions/test/emulator.integ
 Check event serialization, scope, timing, completion, empty downloads and
 request limits. Confirm synthetic import samples in Google Calendar, Apple
 Calendar and Outlook. Record measured reads and browser evidence in the
-[release plan](../../releases/2.20.0.json) and follow
+[release plan](../../releases/2.21.0.json) and follow
 [release readiness](../salesdrone-release-readiness/SKILL.md) and [FinOps](../salesdrone-finops/SKILL.md).
+
+## Subscription lifecycle and handoff
+
+[Link management](../../functions/src/calendar-subscription.js) takes create,
+rotate or revoke with the current version and a UUID idempotency key. The
+[dialog](../../apps/web/src/features/CalendarSubscription.tsx) holds the URL
+in memory for a single copy. If the response is lost, read status and replace
+the link. A retry cannot recover a secret. Revocation remains available
+when paused. [Ingress](../../services/ingress/src/gateway.js) owns the public
+GET and HEAD transport, separate from authenticated OpenAPI operations.
+It strips the credential before forwarding. Never put a real link in diagnostics.
+
+Run `node scripts/calendar-log-privacy.mjs --probe` and check the matching
+Dynatrace window separately. Run `npm run qa -- release` and
+`node scripts/check-calendar-browser.mjs "$(git rev-parse origin/pre-prod)"`.
+Use the [client checklist](../../docs/CALENDAR-ACCEPTANCE.md) for Google,
+Apple and Outlook imports, refresh timing, access loss, rotation, revocation,
+iPhone Safari and VoiceOver. Measure [polling reads](../../docs/FINOPS.md#calendar-feed-budget)
+even on 304s. Check the [user guide](../../docs/PRODUCT-GUIDE.md) and
+[weekly release procedure](../../docs/RELEASE.md). Keep the milestone open
+when live client evidence is missing.

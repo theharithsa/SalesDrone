@@ -2073,3 +2073,77 @@ test('shared lead avatars enforce versions, access and replay in real Auth and F
   const archives = (await editor('get', '/archived-leads').expect(200)).body.items;
   assert.equal(archives.find(row => row.id === id)?.avatarId, null);
 });
+
+test('Calendar provider refreshes recheck every permission and remain read-only on a busy window', async () => {
+  const { hash } = await import('../src/policy.js');
+  const uid = 'calendar-' + randomUUID();
+  const token = await signIn(uid + '@example.com');
+  const user = (await auth.verifyIdToken(token)).uid;
+  const store = firestoreStore(db);
+  const gate = path('operational', 'calendarFeed');
+  const account = path('members', user);
+  const lead = path('leads', uid);
+  const member = { uid: user, role: 'SDR', scope: 'assigned', capabilities: ['leads:read'], active: true, version: 1 };
+  const at = '2035-03-01T12:00:00Z';
+  const task = { state: 'Pending', kind: 'outreach', leadId: uid, creatorUid: user, recipientUid: user,
+    dueAt: '2035-03-10T12:00:00Z', createdAt: at, version: 1, title: 'Not for the provider' };
+  const item = i => path('tasks', uid + '-' + i);
+  const write = changes => store.run(async tx => {
+    for (const [key, value] of changes) value ? tx.set(key, value) : tx.delete(key);
+  });
+  const rows = Array.from({ length: 101 }, (_, i) => [item(i), { ...task, id: uid + '-' + i }]);
+  const app = createApp({ store, calendarPreprod: true, now: () => at, verifyToken: t => auth.verifyIdToken(t, true) });
+  const manage = (action, expectedVersion) => request(app).post('/api/v1/calendar/subscription')
+    .set('Authorization', 'Bearer ' + token).set('Idempotency-Key', randomUUID()).send({ action, expectedVersion });
+  const { serveCalendar } = await import('../src/calendar-subscription.js');
+  let proof;
+  const poll = async (expected, count, tag) => {
+    const totals = { single: 0, query: 0, linked: 0 };
+    const view = { run: fn => store.run(tx => fn({
+      get: key => { totals.single++; return tx.get(key); },
+      query: async (key, opts) => {
+        assert.equal(opts.limit, 101);
+        const result = await tx.query(key, opts);
+        totals.query += result.length;
+        return result;
+      },
+      getAll: (keys, fields) => { totals.linked += keys.length; return tx.getAll(keys, fields); },
+      // No write methods. A poll attempting to mutate state must fail the test.
+    })) };
+    const req = { originalUrl: '/api/v1/calendar/feed', method: 'GET', headers: {},
+      get: key => ({ 'x-sdr-calendar-proof': proof, 'if-none-match': tag })[key] };
+    const res = { code: 200, set(k,v) { if (k === 'ETag') this.etag = v; return this; },
+      type() { return this; }, status(code) { this.code = code; return this; }, end(body) { this.body = body; } };
+    try { await serveCalendar(view, req, res, at); }
+    catch (error) { if (!error.status) throw error; res.code = error.status; }
+    assert.equal(res.code, expected);
+    assert.equal(totals.query, count);
+    assert.ok(totals.single <= 5);
+    assert.equal(totals.linked, count > 0 && count <= 100 ? 1 : 0);
+    return res;
+  };
+  await write([[gate, { privacyVerified: true }], [account, member], [lead, { id: uid, assignedToUid: user }]]);
+  try {
+    const sub = (await manage('create', 0).expect(200)).body;
+    proof = hash(new URL(sub.url).pathname.split('/').pop().split('.')[0]);
+    const empty = await poll(200, 0);
+    assert.doesNotMatch(empty.body, /VEVENT/);
+    await write(rows.slice(0, 100));
+    const busy = await poll(200, 100, empty.etag);
+    assert.equal(new Set(busy.body.match(/^UID:.+/gm)).size, 100);
+    assert.doesNotMatch(busy.body, /Not for the provider/);
+    for (let i = 0; i < 3; i++) assert.equal((await poll(304, 100, busy.etag)).body, undefined);
+    await write([rows[100]]);
+    await poll(413, 101, busy.etag);
+    await write([[item(100), null], [lead, { id: uid, assignedToUid: 'other' }]]);
+    assert.equal((await poll(200, 100, busy.etag)).body, empty.body);
+    await write([[account, { ...member, active: false }]]);
+    await poll(404, 0, busy.etag);
+    await write([[account, member]]);
+    await manage('revoke', 1).expect(200);
+    await poll(404, 0, busy.etag);
+  } finally {
+    await write([gate, account, lead, path('calendarSubscriptions',user), ...rows.map(([key]) => key)]
+      .map(key => [key, null]));
+  }
+});

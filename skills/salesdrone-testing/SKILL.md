@@ -16,7 +16,7 @@ Read [SHARED.md](../SHARED.md), the affected owner from [skill-tree.json](../../
 
 ## Feature-specific investigation
 
-Choose cases by module, inspect the linked source test, reproduce the reported behavior with synthetic records, and add a regression at the boundary that failed. Prefer actual requests, authorization failures, transaction rollback, concurrency or UI behavior over source-string snapshots. Test empty/unknown states distinctly from zero values, stale records, denied roles, assigned scope and idempotent repeats. Font/scale preferences must preserve old clients and live-versus-guest isolation.
+Reproduce with synthetic data and module tests. Check auth, rollback, concurrency, idempotency, missing and stale records, assigned scope and guest isolation. Preserve old clients and stored preferences.
 
 For visible changes use the approved browser tool and actual guest application or clearly labelled isolated components. [Manual UI recipes](../../qa/test-cases.json) specify expected outcomes. Review 390/768/1024/1280/1440/1920px, desktop display scales 85/90/100/110/125, touch 100%, both palettes, Book mode, all font choices, long/unbroken names and keyboard focus. Measure overflow and actual geometry; root text fixtures are not proof of browser zoom or native accessibility. At every desktop scale test overlay resize/keyboard, full-page navigation, score states, dialogs and notifications.
 
@@ -65,3 +65,5 @@ Team reporting guidance is in [operations](references/operations.md).
 Toolchain upgrades must preserve real leaf receipts, the lint baseline and accessibility/hooks checks. Follow [migration](../../docs/TOOLCHAIN-MIGRATION.md), including native compiler rejection and isolated lint regression cases. Auth emulators do not certify browser App Check. Journey coverage: observability-contract.test.js and rum-api.test.tsx; see [contract](../../docs/OBSERVABILITY-JOURNEYS.md).
 
 Lead workflow checks cover scoped historical comment search/export and custom Team windows in the Auth/Firestore suite. Synthetic browser cases verify the full lead route, Comments default, phone/source constraints and pointer and keyboard card order. Task regressions cover comment-required transitions, ownership, versioned delivery and literal workbook comment cells.
+
+Verify [Calendar clients](../../docs/CALENDAR-ACCEPTANCE.md) separately from the staging demo and emulator.

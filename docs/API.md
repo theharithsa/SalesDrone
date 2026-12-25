@@ -561,3 +561,6 @@ the path credential and forwards a proof to the fixed calendar feed handler.
 Expect 200 text/calendar (including an empty calendar), 304 for a matching
 ETag after fresh access checks, 404 for unavailable links, 413 above the snapshot
 limit or 429 on throttling. The snapshot window and event privacy rules apply.
+Never reuse a validator across subscriptions. After rotation the old address
+returns 404, even with a previously valid validator. On activation, import the
+link as a subscription. Importing a downloaded file creates a separate copy.

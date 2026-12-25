@@ -35,7 +35,7 @@ In **Leads**, use **Columns** to arrange fields. Return from a lead to reopen th
 
 ## Security maintenance
 
-SalesDrone v2.20.1 updates email processing and build dependencies. See the [security policy](SECURITY.md) for independent checks of the workspace and Firebase Functions.
+The v2.21.0 candidate tests private Calendar subscriptions in pre-production. The production app still offers one-time downloads. See the [Calendar checklist](docs/CALENDAR-ACCEPTANCE.md) for provider coverage and release requirements.
 
 ## Why SalesDrone
 
