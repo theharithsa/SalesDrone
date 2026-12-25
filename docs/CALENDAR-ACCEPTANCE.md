@@ -16,7 +16,8 @@ into a report. A live link gives its holder access to a schedule.
    node_modules directory if external, and CHROME_PATH for a local Chrome executable.
    Run `node scripts/check-calendar-browser.mjs "$(git rev-parse origin/pre-prod)"`.
    Check the demo captures in test-results for clipped labels, overflow, visible focus
-   and controls in both orientations. This uses a fresh profile without a saved login.
+   and controls in both orientations. The test waits for the dialog to settle and checks
+   that its footer scrolls into view. It uses a fresh profile without a saved login.
 3. Follow [Calendar link verification](observability.md#calendar-link-verification).
    Require positive controls and marker-free feed results after ingestion. Pause
    links if either check fails. Never submit a real credential to a log search.
