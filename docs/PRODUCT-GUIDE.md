@@ -1,6 +1,6 @@
 # SalesDrone product handbook
 
-Version 2.20.1
+Version 2.21.0
 
 [Complete settings reference](SETTINGS.md) · [API guide](API.md) · [Technical architecture](TECHNICAL.md)
 
@@ -440,7 +440,7 @@ A download includes generic event titles and the due times of eligible tasks ass
 
 Pre-production preview only. When enabled, choose Subscribe → Create private link → Copy private link. In Google Calendar on the web choose Other calendars → + → From URL. In Apple Calendar on Mac choose File → New Calendar Subscription. In Outlook on the web choose Add calendar → Subscribe from web.
 
-Treat your link like a password. Use Replace link if you lose it, then remove the old subscription in your calendar app. Revoke stops future downloads. Your app controls how often it refreshes, alerts and any copies it has saved.
+Keep the link private. Replace link stops the old address and gives you a new one. Revoke stops future downloads. Remove the old subscription or imported copy in your calendar app too. It may retain earlier events. Your app controls refresh timing and alerts. For time-sensitive changes, check SalesDrone directly.
 
 ![Calendar — synthetic demo only](../site/assets/screenshots/calendar-week-demo.jpg)
 

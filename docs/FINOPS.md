@@ -164,6 +164,16 @@ not database reads. No fetch writes, scheduler or new worker. A shared limit
 of 60 requests per minute per API instance bounds bursts. Measure actual
 provider refresh intervals and reads before production approval.
 
+On 26 December 2026 IST, Query Explain in the isolated preprod database
+charged one minimum read for an empty owner window and 35 document reads
+on each of two 35-task queries. Both charged zero index entry reads. These
+are task-query costs alone. All temporary fixtures were removed. For a
+valid refresh budget five point reads (token, gate, owner, member and
+workspace), the query, one read per distinct linked lead and the field
+dictionary when leads are projected. With 100 tasks and one shared lead,
+budget 107 reads before retries. Even an unchanged ETag needs current
+permissions. Measure actual provider polling separately before rollout.
+
 ## Workspace tables and lead data
 
 The choice dictionary adds a settings read to independent choice-backed queries. Transactions share a snapshot. The tables only request another page near their last row. Photo downloads start on visibility and use private file reads. One authenticated content request starts per visible mounted photo, up to 128 KiB each. Toggling illustrations does not repeat that request. Shared summaries reuse authorized rows. Initials need no network reads. Previewing the crop is local. Saving uses the existing reservation and content requests followed by a workspace refresh.

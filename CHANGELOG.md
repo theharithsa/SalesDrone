@@ -7,6 +7,14 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 
 
+
+## [2.21.0] - 2026-12-26
+
+### Changed
+- Test personal Calendar subscriptions in pre-production. Replacing a link reuses the same owner read for the version check and invalidation.
+- Check Calendar access on every staging deployment. Exercise refreshes, account changes, revoked links and calendars over the 100-task limit.
+- Clarify how a one-time download differs from an automatically refreshed subscription and when to remove old copies.
+
 ## [2.20.1] - 2026-12-23
 
 ### Security
