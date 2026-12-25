@@ -66,4 +66,4 @@ Toolchain upgrades must preserve real leaf receipts, the lint baseline and acces
 
 Lead workflow checks cover scoped historical comment search/export and custom Team windows in the Auth/Firestore suite. Synthetic browser cases verify the full lead route, Comments default, phone/source constraints and pointer and keyboard card order. Task regressions cover comment-required transitions, ownership, versioned delivery and literal workbook comment cells.
 
-Verify [Calendar clients](../../docs/CALENDAR-ACCEPTANCE.md) separately from the staging demo and emulator.
+Verify [Calendar clients](../../docs/CALENDAR-ACCEPTANCE.md) separately from the staging demo and emulator. Capture settled dialogs and verify footer controls scroll into reach in landscape.

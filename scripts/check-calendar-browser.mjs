@@ -64,7 +64,20 @@ for (const engine of [chromium, webkit]) {
         const dialog = page.getByRole('dialog').filter({ hasText: 'Preview only' });
         await dialog.waitFor();
         assert.equal(await dialog.getByText('Create private link', { exact: true }).count(), 0);
-        await page.screenshot({ path: output + '/' + engine.name() + '-' + width + '.png' });
+        // Wait for the entrance transition before measuring or capturing the sheet.
+        await dialog.evaluate(async el => {
+          await document.fonts.ready;
+          await Promise.allSettled(el.getAnimations({ subtree: true })
+            .filter(a => a.effect?.getComputedTiming().endTime !== Infinity)
+            .map(a => a.finished));
+        });
+        await page.screenshot({ animations: 'disabled', path: output + '/' + engine.name() + '-' + width + '.png' });
+        const close = dialog.locator('.form-footer button').first();
+        await close.scrollIntoViewIfNeeded();
+        await close.click({ trial: true });
+        const box = await close.boundingBox();
+        assert.ok(box && box.y >= -1 && box.x >= -1 && box.y + box.height <= height + 1
+          && box.x + box.width <= width + 1, 'Close control is clipped');
         await page.keyboard.press('Escape');
         await dialog.waitFor({ state:'hidden' });
         await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Subscribe');
