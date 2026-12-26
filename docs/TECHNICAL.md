@@ -1,6 +1,6 @@
 # SalesDrone technical guide
 
-This guide describes the **v2.20.1** workspace and **OpenAPI 1.50.0**. Check the
+This guide describes the **v2.21.0** workspace and **OpenAPI 1.50.0**. Check the
 [published app version](https://salesdrone.in/version.json) and
 [pre-production build](https://sales-drone-avinya-preprod.web.app/version.json)
 separately. SalesDrone by AvinyaTech is part of Avinya Enterprises. The code
@@ -358,7 +358,11 @@ and the refreshed workspace revision carries the change across clients. See
 
 ### Calendar subscriptions in pre-production
 
-Production v2.20.0 retains the one-time .ics download. Subscription management and private feed access remain disabled. Track client checks in [#274](https://github.com/theharithsa/SalesDrone/issues/274) before considering activation in v2.21.0.
+In v2.21.0, staging deployments check that anonymous requests for the Calendar snapshot and subscription controls receive a 401. Private feeds remain in pre-production. Production
+continues to offer one-time downloads. Follow the [client verification checklist](CALENDAR-ACCEPTANCE.md)
+and record observations in [#274](https://github.com/theharithsa/SalesDrone/issues/274).
+The link owner is read once in the management transaction. A replay
+can recover status but cannot recover the URL.
 
 Google session management creates a 256-bit random credential. Only a second
 hash, member reference and version persist. Rotation atomically replaces the

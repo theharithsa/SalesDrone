@@ -15,10 +15,13 @@ export const subscriptionChange = z.object({
   expectedVersion: z.number().int().nonnegative(),
 }).strict();
 
-export async function subscriptionStatus(store, uid) {
-  const record = await store.get(ownerPath(uid));
+async function statusFor(store, record) {
   return { enabled: (await store.get(gate))?.privacyVerified === true,
     active: Boolean(record?.digest), version: record?.version ?? 0 };
+}
+
+export async function subscriptionStatus(store, uid) {
+  return statusFor(store, await store.get(ownerPath(uid)));
 }
 
 // Only the initiating request receives the new secret. mutate() persists
@@ -28,12 +31,12 @@ export async function changeSubscription(req, mutate) {
   const secret = action === 'revoke' ? null : randomBytes(32).toString('base64url');
   let issued = false;
   const status = await mutate(req, 'leads:read', async (tx, member) => {
-    const current = await subscriptionStatus(tx, member.uid);
+    const key = ownerPath(member.uid);
+    const old = await tx.get(key);
+    const current = await statusFor(tx, old);
     if (!current.enabled && action !== 'revoke') throw unavailable();
     if (expectedVersion !== current.version || current.active === (action === 'create'))
       throw new AppError(409, 'CALENDAR_STALE', 'Calendar link changed. Refresh and try again.');
-    const key = ownerPath(member.uid);
-    const old = await tx.get(key);
     const version = current.version + 1;
     const digest = secret && lookup(hash(secret));
     if (old?.digest) tx.delete(lookupPath(old.digest));

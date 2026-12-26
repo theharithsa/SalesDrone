@@ -156,8 +156,13 @@ test('opt-in feed checks current scope before conditional reads and never replay
   await get().set('If-None-Match',tag).expect(404);
   store.set(path('members','owner'),owner);
   const rotated=await feed((await change('rotate',1).expect(200)).body.url);
-  await get().expect(404);
-  await rotated().expect(200);
+  await get().set('If-None-Match',tag).expect(404);
+  const fresh = await rotated().set('If-None-Match',tag).expect(200);
+  assert.notEqual(fresh.headers.etag,tag);
+  await rotated('head').set('If-None-Match',fresh.headers.etag).expect(304);
+  store.set(path('members','owner'),{...owner,capabilities:[]});
+  await rotated().set('If-None-Match',fresh.headers.etag).expect(404);
+  store.set(path('members','owner'),owner);
   store.set(gate,{privacyVerified:false});
   await rotated().expect(404);
   await change('revoke',2).expect(200);

@@ -36,3 +36,7 @@ before enabling production delivery.
 Email Beta uses paged reads and reuses the email worker and daily attempt cap. Budget and environment limits live in docs/FINOPS.md.
 
 For Companies, verify projected lead pages, batches of 30 lead IDs and the indexed count fallback for dense task sets against [the read budget](../../docs/FINOPS.md#companies-and-workbook-edits).
+
+Calendar conditional reads still pay for a fresh policy check and the task
+window. See the [measured query costs](../../docs/FINOPS.md#calendar-feed-budget)
+and compare active client polling rates before increasing the rollout.

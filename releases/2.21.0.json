@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "version": "2.21.0",
+  "summary": "Clarify one-time Calendar downloads, verify access on staging deployments and document CalendarService. Production subscriptions remain disabled.",
+  "modules": [
+    "salesdrone-calendar",
+    "salesdrone-release",
+    "salesdrone-testing",
+    "salesdrone-finops"
+  ],
+  "documentation": [
+    "docs/SETTINGS.md",
+    "docs/API.md",
+    "docs/observability.md",
+    "docs/CALENDAR-ACCEPTANCE.md",
+    "docs/TECHNICAL.md",
+    "docs/FINOPS.md",
+    "README.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "docs/PRODUCT-GUIDE.md",
+    "docs/whats-new/releases.json"
+  ],
+  "settingsSections": [],
+  "api": {
+    "status": "unchanged",
+    "reason": "Existing private Calendar contract. Reuse the transaction owner snapshot and verify conditional reads.",
+    "contractVersion": "1.50.0",
+    "permissions": "Google sign-in, App Check and active leads:read for management. Separate hash-only provider access in pre-production. Production unchanged.",
+    "tests": [
+      "functions/test/calendar.test.js",
+      "functions/test/emulator.integration.js",
+      "services/ingress/test/gateway.test.js"
+    ]
+  },
+  "observability": {
+    "metrics": {
+      "status": "existing",
+      "reason": "Existing request count, status and duration dimensions remain unchanged. Never tag links or members.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "traces": {
+      "status": "existing",
+      "reason": "Keep the static feed route in both services. Verify with synthetic path and query markers.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "logs": {
+      "status": "existing",
+      "reason": "Only allowlisted route, duration, count and outcome. Check Cloud Logging exclusions and Dynatrace search results.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "businessEvents": {
+      "status": "existing",
+      "reason": "Link state changes retain the current audit path. Do not emit calendar content or new business events on reads.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "deploymentEvents": {
+      "status": "changed",
+      "reason": "The release pipeline records the exact commit and pre-production stage using the existing deployment markers.",
+      "tests": [
+        "tests/release-readiness.test.ts"
+      ]
+    }
+  },
+  "preDeployment": [
+    "unit-tests",
+    "types",
+    "emulator",
+    "api-contract",
+    "settings-docs",
+    "skill-tree",
+    "security-scan",
+    "production-build"
+  ],
+  "postDeployment": [
+    "live-version",
+    "live-contract",
+    "unauthenticated-denial",
+    "function-revisions",
+    "public-settings-guide",
+    "dynatrace-receipts"
+  ],
+  "manualVerification": "Verify the Calendar guide and download behavior. Check anonymous denial for Calendar and confirm production has no public feed route. Subscription activation and the provider, device and cost matrix in docs/CALENDAR-ACCEPTANCE.md stay open under #270, #273 and #274 in milestone #83.",
+  "milestone": {
+    "number": 81,
+    "title": "v2.21.0 — Calendar guidance and release safeguards",
+    "issues": [
+      275
+    ],
+    "readiness": "ready"
+  }
+}

@@ -1,4 +1,11 @@
 {
+  "2.21.0": {
+    "summary": "Keep your calendar up to date after a task changes.",
+    "emailHighlights": [
+      "The updated Calendar guide explains which tasks and reminders appear in your 30-day download.",
+      "If you reschedule a task, remove the old copy from your calendar before importing a fresh .ics file."
+    ]
+  },
   "2.20.1": {
     "summary": "SalesDrone has received a security update.",
     "emailHighlights": [

@@ -476,6 +476,11 @@ Only after all checks pass may an operator set privacyVerified to true on
 workspaces/avinyatech/operational/calendarFeed in the preprod database.
 Delete that flag immediately on drift or uncertainty. Production has no
 activation path. Run node scripts/calendar-log-privacy.mjs --probe for the Cloud Logging checks. Repeat after routing, instrumentation or infrastructure changes.
+Match the same bounded time window in Dynatrace logs and spans. Search the
+path and query markers for each probe and denial separately from the two
+snapshot controls. Require positive ingress and API telemetry, successful
+feed spans at both hops, denied spans at ingress, and no feed markers.
+Record counts only in [Calendar acceptance](CALENDAR-ACCEPTANCE.md).
 
 ## Workspace tables and lead data
 

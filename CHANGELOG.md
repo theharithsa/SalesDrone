@@ -7,6 +7,14 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 
 
+
+## [2.21.0] - 2026-12-26
+
+### Changed
+- Clarify which tasks and reminders appear in a Calendar download and how to replace an outdated copy.
+- Check that signed-out requests cannot access private Calendar data on every pre-production deployment.
+- Document CalendarService and test access changes, revoked links and busy schedules in pre-production.
+
 ## [2.20.1] - 2026-12-23
 
 ### Security
