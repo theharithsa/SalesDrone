@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2.21.0",
-  "summary": "Verify private Calendar feeds, policy checks, polling costs and client behavior before enabling production.",
+  "summary": "Clarify one-time Calendar downloads, verify access on staging deployments and document CalendarService. Production subscriptions remain disabled.",
   "modules": [
     "salesdrone-calendar",
     "salesdrone-release",
@@ -88,16 +88,13 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Follow docs/CALENDAR-ACCEPTANCE.md on the exact staging build. Record the three provider refresh and revocation results, iPhone Safari and assistive technology checks in #274 before promotion.",
+  "manualVerification": "Verify the Calendar guide and download behavior. Check anonymous denial for Calendar and confirm production has no public feed route. Subscription activation and the provider, device and cost matrix in docs/CALENDAR-ACCEPTANCE.md stay open under #270, #273 and #274 in milestone #83.",
   "milestone": {
     "number": 81,
-    "title": "v2.21.0 — Calendar subscriptions and client verification",
+    "title": "v2.21.0 — Calendar guidance and release safeguards",
     "issues": [
-      270,
-      273,
-      274,
       275
     ],
-    "readiness": "planning"
+    "readiness": "ready"
   }
 }

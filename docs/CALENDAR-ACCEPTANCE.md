@@ -60,8 +60,11 @@ Wait for each transition before making the next change. Record any alerts separa
 
 ## Promotion decision
 
-HTTP responses establish server behavior only. Keep the milestone in planning
-until the client matrix, device tests and signed-in checks pass. Production currently
+The v2.21.0 release covers download guidance and deployment checks. The
+[subscription milestone](https://github.com/theharithsa/SalesDrone/milestone/83)
+remains open for #270, #273 and #274. HTTP responses establish server behavior only.
+Keep activation on hold until the client matrix, device tests, signed-in checks,
+privacy review and polling cost checks pass. Production currently
 has no public feed route. Before activating production, verify its own ingress,
 upstream and Hosting log routing with inert probes, and review the production
 origin and opt-in controls in a checked candidate. Never reuse a staging link.

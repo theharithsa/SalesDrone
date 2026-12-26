@@ -35,7 +35,7 @@ In **Leads**, use **Columns** to arrange fields. Return from a lead to reopen th
 
 ## Security maintenance
 
-The v2.21.0 candidate tests private Calendar subscriptions in pre-production. The production app still offers one-time downloads. See the [Calendar checklist](docs/CALENDAR-ACCEPTANCE.md) for provider coverage and release requirements.
+In v2.21.0, Download .ics saves a one-time copy of upcoming tasks. Download a fresh copy after schedule changes. Private subscriptions remain in pre-production. See the [Calendar checklist](docs/CALENDAR-ACCEPTANCE.md) for provider coverage and release requirements.
 
 ## Why SalesDrone
 

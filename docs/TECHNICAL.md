@@ -358,7 +358,7 @@ and the refreshed workspace revision carries the change across clients. See
 
 ### Calendar subscriptions in pre-production
 
-The v2.21.0 candidate keeps private feeds in pre-production. Production
+In v2.21.0, staging deployments check that anonymous requests for the Calendar snapshot and subscription controls receive a 401. Private feeds remain in pre-production. Production
 continues to offer one-time downloads. Follow the [client verification checklist](CALENDAR-ACCEPTANCE.md)
 and record observations in [#274](https://github.com/theharithsa/SalesDrone/issues/274).
 The link owner is read once in the management transaction. A replay
