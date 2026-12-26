@@ -1,9 +1,9 @@
 {
   "2.21.0": {
-    "summary": "Check upcoming tasks and understand when your calendar updates.",
+    "summary": "Keep your calendar up to date after a task changes.",
     "emailHighlights": [
-      "Download .ics saves a one-time copy of the next 30 days of eligible assignments and reminders.",
-      "The Calendar guide explains how to protect a private link and remove older copies. Live subscriptions are still in pre-production."
+      "The updated Calendar guide explains which tasks and reminders appear in your 30-day download.",
+      "If you reschedule a task, remove the old copy from your calendar before importing a fresh .ics file."
     ]
   },
   "2.20.1": {

@@ -64,7 +64,7 @@ Firestore tests in [emulator.integration.js](../../functions/test/emulator.integ
 Check event serialization, scope, timing, completion, empty downloads and
 request limits. Confirm synthetic import samples in Google Calendar, Apple
 Calendar and Outlook. Record measured reads and browser evidence in the
-[release plan](../../releases/2.21.0.json) and follow
+[applicable release plan](../../releases/) and follow
 [release readiness](../salesdrone-release-readiness/SKILL.md) and [FinOps](../salesdrone-finops/SKILL.md).
 
 ## Subscription lifecycle and handoff
@@ -85,5 +85,7 @@ Use the [client checklist](../../docs/CALENDAR-ACCEPTANCE.md) for Google,
 Apple and Outlook imports, refresh timing, access loss, rotation, revocation,
 iPhone Safari and VoiceOver. Measure [polling reads](../../docs/FINOPS.md#calendar-feed-budget)
 even on 304s. Check the [user guide](../../docs/PRODUCT-GUIDE.md) and
-[weekly release procedure](../../docs/RELEASE.md). Keep the milestone open
-when live client evidence is missing.
+[weekly release procedure](../../docs/RELEASE.md). Keep the subscription issues open
+when live client evidence is missing. For a download-only release, verify
+the production feed route returns 404 and the signed-out snapshot returns 401.
+Do not announce subscription availability based on a staging receipt.
