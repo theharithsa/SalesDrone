@@ -37,8 +37,9 @@ Changing the assignee during a lead edit also requires lead edit access and
 the current lead version. An API token needs both leads:edit and assignments:write.
 The update and reassignment succeed or fail together.
 
-Live calendar subscriptions remain disabled in production. The pre-production
-preview and its private feed use the isolated environment only. A 304 response
+Live calendar subscriptions remain disabled in production. Each environment has a separate
+feed origin and reads its own privacyVerified flag. Missing or non-boolean
+values deny issuance and refresh. Pausing does not revoke existing links. A 304 response
 requires a fresh authorization check. A replaced link can no longer fetch
 changes, even with an old ETag. Never send a link to a public iCalendar validator.
 Use [the Calendar checklist](docs/CALENDAR-ACCEPTANCE.md) for verification.
@@ -202,7 +203,7 @@ public URLs, omit the referrer and carry no CRM headers. See the [rollout checks
 A subscription URL grants read access to personal due times. Never paste one
 into support tickets, monitoring, analytics or screenshots. Replace a suspected
 leak or revoke it in Calendar. Existing copies may persist in third-party
-calendars. Pre-production requires verified log routing before activation.
+calendars. Verify log routing separately in each environment before activation.
 See the [privacy gate](docs/observability.md#calendar-link-verification).
 
 ## Workspace tables and lead data

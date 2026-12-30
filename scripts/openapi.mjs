@@ -1454,7 +1454,7 @@ for (const e of endpoints) {
     });
   }
   if (e.url === '/calendar/subscription') {
-    operation.description += ' Pre-production only. One private calendar per member. Read status before create, rotate or revoke. The HTTPS URL is a secret returned only on first creation or rotation. Never log or cache it. Recheck status after an uncertain result and rotate if necessary.';
+    operation.description += ' One private calendar per member. Availability depends on this environment’s privacy gate. When paused, enabled is false, create and rotate return 404 and an existing link can still be revoked. Read status before create, rotate or revoke. The HTTPS URL is a secret returned only on first creation or rotation. Never log or cache it. Recheck status after an uncertain result and rotate if necessary.';
     operation.responses[200].content['application/json'].schema = e.method === 'post'
       ? { allOf: [ref('CalendarSubscription'), { type: 'object', properties: { url: { type: 'string', format: 'uri', readOnly: true } } }] }
       : ref('CalendarSubscription');

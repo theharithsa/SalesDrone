@@ -15,7 +15,7 @@ const hop = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-au
 const failure = (status, code) => Object.assign(new Error(code), { status, code });
 const messages = { BAD_JSON: 'Invalid JSON body', PAYLOAD_TOO_LARGE: 'Request body is too large', UNSUPPORTED_ENCODING: 'Unsupported content encoding', NOT_FOUND: 'Route not found', UPSTREAM_UNAVAILABLE: 'API temporarily unavailable', REQUEST_TIMEOUT: 'Request timed out' };
 
-export function createGateway({ calendarPreprod = false, upstream, version, commit, telemetry, timeoutMs = 55000, allowLocalTest = false, log = console.log }) {
+export function createGateway({ calendarTransport = false, upstream, version, commit, telemetry, timeoutMs = 55000, allowLocalTest = false, log = console.log }) {
   const target = new URL(upstream);
   if (target.username || target.password || target.search || target.hash || target.pathname !== '/' || (target.protocol !== 'https:' && !(allowLocalTest && target.protocol === 'http:' && target.hostname === '127.0.0.1'))) throw Error('A fixed HTTPS upstream origin is required');
   const transport = target.protocol === 'https:' ? https : http;
@@ -92,7 +92,7 @@ export function createGateway({ calendarPreprod = false, upstream, version, comm
           await complete(JSON.stringify({ version, commit }));
           return;
         }
-        if (feed && (!calendarPreprod || (!proof && !probe) || !['GET','HEAD'].includes(req.method) ||
+        if (feed && (!calendarTransport || (!proof && !probe) || !['GET','HEAD'].includes(req.method) ||
             req.headers['transfer-encoding'] || Number(req.headers['content-length'] || 0)))
           throw failure(404, 'NOT_FOUND');
         // Concatenate only a validated origin-relative path. Never resolve // URLs.

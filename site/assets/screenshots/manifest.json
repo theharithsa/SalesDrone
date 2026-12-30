@@ -942,12 +942,12 @@
   {
     "file": "calendar-subscription-demo.jpg",
     "mode": "synthetic-demo",
-    "sha256": "2b2fb76293ade2d9c03a498fc0f7557f7b3ccb07747d91068516cf05a23705cd",
-    "capturedAt": "2026-12-18T19:06:13.059Z",
+    "sha256": "d69d438696bb95ab6e58edc76712c691e71d0a1e677eabc3056be1fec0ffc8d2",
+    "capturedAt": "2026-12-30T10:42:05.317Z",
     "viewport": "390 x 844 CSS pixels; isolated Chromium at 100% scale",
     "capturePixels": "390 x 844",
-    "version": "2.20.0",
-    "review": "Reviewed fictional Calendar preview. No credentials, external calendars or customer data."
+    "version": "2.22.0",
+    "review": "Reviewed the synthetic Calendar subscription dialog and visible Close control. No live links or external account data."
   },
   {
     "file": "workspace-columns-demo.jpg",

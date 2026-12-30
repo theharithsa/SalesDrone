@@ -47,7 +47,8 @@ until privacy and provider checks pass.
 
 ## Subscription safety
 
-Pre-production only. Recheck the Log Router and successful and rejected
+Use the fixed origin for the runtime environment. Production stays paused.
+Recheck the Log Router and successful and rejected
 probe markers in every sink and Dynatrace before setting the operational
 privacy flag. See [the runbook](../../docs/observability.md#calendar-link-verification).
 A URL is a credential. Never include one in a screenshot, receipt, test log
@@ -79,7 +80,8 @@ GET and HEAD transport, separate from authenticated OpenAPI operations.
 It strips the credential before forwarding. Never put a real link in diagnostics.
 
 Run `node scripts/calendar-log-privacy.mjs --probe` and check the matching
-Dynatrace window separately. Run `npm run qa -- release` and
+Dynatrace window separately. Add --production only for the separate
+production check. Require INS-219 evidence before activation. Run `npm run qa -- release` and
 `node scripts/check-calendar-browser.mjs "$(git rev-parse origin/pre-prod)"`.
 Use the [client checklist](../../docs/CALENDAR-ACCEPTANCE.md) for Google,
 Apple and Outlook imports, refresh timing, access loss, rotation, revocation,

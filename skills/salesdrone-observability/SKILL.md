@@ -5,9 +5,7 @@ description: "Maintain SalesDrone Dynatrace RUM, OpenTelemetry signals, committe
 
 # Application observability
 
-Read [the shared operating contract](../SHARED.md) before editing. Paths and commands
-are relative to the repository root. Inspect current source rather than assuming
-this map is an immutable schema or a standalone microservice.
+Read [the shared contract](../SHARED.md). Verify module paths against current source.
 
 ## Responsibility and entry points
 
@@ -93,3 +91,5 @@ For source-owned detector policies, offline notebook, weighted rates, `_bucket` 
 Task reschedules join completion/reopen semantic events with fixed action names and allowlisted facts. Task comments and lead-note search/export values stay out of telemetry. Field layout audits use static control keys. Read-only Team ranges and global search reuse route metrics, traces and logs.
 
 GA4 is opt-in and page-scoped. Verify transport and Realtime separately. See [observability](../../docs/observability.md).
+
+[Calendar privacy checks](../../docs/observability.md#calendar-link-verification) require inert markers only.

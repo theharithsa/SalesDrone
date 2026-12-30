@@ -18,7 +18,7 @@ async function fixture(t, handler) {
     if (handler) return handler(req, res, body);
     res.setHeader('Content-Type', 'application/json'); res.end('{"ok":true}');
   }).listen(0, '127.0.0.1'); await once(upstream, 'listening');
-  const gateway = createGateway({ calendarPreprod:true, upstream: `http://127.0.0.1:${upstream.address().port}`, allowLocalTest: true, version: '2.6.1', commit: 'synthetic', log: x => logs.push(x), timeoutMs: 1000 }).listen(0, '127.0.0.1'); await once(gateway, 'listening');
+  const gateway = createGateway({ calendarTransport:true, upstream: `http://127.0.0.1:${upstream.address().port}`, allowLocalTest: true, version: '2.6.1', commit: 'synthetic', log: x => logs.push(x), timeoutMs: 1000 }).listen(0, '127.0.0.1'); await once(gateway, 'listening');
   t.after(() => { gateway.closeAllConnections(); gateway.close(); upstream.closeAllConnections(); upstream.close(); });
   return { calls, logs, url: `http://127.0.0.1:${gateway.address().port}` };
 }
@@ -91,8 +91,8 @@ test('unavailable upstream returns a safe envelope without transport details', a
   const r = await fetch(f.url + '/api/v1/leads'); assert.equal(r.status, 502); assert.equal((await r.json()).error.code, 'UPSTREAM_UNAVAILABLE');
 });
 test('fixed origin rejects unsafe configuration and non-api routes', async t => {
-  assert.throws(() => createGateway({ calendarPreprod:true, upstream: 'http://example.com' }));
-  assert.throws(() => createGateway({ calendarPreprod:true, upstream: 'https://example.com/?target=private' }));
+  assert.throws(() => createGateway({ calendarTransport:true, upstream: 'http://example.com' }));
+  assert.throws(() => createGateway({ calendarTransport:true, upstream: 'https://example.com/?target=private' }));
   const f = await fixture(t); const r = await fetch(f.url + '/other'); assert.equal(r.status, 404); assert.equal(f.calls.length, 0);
   const health = await fetch(f.url + HEALTH_PATH); assert.deepEqual(await health.json(), { version: '2.6.1', commit: 'synthetic' });
   assert.deepEqual(await checkIngressIdentity(f.url,{version:'2.6.1',commit:'synthetic'}),{version:'2.6.1',commit:'synthetic'});

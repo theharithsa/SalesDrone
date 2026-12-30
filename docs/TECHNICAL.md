@@ -356,10 +356,15 @@ nullable lead field. Private photo references travel on authorized summaries wit
 and the refreshed workspace revision carries the change across clients. See
 [Shared lead avatars](LEAD-AVATARS.md).
 
-### Calendar subscriptions in pre-production
+### Calendar subscriptions
 
-In v2.21.0, staging deployments check that anonymous requests for the Calendar snapshot and subscription controls receive a 401. Private feeds remain in pre-production. Production
-continues to offer one-time downloads. Follow the [client verification checklist](CALENDAR-ACCEPTANCE.md)
+Both builds include Subscribe. A status read runs only when a member opens
+the dialog. The server selects the fixed ingress origin from the runtime
+environment and reads operational/calendarFeed from that environment’s
+database. Production is paused. A missing document or any value other than
+boolean true for privacyVerified blocks creation, rotation and feed access.
+Signed-out requests to snapshot and subscription management return 401.
+One-time downloads remain independent. Follow the [client verification checklist](CALENDAR-ACCEPTANCE.md)
 and record observations in [#274](https://github.com/theharithsa/SalesDrone/issues/274).
 The link owner is read once in the management transaction. A replay
 can recover status but cannot recover the URL.

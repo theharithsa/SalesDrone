@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "version": "2.22.0",
+  "summary": "Build an environment-specific Calendar subscription path and privacy checks. Production stays paused pending INS-219.",
+  "modules": [
+    "salesdrone-calendar",
+    "salesdrone-api-ingress",
+    "salesdrone-testing",
+    "salesdrone-observability",
+    "salesdrone-finops",
+    "salesdrone-product-guide"
+  ],
+  "documentation": [
+    "docs/SETTINGS.md",
+    "docs/API.md",
+    "docs/observability.md",
+    "docs/CALENDAR-ACCEPTANCE.md",
+    "docs/TECHNICAL.md",
+    "docs/FINOPS.md",
+    "README.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "docs/PRODUCT-GUIDE.md",
+    "docs/whats-new/releases.json"
+  ],
+  "settingsSections": [],
+  "api": {
+    "status": "changed",
+    "reason": "Enable existing management operations and guarded provider transport in both runtimes. No wire schema change.",
+    "contractVersion": "1.50.0",
+    "permissions": "Google sign-in, App Check and active leads:read for management. A valid link, current authorization and verified environment flag are required for refresh.",
+    "tests": [
+      "functions/test/calendar.test.js",
+      "functions/test/emulator.integration.js",
+      "services/ingress/test/gateway.test.js"
+    ]
+  },
+  "observability": {
+    "metrics": {
+      "status": "existing",
+      "reason": "Existing request count, status and duration dimensions remain unchanged. Never tag links or members.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "traces": {
+      "status": "existing",
+      "reason": "Keep the static feed route in both services. Verify with synthetic path and query markers.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "logs": {
+      "status": "existing",
+      "reason": "Only allowlisted route, duration, count and outcome. Check Cloud Logging exclusions and Dynatrace search results.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "businessEvents": {
+      "status": "existing",
+      "reason": "Link state changes retain the current audit path. Do not emit calendar content or new business events on reads.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "deploymentEvents": {
+      "status": "changed",
+      "reason": "The release pipeline records the exact commit and pre-production stage using the existing deployment markers.",
+      "tests": [
+        "tests/release-readiness.test.ts"
+      ]
+    }
+  },
+  "preDeployment": [
+    "unit-tests",
+    "types",
+    "emulator",
+    "api-contract",
+    "settings-docs",
+    "skill-tree",
+    "security-scan",
+    "production-build"
+  ],
+  "postDeployment": [
+    "live-version",
+    "live-contract",
+    "unauthenticated-denial",
+    "function-revisions",
+    "public-settings-guide",
+    "dynatrace-receipts"
+  ],
+  "manualVerification": "Follow docs/CALENDAR-ACCEPTANCE.md. Record build, signed-in roles, client refresh and revocation, iPhone Safari, VoiceOver, 24-hour cost and production log privacy separately. Do not activate or announce availability before INS-219 passes.",
+  "milestone": {
+    "number": 83,
+    "title": "v2.22.0 — Calendar subscriptions and client verification",
+    "issues": [
+      270,
+      273,
+      274
+    ],
+    "readiness": "planning"
+  },
+  "screenshots": [
+    "calendar-subscription-demo.jpg"
+  ]
+}
