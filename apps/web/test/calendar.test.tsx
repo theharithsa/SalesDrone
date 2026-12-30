@@ -5,7 +5,7 @@ import { calendarRange, moveCalendarDay } from '../src/lib/calendar-dates';
 import type { Task } from '../src/lib/types';
 
 vi.mock('../src/lib/api', () => ({ api:vi.fn(), downloadFileBytes: vi.fn() }));
-vi.mock('../src/lib/firebase', () => ({ preproductionBuild:true }));
+vi.mock('../src/lib/firebase', () => ({ preproductionBuild:false }));
 
 const task: Task = {
   id: 'fixture-task', leadId: 'fixture-lead', title: 'Review the synthetic brief',
@@ -97,4 +97,17 @@ it('copies a new link only on request, forgets it on close and confirms revocati
   await screen.findByText('Your link has been revoked.');
   expect(api).toHaveBeenLastCalledWith('/calendar/subscription','POST',{action:'revoke',expectedVersion:1},expect.any(String));
   Reflect.deleteProperty(navigator,'clipboard');
+});
+
+it('shows Subscribe in production but cannot issue a link while paused', async () => {
+  const { api } = await import('../src/lib/api');
+  vi.mocked(api).mockClear().mockResolvedValueOnce({enabled:false,active:false,version:0});
+  render(<CalendarPage request={async()=>({items:[],nextCursor:null})} timezone="UTC" refreshKey={0} onTask={vi.fn()} demo={false}/>);
+  const trigger = await screen.findByRole('button',{name:'Subscribe'});
+  expect(api).not.toHaveBeenCalled();
+  fireEvent.click(trigger);
+  await screen.findByText('Subscriptions are paused.');
+  expect(api).toHaveBeenCalledTimes(1);
+  expect(api).toHaveBeenCalledWith('/calendar/subscription','GET',undefined,undefined,expect.any(AbortSignal));
+  expect(screen.queryByRole('button',{name:/Create private link|Replace link|Copy private link/})).toBeNull();
 });

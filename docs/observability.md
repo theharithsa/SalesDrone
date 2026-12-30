@@ -461,10 +461,20 @@ existing retention rules.
 
 ## Calendar link verification
 
-Before issuing a link, run node scripts/calendar-log-privacy.mjs. The --apply
-option installs only the pre-production calendar request exclusion. Stop for
-additional project or inherited sinks. Use the direct pre-production ingress
-and the pre-production Hosting origin for probes. Send a GET under
+Check the target environment with subscriptions paused before first activation.
+The script never writes Firestore. Production activation is blocked by INS-219.
+
+| Target | Read-only inventory | Separately authorized exclusion install | Inert privacy checks after deployment |
+| --- | --- | --- | --- |
+| Pre-production | `node scripts/calendar-log-privacy.mjs` | add `--apply` | add `--probe` |
+| Production | `node scripts/calendar-log-privacy.mjs --production` | add `--apply-production` | add `--probe` |
+
+Stop for inherited or additional sinks, missing exclusions or incomplete results.
+Production checks cover the direct ingress, salesdrone.in and both Firebase
+Hosting aliases. Production filters automatic ingress request logs. Require
+the sanitized ingress completion record for each probe and denial by request
+ID, status and duration, plus the upstream snapshot control. Pre-production
+also requires the automatic ingress control. Send a GET under
 /api/v1/calendar/feed/ with probe- followed by 32 random lowercase hex digits,
 .ics and a probe query parameter containing another 32 hex digits. This reserved
 shape returns an empty calendar without looking up a token. Change the prefix
@@ -472,13 +482,16 @@ to denied- and expect 404. Confirm nearby controls arrive. Search each marker
 in Cloud Logging, exported destinations and Dynatrace logs and spans after
 ingestion. Verify static feed status and timing. Never search a real link.
 
-Only after all checks pass may an operator set privacyVerified to true on
-workspaces/avinyatech/operational/calendarFeed in the preprod database.
-Delete that flag immediately on drift or uncertainty. Production has no
-activation path. Run node scripts/calendar-log-privacy.mjs --probe for the Cloud Logging checks. Repeat after routing, instrumentation or infrastructure changes.
+Keep privacyVerified absent or false on
+workspaces/avinyatech/operational/calendarFeed in the production (default)
+database. The preprod database has an independent flag. Only a separately
+approved operator change after all acceptance checks may enable the target
+workspace. Pause immediately on drift. Verify a private refresh returns 404
+even with a prior ETag. Revoke compromised links before resuming since a
+pause alone is reversible. Recheck after any routing or instrumentation change.
 Match the same bounded time window in Dynatrace logs and spans. Search the
-path and query markers for each probe and denial separately from the two
-snapshot controls. Require positive ingress and API telemetry, successful
+path and query markers for each probe and denial separately from the
+snapshot controls for each origin. Require positive ingress and API telemetry, successful
 feed spans at both hops, denied spans at ingress, and no feed markers.
 Record counts only in [Calendar acceptance](CALENDAR-ACCEPTANCE.md).
 

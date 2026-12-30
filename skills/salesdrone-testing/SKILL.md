@@ -5,7 +5,7 @@ description: "Test SalesDrone features and regressions using module cases, unit/
 
 # Testing and regression handoff
 
-Read [SHARED.md](../SHARED.md), the affected owner from [skill-tree.json](../../skill-tree.json), and [the case catalog](../../qa/test-cases.json). The catalog maps each logical module to executable tests and manual expected behavior; it is not a claim that all cases have run.
+Read [SHARED.md](../SHARED.md), the affected owner from [skill-tree.json](../../skill-tree.json), and [the case catalog](../../qa/test-cases.json). The catalog maps tests, not results.
 
 ## Choose and run
 
@@ -67,3 +67,5 @@ Toolchain upgrades must preserve real leaf receipts, the lint baseline and acces
 Lead workflow checks cover scoped historical comment search/export and custom Team windows in the Auth/Firestore suite. Synthetic browser cases verify the full lead route, Comments default, phone/source constraints and pointer and keyboard card order. Task regressions cover comment-required transitions, ownership, versioned delivery and literal workbook comment cells.
 
 Verify [Calendar clients](../../docs/CALENDAR-ACCEPTANCE.md) separately from the staging demo and emulator. Capture settled dialogs and verify footer controls scroll into reach in landscape.
+
+[Calendar checks](../../docs/CALENDAR-ACCEPTANCE.md) distinguish local builds, live deployments and native clients.

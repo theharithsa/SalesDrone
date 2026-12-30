@@ -74,3 +74,5 @@ Verify each capture heading against its caption; see [operations](references/ope
 Capture the default All timeline with all four entry types. Review header, card order, shared tasks and export controls. Preserve historical release captures.
 
 Refresh the chart grouping, Team controls, import history, Hygiene and Assistant screenshots from synthetic fixtures.
+
+For Calendar → Subscribe, capture only the synthetic demo. Explain paused links separately from one-time downloads.

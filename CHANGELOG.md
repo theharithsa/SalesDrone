@@ -8,6 +8,14 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 
 
+
+## [2.22.0] - 2027-01-03
+
+### Calendar
+- Calendar → Subscribe shows whether private links are available. Production subscriptions are paused. Download .ics still makes a one-time copy.
+- Separate the two environments’ link addresses and log privacy checks. While paused, links stop refreshing and members can still revoke them.
+- Check rescheduling, completion, reopening and cancellation through the task API. Provider verification remains a separate release gate.
+
 ## [2.21.0] - 2026-12-26
 
 ### Changed

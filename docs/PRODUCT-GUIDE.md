@@ -1,6 +1,6 @@
 # SalesDrone product handbook
 
-Version 2.21.0
+Version 2.22.0
 
 [Complete settings reference](SETTINGS.md) · [API guide](API.md) · [Technical architecture](TECHNICAL.md)
 
@@ -438,7 +438,7 @@ Calendar uses the timezone saved in your profile. On narrow screens, Week shows 
 
 A download includes generic event titles and the due times of eligible tasks assigned to you in the next 30 days. Downloading does not subscribe your calendar to later edits.
 
-Pre-production preview only. When enabled, choose Subscribe → Create private link → Copy private link. In Google Calendar on the web choose Other calendars → + → From URL. In Apple Calendar on Mac choose File → New Calendar Subscription. In Outlook on the web choose Add calendar → Subscribe from web.
+When Subscribe says “Subscriptions are paused”, use Download .ics instead. Links cannot refresh while paused. If you already have a link, you can still revoke it. When available, choose Subscribe → Create private link → Copy private link. In Google Calendar on the web choose Other calendars → + → From URL. In Apple Calendar on Mac choose File → New Calendar Subscription. In Outlook on the web choose Add calendar → Subscribe from web.
 
 Keep the link private. Replace link stops the old address and gives you a new one. Revoke stops future downloads. Remove the old subscription or imported copy in your calendar app too. It may retain earlier events. Your app controls refresh timing and alerts. For time-sensitive changes, check SalesDrone directly.
 

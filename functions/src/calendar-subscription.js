@@ -8,7 +8,12 @@ const gate = path('operational', 'calendarFeed');
 const ownerPath = uid => path('calendarSubscriptions', uid);
 const lookupPath = digest => path('calendarTokens', digest);
 const lookup = proof => hash('calendar:v1:' + proof);
-const origin = 'https://salesdrone-preprod-ingress-qoyfkgcrbq-el.a.run.app';
+// Never derive the credential destination from Host, Origin or forwarded headers.
+export const calendarOrigins = Object.freeze({
+  'pre-production': 'https://salesdrone-preprod-ingress-qoyfkgcrbq-el.a.run.app',
+  production: 'https://salesdrone-ingress-qoyfkgcrbq-el.a.run.app',
+});
+
 const unavailable = () => new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
 export const subscriptionChange = z.object({
   action: z.enum(['create', 'rotate', 'revoke']),
@@ -26,7 +31,9 @@ export async function subscriptionStatus(store, uid) {
 
 // Only the initiating request receives the new secret. mutate() persists
 // the status alone, so a lost response requires a status read and rotation.
-export async function changeSubscription(req, mutate) {
+export async function changeSubscription(req, mutate, environment) {
+  if (!Object.hasOwn(calendarOrigins, environment)) throw unavailable();
+  const origin = calendarOrigins[environment];
   const { action, expectedVersion } = parse(subscriptionChange, req.body);
   const secret = action === 'revoke' ? null : randomBytes(32).toString('base64url');
   let issued = false;
