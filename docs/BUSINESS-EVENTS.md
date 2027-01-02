@@ -75,6 +75,18 @@ References: [Dynatrace CloudEvents ingestion](https://docs.dynatrace.com/docs/ob
 
 com.avinyatech.salesdrone.leadDataResets.committed records safe job writes and numeric records.reset_started/reset_completed/reset_blocked transitions, atomically with persisted job state. Existing domain committed events carry deletion counts. No files/contact content enters these events. Server acceptance, completed cleanup and searchable tenant evidence are separate states. Retain event IDs/outbox/audit during cleanup.
 
+## Choice rename completion
+
+The settings transaction queues one
+`com.avinyatech.salesdrone.settings.choice_renamed` on completion.
+`leads.updated` counts physical lead writes. A shared choice rename reports
+zero even when many leads display the new label. Legacy pending migration jobs
+can report a positive count. The event excludes choice labels and lead IDs.
+
+Pre-production verifies the Admin API against an in-memory archived lead.
+Only the isolated rename event goes to Dynatrace. Match the event ID and
+build commit from [the monitoring receipt](observability.md#choice-rename-completion).
+
 ## Semantic commit projections
 
 See [journey contract](OBSERVABILITY-JOURNEYS.md) for audit.operation.committed, lead stage/assignment/archive/suppression transitions, activities.logged, task lifecycle and imports.completed. These add transactional semantic projections alongside existing summaries, not independent customer actions. Deduplication is event.id; IDs derive from one stable transaction ID plus event type and record path, retained across database callback retries. Replay/rollback produce no extra committed action. Custom option/source values are opaque references, never exported labels. All CloudEvent data carries service identity for the existing app routing. SDK availability cannot disable outbox capture.

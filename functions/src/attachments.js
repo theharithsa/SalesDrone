@@ -1,3 +1,4 @@
+import {leadEvidenceVersion} from './lead-avatars.js';
 import { HOUR_MS } from './durations.js';
 import { isoNow } from './clock.js';
 import { z } from 'zod';
@@ -9,6 +10,7 @@ import FILE_TYPES from './attachment-types.json' with { type: 'json' };
 export { FILE_TYPES };
 export const AttachmentInput = z
   .object({
+    category:z.enum(['document','kyc','billing','photo']).optional(),
     name: z
       .string()
       .trim()
@@ -23,6 +25,8 @@ export const AttachmentInput = z
     contentType: z.enum(Object.values(FILE_TYPES)),
   })
   .strict()
+  .refine(v=>v.category!=='photo' || (v.contentType==='image/jpeg' && v.size<=128*1024),
+    'Lead photos must be JPEG thumbnails up to 128 KB.')
   .refine(
     (v) => FILE_TYPES[v.name.split('.').pop().toLowerCase()] === v.contentType,
     'Unsupported file extension or type',
@@ -34,6 +38,7 @@ export const attachmentView = ({
   id,
   leadId,
   name,
+  category='document',
   size,
   contentType,
   state,
@@ -44,6 +49,7 @@ export const attachmentView = ({
   id,
   leadId,
   name,
+  category,
   size,
   contentType,
   state,
@@ -213,6 +219,11 @@ export async function putAttachment({
       version: record.version + 1,
       completedAt: now(),
     };
+    if (record.category==='photo') {
+      const version=lead.version+1;
+      tx.set(path('leads',leadId),{...lead,photoId:id,version,
+        avatarEdit:{version,evidenceVersion:leadEvidenceVersion(lead)}});
+    }
     tx.set(path('leadAttachments', id), ready);
     return attachmentView(ready);
   });
@@ -241,6 +252,8 @@ export async function removeAttachment(
   });
   tx.set(path('leads', leadId), {
     ...lead,
+    ...(lead.photoId===id ? {photoId:null,version:lead.version+1,
+      avatarEdit:{version:lead.version+1,evidenceVersion:leadEvidenceVersion(lead)}} : {}),
     attachmentCount: Math.max(0, (lead.attachmentCount || 1) - 1),
   });
   return { ok: true };

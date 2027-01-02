@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "version": "2.16.1",
+  "summary": "Reduce repeated Android CRM downloads and address the ExcelJS archive dependency that blocked the high-severity production audit. Ship from the 2.16.0 tree independently of the upcoming calendar work.",
+  "modules": [
+    "salesdrone-authentication",
+    "salesdrone-finops",
+    "salesdrone-release-readiness"
+  ],
+  "documentation": [
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "docs/API.md",
+    "docs/TECHNICAL.md",
+    "docs/FINOPS.md",
+    "docs/observability.md"
+  ],
+  "settingsSections": [],
+  "api": {
+    "status": "changed",
+    "reason": "Opt-in member-specific workspace revision on GET /me. Existing callers retain their profile response. The marker grants no data access.",
+    "contractVersion": "1.41.0",
+    "permissions": "Current Google membership, App Check and leads:read remain required for the marker. Only effective access determines which records a client can fetch.",
+    "tests": [
+      "functions/test/app.test.js",
+      "functions/test/emulator.integration.js",
+      "tests/report-workbook.test.ts"
+    ]
+  },
+  "observability": {
+    "metrics": {
+      "status": "existing",
+      "reason": "Reuse HTTP and datastore counters. Compare list and dashboard volume with opt-in profile requests after rollout.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "traces": {
+      "status": "existing",
+      "reason": "Trace profile checks under GET /me. Keep revisions and identity information out of attributes.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "logs": {
+      "status": "existing",
+      "reason": "Keep status and operation labels. Omit response content, personal markers and record identifiers.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "businessEvents": {
+      "status": "existing",
+      "reason": "No standalone business event for a cache marker. Preserve the committed event and audit trail of each CRM mutation.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "deploymentEvents": {
+      "status": "changed",
+      "reason": "Use the existing versioned GitHub deployment and verification signals for the exact source revision.",
+      "tests": [
+        "tests/release-readiness.test.ts"
+      ]
+    }
+  },
+  "preDeployment": [
+    "unit-tests",
+    "types",
+    "emulator",
+    "api-contract",
+    "settings-docs",
+    "skill-tree",
+    "security-scan",
+    "production-build"
+  ],
+  "postDeployment": [
+    "live-version",
+    "live-contract",
+    "unauthenticated-denial",
+    "function-revisions",
+    "public-settings-guide",
+    "dynatrace-receipts"
+  ],
+  "manualVerification": "Check the verified pre-production and production versions, SHA, API 1.41.0 and protected route denial. Check Android refresh on a second-client edit and unchanged visits. Verify scope and monitor request volume. Reverting the server keeps the Android five-minute fallback.",
+  "milestone": {
+    "number": 77,
+    "title": "v2.16.1 — Android workspace refresh and import dependency fix",
+    "issues": [
+      326
+    ],
+    "readiness": "ready"
+  },
+  "screenshots": []
+}

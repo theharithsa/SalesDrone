@@ -1,3 +1,5 @@
+import { readScoring, ruleHash, scoreView } from '../src/scoring.js';
+import { AppError } from '../src/contracts.js';
 import {
   advanceLeadReset,
   guardLeadData,
@@ -199,8 +201,14 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
     zone: 'Education',
     enquiryDate: '2026-10-24',
   };
+  const revision = async () => (await req('get', '/me?includeCacheRevision=1').expect(200)).body.workspaceRevision;
+  const beforeCreate = await revision();
+  assert.match(beforeCreate, /^[a-f0-9]{64}$/);
   const lead = (await req('post', '/leads', input, key).expect(200)).body;
+  const createdRevision = await revision();
+  assert.notEqual(createdRevision, beforeCreate);
   const retry = (await req('post', '/leads', input, key).expect(200)).body;
+  assert.equal(await revision(), createdRevision);
   const filtered = (
     await req(
       'get',
@@ -237,6 +245,7 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
     },
     randomUUID(),
   ).expect(200);
+  assert.notEqual(await revision(), createdRevision);
   await req('get', '/summary').expect(200);
   const journey = (
     await req('get', '/leads/' + lead.id + '/journey').expect(200)
@@ -424,6 +433,17 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
   assert.equal((await store.get(path('leads',fixture.id))).stage, 'Qualified');
   const directory = (await req('get','/companies?search=fieldwork').expect(200)).body;
   assert.deepEqual(directory.items, [{key:'fieldwork group',name:'Fieldwork Group'}]);
+  const summaryUrl = '/companies?view=summary&search=fieldwork';
+  await db.doc(path('tasks', 'summary-fixture')).set({id:'summary-fixture', leadId:fixture.id, state:'Pending'});
+  try {
+    const summary = (await req('get', summaryUrl).expect(200)).body.items;
+    assert.equal(summary.length, 1);
+    assert.equal(summary[0].leadCount, 1);
+    assert.equal(summary[0].openTaskCount, 1);
+    assert.equal(summary[0].hasMoreLeads, false);
+  } finally {
+    await db.doc(path('tasks', 'summary-fixture')).delete();
+  }
   assert.equal(committed.duplicates, 1);
   const current = (await req('get', '/leads/' + lead.id).expect(200)).body;
   const note = (
@@ -572,7 +592,7 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
   const listedTask=(await req('get','/tasks?state=Pending').expect(200)).body.items.find(t=>t.id===edit.id);
   assert.equal(listedTask.lead.id,generatedTask.leadId);
   assert.equal(listedTask.lead.name,(await store.get('workspaces/avinyatech/leads/'+generatedTask.leadId)).name);
-  assert.deepEqual(Object.keys(listedTask.lead).sort(),['company','id','name']);
+  assert.deepEqual(Object.keys(listedTask.lead).sort(),['avatarId','company','id','name']);
   await req('delete', '/tasks/' + edit.id, {
     expectedVersion: edit.version,
   }).expect(200);
@@ -692,6 +712,13 @@ test('actual Firestore transactions, Auth Google tokens, queries, rules and sche
     return body ? r.send(body) : r;
   };
   const secondProfile = (await second('get', '/me').expect(200)).body;
+  const combined = (await req('patch', '/leads/' + lead.id, {
+    expectedVersion: (await req('get', '/leads/' + lead.id).expect(200)).body.version,
+    assignedToUid: null,
+    company: 'Edited Company',
+  }).expect(200)).body;
+  assert.equal(combined.company, 'Edited Company');
+  assert.equal(combined.assignedToUid, null);
   const latest = (await req('get', '/leads/' + lead.id).expect(200)).body;
   const assigned = (
     await req('patch', '/leads/' + lead.id + '/assignment', {
@@ -1484,6 +1511,13 @@ test('shared contact stage edits and hidden stage analytics persist in actual Fi
   const filter = encodeURIComponent(JSON.stringify([{ field: 'cf_products', op: 'equals', value: 'Trim' }]));
   const filtered = (await call('get', '/leads?filters=' + filter).expect(200)).body;
   assert.deepEqual(filtered.items.map((item) => item.id), [a.id]);
+  const beforeRename = (await call('get', '/field-options').expect(200)).body;
+  const renamed = (await call('patch', '/field-options', {
+    expectedVersion: beforeRename.version, values: beforeRename.values,
+    renameChoice: { fieldId: product.id, from: 'Panel', to: 'Acoustic Panel' },
+  }).expect(200)).body;
+  assert.deepEqual(renamed.choiceRename, { status: 'Completed', updatedLeads: 0 });
+  assert.deepEqual((await store.get(path('leads', a.id))).customFields.cf_products, ['Acoustic Panel', 'Trim']);
 
 });
 
@@ -1593,10 +1627,46 @@ test('shared lead work and business-query results persist with actual Auth, Fire
  const rows=(await req('get','/leads/'+leadId+'/tasks?state=Pending').expect(200)).body.items;
  assert.equal(rows[0].responsible.name,'Task owner');assert.equal(rows[0].canManage,true);
  const sharedPage=(await req('get','/tasks?view=accessible&state=Pending&limit=100').expect(200)).body;const shared=sharedPage.items.find(t=>t.id===taskId);assert.equal(shared.responsible.name,'Task owner');assert.equal(shared.lead.name,'Fictional shared lead');assert.equal(shared.canManage,true);assert.equal(shared.canEditOwn,false);
+ const inRange = (await req('get','/tasks?view=accessible&state=Pending&dueFrom=2030-01-01&dueUntil=2030-01-02&dueTimezone=Asia%2FKolkata').expect(200)).body;
+ assert.ok(inRange.items.some(row => row.id === taskId && row.canManage && !row.canEditOwn));
+ const beforeRange = (await req('get','/tasks?view=accessible&state=Pending&dueFrom=2029-12-31&dueUntil=2030-01-01&dueTimezone=Asia%2FKolkata').expect(200)).body;
+ assert.ok(beforeRange.items.every(row => row.id !== taskId));
+ const snapshotApp = createApp({store, calendarEnvironment:'pre-production', now:()=> '2029-12-20T00:00:00Z', verifyToken:t=>auth.verifyIdToken(t,true)});
+ const snapshot = (await request(snapshotApp).get('/api/v1/calendar/snapshot').set('Authorization','Bearer '+ownerToken).expect(200)).text;
+ assert.match(snapshot, /DTSTART:20300101T100000Z/);
+ assert.match(snapshot, /SUMMARY:SalesDrone task/);
+ assert.doesNotMatch(snapshot, /Shared emulator work marker|Fictional shared lead|shared-emulator-task/);
+ await request(snapshotApp).get('/api/v1/calendar/snapshot').set('Authorization','Bearer '+editorToken).expect(204);
+ const subscription='/api/v1/calendar/subscription';
+ const manage=(action,expectedVersion)=>request(snapshotApp).post(subscription).set('Authorization','Bearer '+ownerToken)
+   .set('Idempotency-Key',randomUUID()).send({action,expectedVersion});
+ await manage('create',0).expect(404);
+ await store.run(async tx=>tx.set(path('operational','calendarFeed'),{privacyVerified:true}));
+ const sub=(await manage('create',0).expect(200)).body;
+ const readLink=async link=>{
+   const policy=await import('../src/policy.js');
+   const proof=policy.hash(new URL(link.url).pathname.split('/').pop().split('.')[0]);
+   return request(snapshotApp).get('/api/v1/calendar/feed').set('x-sdr-calendar-proof',proof);
+ };
+ assert.equal((await readLink(sub)).text,snapshot);
+ await manage('rotate',0).expect(409);
+ const rotated=(await manage('rotate',1).expect(200)).body;
+ assert.equal((await readLink(sub)).status,404);
+ assert.equal((await readLink(rotated)).text,snapshot);
+ await manage('revoke',2).expect(200);
+ assert.equal((await readLink(rotated)).status,404);
+ await store.run(async tx=>tx.delete(path('operational','calendarFeed')));
+
  const key=randomUUID(),body={expectedVersion:1,state:'Completed',comment:'Synthetic private task comment'};
  const completed=(await req('patch','/leads/'+leadId+'/tasks/'+taskId,body,key).expect(200)).body;
  assert.equal(completed.recipientUid,owner);assert.equal(completed.version,2);
  assert.equal((await req('patch','/leads/'+leadId+'/tasks/'+taskId,body,key).expect(200)).body.version,2);
+ const activity = (await req('get', '/me/activity').expect(200)).body;
+ assert.equal(activity.currentStreak, 1);
+ assert.deepEqual(activity.days.filter(day=>day.count), [{date:'2026-11-02', count:1}]);
+ const recipientActivity = (await request(app).get('/api/v1/me/activity').set('Authorization','Bearer '+ownerToken).expect(200)).body;
+ assert.equal(recipientActivity.bestStreak, 0);
+
  const chat=(await req('post','/lead-assistant/conversations',{}).expect(200)).body;
  const question=(await req('post','/lead-assistant/conversations/'+chat.id+'/questions',{question:'List tasks titled Shared emulator work marker'}).expect(200)).body;
  const plan={tool:'query_business_records',dataset:'tasks',filters:[{field:'title',operator:'equals',value:'Shared emulator work marker'}],outcome:'none',groupBy:'state',dateField:'',period:{unit:'none',offset:0,startDate:'',endDate:''}};
@@ -1899,4 +1969,184 @@ test('Email Beta thread scope, pagination queries and erasure use actual Auth an
   await dispatchBetaEmail({ store, config, at, reserve: reserveEmailBudget });
   assert.equal(await store.get(path('emailBetaMessages', messageId)), null);
   assert.equal((await store.get(path('emailBetaThreads', threadId))).deleted, true);
+});
+
+test('shared lead avatars enforce versions, access and replay in real Auth and Firestore', async () => {
+  const [editorToken, secondToken, outsiderToken, viewerToken] = await Promise.all(
+    ['avatar-editor', 'avatar-second', 'avatar-outsider', 'avatar-viewer'].map(name => signIn(name + '@example.test')),
+  );
+  const members = await Promise.all([editorToken, secondToken, outsiderToken, viewerToken].map(token => auth.verifyIdToken(token)));
+  const base = firestoreStore(db);
+  const store = observableStore(base);
+  const editable = ['leads:read', 'leads:edit'];
+  const id = 'anika';
+  const leadPath = path('leads', id);
+  const at = '2026-11-04T10:00:00.000Z';
+  await base.run(async tx => {
+    members.forEach(({ uid }, i) => tx.set(path('members', uid), {
+      id: uid, uid, name: 'Synthetic member', role: i === 1 ? 'Admin' : 'SDR', scope: i === 1 ? 'all' : 'assigned',
+      active: true, version: 1, capabilities: i === 3 ? ['leads:read'] : editable,
+    }));
+    tx.set(leadPath, {
+      id, name: 'Synthetic avatar lead', nameNormalized: 'synthetic avatar lead', stage: 'New',
+      company: 'Synthetic workshop', companyNormalized: 'synthetic workshop', archived: false,
+      assignedToUid: members[0].uid, version: 7, phone: '', email: '',
+      needsReview: true, updatedAt: at, createdAt: at, doNotContact: false, suppressionReason: '',
+    });
+  });
+  const verifyAppCheck = value => {
+    if (value !== 'synthetic-app-check') throw new AppError(401, 'APP_CHECK', 'App Check required');
+  };
+  const app = createApp({
+    store, now: () => at, verifyToken: token => auth.verifyIdToken(token, true), verifyAppCheck,
+  });
+  const client = token => (method, url) => request(app)[method]('/api/v1' + url)
+    .set('Authorization', 'Bearer ' + token).set('X-Firebase-AppCheck', 'synthetic-app-check');
+  const editor = client(editorToken), second = client(secondToken), outsider = client(outsiderToken), viewer = client(viewerToken);
+  const readRevision = async actor => (await actor('get', '/me?includeCacheRevision=1').expect(200)).body.workspaceRevision;
+  const url = '/leads/' + id;
+  const first = await editor('get', url).expect(200);
+  assert.equal(first.body.avatarId, null);
+  assert.equal(Object.hasOwn(await base.get(leadPath), 'avatarId'), false);
+  await outsider('get', url).expect(404);
+  await viewer('patch', url).send({ avatarId: 'sd-04', expectedVersion: 7 }).expect(403);
+  await outsider('patch', url).send({ avatarId: 'sd-04', expectedVersion: 7 }).expect(404);
+  await editor('patch', url).set('X-Firebase-AppCheck', 'incorrect').send({ avatarId: 'sd-04', expectedVersion: 7 }).expect(401);
+  for (const avatarId of ['', 'sd-00', 'SD-01', ' sd-01', 'sd-26', 4, {}, 'https://example.test/img.png'])
+    await editor('patch', url).send({ avatarId, expectedVersion: 7 }).expect(400);
+
+  const config = { ...await readScoring(base), enabled: true };
+  const score = { sourceVersion: 7, ruleHash: ruleHash(config), status: 'Ready', signals: [] };
+  assert.equal(scoreView(config, await base.get(leadPath), score).status, 'Ready');
+  const beforeRevision = await readRevision(editor);
+  const otherBefore = await readRevision(second);
+  const outsideBefore = await readRevision(outsider);
+  const key = randomUUID();
+  const save = (body, uuid = key, actor = editor) => actor('patch', url).set('Idempotency-Key', uuid).send(body);
+  const input = { avatarId: 'sd-04', expectedVersion: 7 };
+  const changed = await save(input).expect(200);
+  assert.equal(changed.body.avatarId, 'sd-04');
+  assert.equal(changed.body.version, 8);
+  assert.equal(changed.body.updatedAt, at);
+  assert.equal(Object.hasOwn(changed.body, 'avatarEdit'), false);
+  assert.equal(scoreView(config, await base.get(leadPath), score).status, 'Ready');
+  const afterRevision = await readRevision(editor);
+  assert.notEqual(afterRevision, beforeRevision);
+  assert.notEqual(await readRevision(second), otherBefore);
+  assert.equal(await readRevision(outsider), outsideBefore);
+  assert.equal((await second('get', url).expect(200)).body.avatarId, 'sd-04');
+  assert.equal((await second('get', '/leads?field=company&search=Synthetic').expect(200)).body.items.find(row => row.id === id)?.avatarId, 'sd-04');
+
+  assert.deepEqual((await save(input).expect(200)).body, changed.body);
+  await save({ avatarId: 'sd-05', expectedVersion: 7 }).expect(409);
+  await save(input, randomUUID()).expect(409);
+  const noChange = await save({ avatarId: 'sd-04', expectedVersion: 8 }, randomUUID()).expect(200);
+  assert.equal(noChange.body.version, 8);
+  assert.equal(await readRevision(editor), afterRevision);
+  for (const collection of ['activities', 'leadTransitions', 'tasks', 'emailJobs'])
+    assert.equal(await base.count(path(collection), [['leadId', '==', id]]), 0);
+  const events = await base.query(path('telemetryOutbox'), {
+    filters: [['event.type', '==', 'com.avinyatech.salesdrone.leads.avatar_changed']], limit: 5,
+  });
+  assert.equal(events.length, 1);
+  assert.equal(events[0].event.data['avatar.action'], 'selected');
+  for (const value of [id, 'sd-04', 'entity.ref', 'lead.id'])
+    assert.ok(!JSON.stringify(events[0].event).includes(value));
+
+  // Preserve the selected ID through legacy edits and the existing batch path.
+  const oldClient = await editor('patch', url).send({ company: 'Updated workshop', expectedVersion: 8 }).expect(200);
+  assert.equal(oldClient.body.avatarId, 'sd-04');
+  assert.equal(oldClient.body.version, 9);
+  assert.equal(scoreView(config, await base.get(leadPath), score).status, 'Stale');
+  await editor('post', '/leads/batch').set('Idempotency-Key', randomUUID())
+    .send({ items: [{ id, expectedVersion: 9 }], changes: { tags: ['synthetic'] } }).expect(200);
+  const afterBulk = (await editor('get', url).expect(200)).body;
+  assert.equal(afterBulk.avatarId, 'sd-04');
+  assert.equal(afterBulk.version, 10);
+  const reset = await save({ avatarId: null, expectedVersion: 10 }, randomUUID(), second).expect(200);
+  assert.equal(reset.body.avatarId, null);
+  assert.equal(reset.body.version, 11);
+  assert.equal((await editor('get', url).expect(200)).body.avatarId, null);
+  await editor('post', url + '/archive').send({ expectedVersion: 11 }).expect(200);
+  await save(input).expect(409);
+  await save({ avatarId: 'sd-12', expectedVersion: 12 }, randomUUID()).expect(409);
+  const archives = (await editor('get', '/archived-leads').expect(200)).body.items;
+  assert.equal(archives.find(row => row.id === id)?.avatarId, null);
+});
+
+test('Calendar provider refreshes recheck every permission and remain read-only on a busy window', async () => {
+  const { hash } = await import('../src/policy.js');
+  const uid = 'calendar-' + randomUUID();
+  const token = await signIn(uid + '@example.com');
+  const user = (await auth.verifyIdToken(token)).uid;
+  const store = firestoreStore(db);
+  const gate = path('operational', 'calendarFeed');
+  const account = path('members', user);
+  const lead = path('leads', uid);
+  const member = { uid: user, role: 'SDR', scope: 'assigned', capabilities: ['leads:read'], active: true, version: 1 };
+  const at = '2035-03-01T12:00:00Z';
+  const task = { state: 'Pending', kind: 'outreach', leadId: uid, creatorUid: user, recipientUid: user,
+    dueAt: '2035-03-10T12:00:00Z', createdAt: at, version: 1, title: 'Not for the provider' };
+  const item = i => path('tasks', uid + '-' + i);
+  const write = changes => store.run(async tx => {
+    for (const [key, value] of changes) value ? tx.set(key, value) : tx.delete(key);
+  });
+  const rows = Array.from({ length: 101 }, (_, i) => [item(i), { ...task, id: uid + '-' + i }]);
+  const app = createApp({ store, calendarEnvironment: 'production', now: () => at, verifyToken: t => auth.verifyIdToken(t, true) });
+  const manage = (action, expectedVersion) => request(app).post('/api/v1/calendar/subscription')
+    .set('Authorization', 'Bearer ' + token).set('Idempotency-Key', randomUUID()).send({ action, expectedVersion });
+  const { serveCalendar } = await import('../src/calendar-subscription.js');
+  let proof;
+  const poll = async (expected, count, tag) => {
+    const totals = { single: 0, query: 0, linked: 0 };
+    const view = { run: fn => store.run(tx => fn({
+      get: key => { totals.single++; return tx.get(key); },
+      query: async (key, opts) => {
+        assert.equal(opts.limit, 101);
+        const result = await tx.query(key, opts);
+        totals.query += result.length;
+        return result;
+      },
+      getAll: (keys, fields) => { totals.linked += keys.length; return tx.getAll(keys, fields); },
+      // No write methods. A poll attempting to mutate state must fail the test.
+    })) };
+    const req = { originalUrl: '/api/v1/calendar/feed', method: 'GET', headers: {},
+      get: key => ({ 'x-sdr-calendar-proof': proof, 'if-none-match': tag })[key] };
+    const res = { code: 200, set(k,v) { if (k === 'ETag') this.etag = v; return this; },
+      type() { return this; }, status(code) { this.code = code; return this; }, end(body) { this.body = body; } };
+    try { await serveCalendar(view, req, res, at); }
+    catch (error) { if (!error.status) throw error; res.code = error.status; }
+    assert.equal(res.code, expected);
+    assert.equal(totals.query, count);
+    assert.ok(totals.single <= 5);
+    assert.equal(totals.linked, count > 0 && count <= 100 ? 1 : 0);
+    return res;
+  };
+  await write([[gate, { privacyVerified: true }], [account, member], [lead, { id: uid, assignedToUid: user }]]);
+  try {
+    const sub = (await manage('create', 0).expect(200)).body;
+    proof = hash(new URL(sub.url).pathname.split('/').pop().split('.')[0]);
+    await write([[gate, { privacyVerified: false }]]);
+    await poll(404, 0);
+    await write([[gate, { privacyVerified: true }]]);
+    const empty = await poll(200, 0);
+    assert.doesNotMatch(empty.body, /VEVENT/);
+    await write(rows.slice(0, 100));
+    const busy = await poll(200, 100, empty.etag);
+    assert.equal(new Set(busy.body.match(/^UID:.+/gm)).size, 100);
+    assert.doesNotMatch(busy.body, /Not for the provider/);
+    for (let i = 0; i < 3; i++) assert.equal((await poll(304, 100, busy.etag)).body, undefined);
+    await write([rows[100]]);
+    await poll(413, 101, busy.etag);
+    await write([[item(100), null], [lead, { id: uid, assignedToUid: 'other' }]]);
+    assert.equal((await poll(200, 100, busy.etag)).body, empty.body);
+    await write([[account, { ...member, active: false }]]);
+    await poll(404, 0, busy.etag);
+    await write([[account, member]]);
+    await manage('revoke', 1).expect(200);
+    await poll(404, 0, busy.etag);
+  } finally {
+    await write([gate, account, lead, path('calendarSubscriptions',user), ...rows.map(([key]) => key)]
+      .map(key => [key, null]));
+  }
 });

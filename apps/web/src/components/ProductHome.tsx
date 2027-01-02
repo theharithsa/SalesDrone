@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '../lib/types';
 import {
   ArrowDown, ArrowRight, BookOpen, ChartNoAxesCombined, Download, FileSpreadsheet, KeyRound,
-  Laptop, ListTodo, Mail, Maximize2, Play, SlidersHorizontal, Smartphone, UsersRound, X,
+  Laptop, ListTodo, Mail, Phone, Circle, Maximize2, Play, SlidersHorizontal, Smartphone, UsersRound, X,
 } from 'lucide-react';
 import { Brand } from './UI';
 
@@ -315,8 +315,13 @@ export default function ProductHome({ appearance, appearanceMode, signIn, onDemo
       <section className="home-hero home-boundary" aria-labelledby="product-title">
         <div className="home-intro">
           <div className="home-intro-copy">
-            <h1 id="product-title">From first enquiry<br /> to next follow-up.</h1>
-            <p>SalesDrone gives sales teams one place to track leads, keep conversations in context, and follow through on shared work.</p>
+            <h1 id="product-title">Every follow-up<br /> in one place.</h1>
+            <p>Keep leads, conversations and team tasks together from the first enquiry to the final quote.</p>
+            <div className="home-example" aria-label="Example lead">
+              <div><strong>Asha Raman</strong><span>Qualified</span></div>
+              <div><Phone size={15} aria-hidden="true" />Confirmed 500 sheets<small>10:42 am</small></div>
+              <div><Circle size={15} aria-hidden="true" />Send a quote<small>Today, 3 pm</small></div>
+            </div>
             <div className="home-intro-links">
               <a className="home-scroll-link" href="#leads">Explore the product <ArrowDown size={16} aria-hidden="true" /></a>
               <a className="home-scroll-link home-tour-link" href="#tour"><Play size={16} aria-hidden="true" /> Watch the tour</a>

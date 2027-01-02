@@ -2,6 +2,8 @@ import type { AccentPalette } from './accent';
 import type { FontStyle } from './fonts';
 export type Entity = { id: string; [key: string]: any };
 export type Lead = Entity & {
+  avatarId?: string | null;
+  photoId?: string | null;
   name: string;
   company: string;
   phone: string;
@@ -20,7 +22,7 @@ export type Lead = Entity & {
 };
 export type Task = Entity & {
   changeHistory?: { action: string; comment: string; createdAt: string }[];
-  lead?: {id: string; name: string; company: string} | null;
+  lead?: {id: string; name: string; company: string; photoId?:string|null; avatarId?: string | null} | null;
   title: string;
   dueAt: string;
   timezone: string;
@@ -30,6 +32,7 @@ export type Task = Entity & {
 };
 export type Session = {
   emailBeta?: boolean;
+  workspaceRevision?: string;
   identity: { uid: string; email: string; name: string; photoURL?: string };
   mode: 'live' | 'demo';
   workspaceSettings?: {
@@ -105,3 +108,5 @@ export const initials = (s: string) => {
       .toLocaleUpperCase() || '?'
   );
 };
+
+export type Assignee = { id: string; name: string; active: boolean; leadAssignable?: boolean };

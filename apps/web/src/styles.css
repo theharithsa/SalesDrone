@@ -1284,14 +1284,6 @@ td:first-child {
   font-size: 0.65rem;
   color: var(--accent);
 }
-.detail-admin-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.detail-admin-actions button {
-  font-size: 0.7rem;
-}
 .detail-warning {
   margin: 0 20px 18px;
   font-size: 0.75rem;

@@ -154,6 +154,12 @@
     "feature completeness",
     "release readiness"
   ],
+  "salesdrone-calendar": [
+    "task calendar",
+    "calendar view",
+    "download ics",
+    "subscribe to calendar"
+  ],
   "salesdrone-tasks-reminders": [
     "edit task",
     "delete task",

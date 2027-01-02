@@ -145,7 +145,7 @@ test('assignment alerts target the new owner, ignore unchanged assignment, and c
   assert.equal(sent[0].apns.headers['apns-push-type'], 'alert');
   assert.equal(sent[0].apns.payload.aps.alert.body, 'You have a workspace update.');
   assert.equal(sent[0].webpush.headers.TTL, '3600');
-  assert.ok(sent[0].data.url.startsWith('/'));
+  assert.equal(sent[0].data.url, '/leads?lead=' + encodeURIComponent(l.id));
 
   l = await s.assign(l, null);
   assert.equal(

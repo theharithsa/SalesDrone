@@ -650,3 +650,27 @@ test('PAT attachment reserve, binary upload, download and delete require their e
     .expect(200);
   await s.call(token, 'get', content).expect(404);
 });
+
+test('private lead photo is published only on completion and cleared on removal, separate from KYC and billing',async()=>{
+  const c=await setup(), lead=c.leads[0],base='/leads/'+lead.id+'/attachments';
+  const jpeg=Buffer.from([255,216,255,224,0,16,74,70,73,70,0,255,217]);
+  const create=(category,photo=false)=>c.call('admin','post',base,{
+    name:photo?'lead.jpg':'file.pdf',size:photo?jpeg.length:bytes.length,contentType:photo?'image/jpeg':'application/pdf',category,
+  },randomUUID());
+  await create('photo').expect(400);
+  await create('unknown').expect(400);
+  const {body:record}=await create('photo',true).expect(200);
+  const current=async()=> (await c.call('admin','get','/leads/'+lead.id).expect(200)).body;
+  assert.ok(!(await current()).photoId);
+  const ready=(await put(c,record.id,jpeg).expect(200)).body;
+  await put(c,record.id,jpeg).expect(200);
+  assert.equal((await current()).version,lead.version+1);
+  for(const category of ['kyc','billing']){
+    const pending=(await create(category).expect(200)).body;
+    assert.equal((await put(c,pending.id,bytes).expect(200)).body.category,category);
+  }
+  assert.equal((await current()).photoId,record.id);
+  await c.call('admin','delete',base+'/'+record.id,{expectedVersion:ready.version}).expect(200);
+  assert.equal((await current()).photoId,null);
+  await c.call('admin','get',base+'/'+record.id+'/content').expect(404);
+});

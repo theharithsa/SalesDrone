@@ -93,6 +93,8 @@ test('one-time issuance stores a hash only and metadata never reveals credential
     scopes: ['leads:read'],
   }).expect(403);
   await call(result.token, 'get', '/me').expect(403);
+  await call(result.token, 'get', '/companies').expect(200);
+  await call(result.token, 'get', '/companies?view=summary').expect(403);
   await request((await setup()).app)
     .get('/api/v1/leads')
     .set('Authorization', 'Bearer admin')
@@ -140,6 +142,9 @@ test('scoped CRUD shares validation, optimistic versions, replay protection and 
     lead.id,
   );
   await call(token, 'post', '/leads', { name: 'Different' }, key).expect(409);
+  await call(token, 'patch', '/leads/' + lead.id, {
+    expectedVersion: lead.version, assignedToUid: null, company: 'Unauthorized',
+  }).expect(403);
   lead = (
     await call(token, 'patch', '/leads/' + lead.id, {
       expectedVersion: lead.version,
@@ -482,6 +487,8 @@ test('tasks-only PAT cannot opt into shared Google-member task browsing',async()
  const s=await setup();const issued=await s.issue(['tasks:read']);
  await s.call(issued.token,'get','/tasks').expect(200);
  const denied=await s.call(issued.token,'get','/tasks?view=accessible').expect(403);assert.equal(denied.body.error.code,'GOOGLE_REQUIRED');
+ const calendarDenied = await s.call(issued.token, 'get', '/tasks?view=accessible&dueFrom=2030-01-01&dueUntil=2030-01-02&dueTimezone=UTC').expect(403);
+ assert.equal(calendarDenied.body.error.code, 'GOOGLE_REQUIRED');
 });
 
 test('existing PAT without explicit read scopes cannot read Team or people',async()=>{const s=await setup();const {token}=await s.issue();for(const url of ['/team','/team/members/admin/activities','/lead-assignees']){const r=await s.call(token,'get',url).expect(403);assert.equal(r.body.error.code,'TOKEN_SCOPE');}});

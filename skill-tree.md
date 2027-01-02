@@ -14,6 +14,8 @@ Machine-readable source: [skill-tree.json](skill-tree.json). Generated from modu
   Related: salesdrone-release, salesdrone-conversations, salesdrone-tasks-reminders, salesdrone-notifications, salesdrone-workspace-settings.
 - [salesdrone-book-mode](skills/salesdrone-book-mode/SKILL.md) — book mode, kindle mode, serif workspace, reading mode, paper palette.
   Related: salesdrone-workspace-settings, salesdrone-observability, salesdrone-product-guide, salesdrone-release-readiness, salesdrone-release.
+- [salesdrone-calendar](skills/salesdrone-calendar/SKILL.md) — task calendar, calendar view, download ics, subscribe to calendar.
+  Related: salesdrone-tasks-reminders, salesdrone-interface, salesdrone-release-readiness, salesdrone-finops.
 - [salesdrone-conversations](skills/salesdrone-conversations/SKILL.md) — call comment, lead note, timeline comment, call outcome, activity text size, comment typography.
   Related: salesdrone-release, salesdrone-leads, salesdrone-imports, salesdrone-automatic-reminders, salesdrone-tasks-reminders, salesdrone-lead-journey.
 - [salesdrone-dashboard](skills/salesdrone-dashboard/SKILL.md) — dashboard, insights, funnel graph.

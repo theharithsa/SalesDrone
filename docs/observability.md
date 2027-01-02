@@ -17,6 +17,8 @@ fingerprints and saved payloads are excluded from telemetry.
 
 ## Signal map
 
+Company summaries reuse the normalized companies route and datastore query and count spans. Keep names, lead IDs, member IDs, search text and cursors out of telemetry. A directory read emits no business event.
+
 | Journey | Trace boundary | Canonical evidence | Sensitive data excluded |
 |---|---|---|---|
 | Login/API | Browser request → authenticated Express span → policy/store spans | Verified membership, not a browser success claim | Google token, email, profile name |
@@ -27,6 +29,13 @@ fingerprints and saved payloads are excluded from telemetry.
 | Token lifecycle | Google/App Check → Admin owner → token transaction | Hashed credential; safe metadata; audit with opaque token ID | Token secret/hash, name, response body |
 | Admin | Verified capability → member/settings transaction | Committed versioned domain changes | Invite address, custom-field values |
 | Release | GitHub main → verified Firebase deployment | Version/commit/run/build/deployment event | Credentials, source data, customer screenshots |
+
+Calendar snapshot logs use the static `GET /calendar/snapshot` operation
+and an allowlisted `calendar.event_count`. No event content, task ID, calendar
+file or lead data is exported. Calendar downloads do not emit business events.
+Profile activity uses the existing call and task commit signals. Its summary
+adds a bounded datastore category. Individual day counts and streak totals
+are private and never exported.
 
 ## Google Analytics workspace usage
 
@@ -150,6 +159,8 @@ The v1.6.4 lifecycle-button and task-tab layout correction reuses existing suppr
 ## Durable per-setting audit (v1.6.5)
 
 [Settings audit coverage](SETTINGS-AUDIT.md) now includes personal preferences, closing their previous export gap. Atomic auditEvents.settingsChanges and settings.audit.committed outbox records are produced even when OTel is unavailable. Only committed net changes emit events, with hashed identities/control keys and no values. Large definitions use 40-key chunks. Accepted export emits settings.audit.delivered logs using the existing genuine trace, delivery counter and retry diagnostics. No new metric dimensions, request body logging, audit-read API or token permissions. Demo and OS-only changes remain excluded. The earlier statement that preference records produce no events is superseded for this explicit audit stream; generic preference document summaries remain excluded.
+
+Illustrated avatar preferences and crop previews stay local. Existing attachment and HTTP signals cover saves. Do not include names, initials, object URLs or photo references in telemetry.
 
 Personal font changes reuse the appearance section of the transactional settings audit. The only new exported change key is fontStyle; no preference value, sample text or activity content is added to telemetry. Existing OTel request traces/metrics/logs and canonical audit delivery remain authoritative. Invalid, denied, unchanged and rolled-back updates emit no committed font change. Tests: functions/test/font-style.test.js and the Auth/Firestore emulator integration.
 
@@ -398,9 +409,92 @@ receipt. Tenant-search evidence is a separate pre-production acceptance item.
 
 The inline stage control reuses the lead mutation’s transition event and HTTP signals. Header order and field-type edits reuse field-options audit keys and HTTP signals. Phone values stay out of telemetry.
 
+### Workspace revision checks
+
+Use existing authenticated GET /me request metrics, traces and error logs. Count real dashboard and list requests separately from profile checks. The revision is a private equality hint and has no business event. Keep markers, cache keys and response bodies out of telemetry. Verify request frequency and Firestore usage after deployment.
+
 ### Email Beta
 
 Measure email worker outcomes and follow the signed webhook operation and
 provider send spans. Settings audit emits only changed key names. Correlate Beta
 queue, delivery and erasure with operation names. Bodies, recipients, subjects,
 reply headers, provider payloads and provider IDs are excluded from telemetry.
+
+## Choice rename completion
+
+Run `node --test functions/test/preprod-product-event.test.js` offline.
+The probe calls the versioned Admin field-options API in memory, checks the
+resolved selections and unchanged stored keys, and isolates the single committed
+rename event. No Firebase records are read or written.
+
+After the pre-production workflow, open the `preproduction-monitoring-<run>-<attempt>`
+artifact and check `product-event-verification.json` for the merged commit,
+`updatedLeads: 0` and HTTP 202. The monitoring step is non-blocking. Verify
+searchability separately in Grail by substituting the receipt values below.
+Expect one event with a zero physical write count.
+
+```dql
+fetch bizevents, from: now()-2h
+| filter event.type == "com.avinyatech.salesdrone.settings.choice_renamed"
+| filter event.id == "<eventId>" and build.commit == "<commit>"
+| filter deployment.environment.name == "pre-production" and data.synthetic == true
+| summarize events = count(), writes = max(leads.updated)
+```
+
+### Shared lead avatar changes
+
+A committed `com.avinyatech.salesdrone.leads.avatar_changed` records only the
+selection or reset action plus common correlation fields. Replay and unchanged
+choices add no avatar change event. The application never adds the chosen ID,
+lead ID or Storage link to this event. Public image loads bypass the authenticated
+RUM request wrapper. The browser's Dynatrace event modifier masks lead pages and
+requests and strips queries and fragments from public avatar resource URLs before
+transmission. The actual Storage request keeps its catalog URL.
+
+The SalesDrone OpenPipeline user-event pipeline additionally drops records that
+still have a raw lead path or avatar query, including from older web builds.
+Dynatrace protects its captured URL fields from pipeline rewriting. The
+[matcher](../observability/rum-url-privacy.dql) applies only to the SalesDrone web
+frontend. It retains sanitized events and static lead routes. Verify the matcher
+with synthetic records and count-only Grail checks. Historical records follow
+existing retention rules.
+
+## Calendar link verification
+
+Check the target environment with subscriptions paused before first activation.
+The script never writes Firestore. Production activation is blocked by INS-219.
+
+| Target | Read-only inventory | Separately authorized exclusion install | Inert privacy checks after deployment |
+| --- | --- | --- | --- |
+| Pre-production | `node scripts/calendar-log-privacy.mjs` | add `--apply` | add `--probe` |
+| Production | `node scripts/calendar-log-privacy.mjs --production` | add `--apply-production` | add `--probe` |
+
+Stop for inherited or additional sinks, missing exclusions or incomplete results.
+Production checks cover the direct ingress, salesdrone.in and both Firebase
+Hosting aliases. Production filters automatic ingress request logs. Require
+the sanitized ingress completion record for each probe and denial by request
+ID, status and duration, plus the upstream snapshot control. Pre-production
+also requires the automatic ingress control. Send a GET under
+/api/v1/calendar/feed/ with probe- followed by 32 random lowercase hex digits,
+.ics and a probe query parameter containing another 32 hex digits. This reserved
+shape returns an empty calendar without looking up a token. Change the prefix
+to denied- and expect 404. Confirm nearby controls arrive. Search each marker
+in Cloud Logging, exported destinations and Dynatrace logs and spans after
+ingestion. Verify static feed status and timing. Never search a real link.
+
+Keep privacyVerified absent or false on
+workspaces/avinyatech/operational/calendarFeed in the production (default)
+database. The preprod database has an independent flag. Only a separately
+approved operator change after all acceptance checks may enable the target
+workspace. Pause immediately on drift. Verify a private refresh returns 404
+even with a prior ETag. Revoke compromised links before resuming since a
+pause alone is reversible. Recheck after any routing or instrumentation change.
+Match the same bounded time window in Dynatrace logs and spans. Search the
+path and query markers for each probe and denial separately from the
+snapshot controls for each origin. Require positive ingress and API telemetry, successful
+feed spans at both hops, denied spans at ingress, and no feed markers.
+Record counts only in [Calendar acceptance](CALENDAR-ACCEPTANCE.md).
+
+## Workspace tables and lead data
+
+Use settings.choice_renamed for shared dropdown changes. The physical update count can be zero. Keep choice labels, workbook rows, file content, names, customer identifiers and phone numbers out of telemetry.

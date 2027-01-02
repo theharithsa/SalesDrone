@@ -24,7 +24,7 @@ The inspected first sheet reconciled locally to 484 rows and 775 discussion entr
 
 ## Column filters
 
-The lead screen exposes “Filter any column.” Up to 16 AND-combined conditions support every source column, plus email, sales stage, latest saved comment, assignment ID, last call outcome, last contact date and review/contact restrictions. Text matching is case-insensitive: contains, equals and starts with; empty/not-empty are available. Enquiry/last-contact dates also support before/after and can be combined into a range. Search now includes city and sector.
+Use the filter bar above Leads or open the filter dialog on a phone. Add up to 16 column conditions, all of which must match. Choose a field, comparison and value. Admins can also filter by team member. Text matching is case-insensitive: contains, equals and starts with; empty/not-empty are available. Enquiry/last-contact dates also support before/after and can be combined into a range. Search now includes city and sector.
 
 `GET /api/v1/leads?filters=<JSON array>` is documented in OpenAPI 1.2.0. Each item has `field`, `op` and `value`; unknown fields/operators, malformed JSON and invalid date comparisons are rejected. The example array `[{"field":"zone","op":"equals","value":"Education"},{"field":"location","op":"contains","value":"Bengaluru"}]` combines sector and city. Existing stage/source/search parameters can be combined with column conditions.
 

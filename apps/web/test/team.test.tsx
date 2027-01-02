@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
 import TeamPage from "../src/features/TeamPage";
 import WorkspaceNavigation from "../src/components/WorkspaceNavigation";
-import MobileLeadFilters from "../src/components/MobileLeadFilters";
+import LeadFilters from "../src/components/LeadFilters";
 import { defaultFieldOptions } from "../src/lib/field-options";
 const member = {
   id: "sdr",
@@ -104,12 +104,12 @@ describe("Admin Team", () => {
     const user = userEvent.setup(),
       onApply = vi.fn();
     render(
-      <MobileLeadFilters
+      <LeadFilters mobile
         config={defaultFieldOptions}
         sources={[]}
         assignees={[{ id: "sdr", name: "Synthetic SDR", active: true }]}
         applied={{
-          searchField: "name",
+          search: "",
           stage: "",
           source: "",
           filters: [],
@@ -119,27 +119,16 @@ describe("Admin Team", () => {
       />,
     );
     await user.click(screen.getByRole("button", { name: "Filter leads" }));
-    await user.selectOptions(
-      screen.getByRole("combobox", { name: "Filter assigned to" }),
-      "sdr",
-    );
+    for(const name of ["Assigned to","Synthetic SDR"])await user.click(screen.getByRole("option",{name}));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onApply).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Filter leads" }));
-    await user.selectOptions(
-      screen.getByRole("combobox", { name: "Filter assigned to" }),
-      "sdr",
-    );
+    for(const name of ["Assigned to","Synthetic SDR"])await user.click(screen.getByRole("option",{name}));
     await user.click(screen.getByRole("button", { name: "Apply filters" }));
     expect(onApply.mock.calls[0][0].assignee).toBe("sdr");
     await user.click(screen.getByRole("button", { name: "Filter leads" }));
-    await user.selectOptions(
-      screen.getByRole("combobox", { name: "Filter assigned to" }),
-      "__unassigned__",
-    );
+    for(const name of ["Assigned to","Unassigned"])await user.click(screen.getByRole("option",{name}));
     await user.click(screen.getByRole("button", { name: "Reset" }));
-    expect(
-      screen.getByRole("combobox", { name: "Filter assigned to" }),
-    ).toHaveValue("");
+    expect(screen.queryByRole("button",{name:/Edit Assigned to/})).not.toBeInTheDocument();
   });
 });

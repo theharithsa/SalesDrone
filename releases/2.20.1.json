@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "version": "2.20.1",
+  "summary": "This security patch updates the libraries that process email content and the tools used to build and deploy SalesDrone.",
+  "modules": [
+    "salesdrone-release-readiness",
+    "salesdrone-release",
+    "salesdrone-notifications"
+  ],
+  "documentation": [
+    "docs/SETTINGS.md",
+    "docs/API.md",
+    "docs/observability.md",
+    "README.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "docs/TECHNICAL.md",
+    "docs/PRODUCT-GUIDE.md",
+    "docs/whats-new/releases.json"
+  ],
+  "settingsSections": [],
+  "api": {
+    "status": "unchanged",
+    "reason": "Dependency patch only. Existing email, lead and calendar API shapes stay unchanged.",
+    "contractVersion": "1.50.0",
+    "permissions": "No changes to authentication, roles, API scopes, storage rules or access policy.",
+    "tests": [
+      "functions/test/api-portal.test.js",
+      "functions/test/email-beta.test.js",
+      "functions/test/email.test.js"
+    ]
+  },
+  "observability": {
+    "metrics": {
+      "status": "existing",
+      "reason": "The release uses the same deployment probes and existing runtime instrumentation. Library updates introduce no new operations or customer data.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "traces": {
+      "status": "existing",
+      "reason": "The release uses the same deployment probes and existing runtime instrumentation. Library updates introduce no new operations or customer data.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "logs": {
+      "status": "existing",
+      "reason": "The release uses the same deployment probes and existing runtime instrumentation. Library updates introduce no new operations or customer data.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "businessEvents": {
+      "status": "existing",
+      "reason": "The release uses the same deployment probes and existing runtime instrumentation. Library updates introduce no new operations or customer data.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "deploymentEvents": {
+      "status": "existing",
+      "reason": "The release uses the same deployment probes and existing runtime instrumentation. Library updates introduce no new operations or customer data.",
+      "tests": [
+        "tests/release-readiness.test.ts"
+      ]
+    }
+  },
+  "preDeployment": [
+    "unit-tests",
+    "types",
+    "emulator",
+    "api-contract",
+    "settings-docs",
+    "skill-tree",
+    "security-scan",
+    "production-build"
+  ],
+  "postDeployment": [
+    "live-version",
+    "live-contract",
+    "unauthenticated-denial",
+    "function-revisions",
+    "public-settings-guide",
+    "dynatrace-receipts"
+  ],
+  "manualVerification": "Verify both clean installs, audits and email conversion. Check Firebase archive creation and emulator startup. Compare deployed metadata, OpenAPI, access denials, public documentation and telemetry. Confirm resolution of Dependabot alerts on main. No changes to the UI, read or write volume, or polling cadence.",
+  "milestone": {
+    "number": 82,
+    "title": "v2.20.1 — Dependency security fixes",
+    "issues": [
+      384
+    ],
+    "readiness": "ready"
+  }
+}

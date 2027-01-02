@@ -4,12 +4,14 @@ import request from 'supertest';
 import { randomUUID } from 'node:crypto';
 import { createApp } from '../src/app.js';
 import { memoryStore } from '../src/store.js';
+import { observableStore } from '../src/observable-store.js';
+import { advanceChoiceRename, CHOICE_RENAME_PATH } from '../src/field-choice-rename.js';
 import { path, googleIdentity } from '../src/policy.js';
 import { DEFAULT_FIELD_OPTIONS } from '../src/field-options.js';
 import { dispatchReminders } from '../src/reminders.js';
 const now = '2026-10-24T12:00:00.000Z';
-async function setup() {
-  const store = memoryStore(),
+async function setup(store = memoryStore()) {
+  const
     app = createApp({
       store,
       now: () => now,
@@ -579,7 +581,7 @@ test('task pages project current minimal lead names without relying on lead-list
  const personal=(await s.call('post','/tasks',task).expect(200)).body;
  let items=(await s.call('get','/tasks?state=Pending').expect(200)).body.items;
  assert.equal(items.length,2);
- assert.deepEqual(items.find(t=>t.id===own.id).lead,{id:l.id,name:l.name,company:l.company});
+ assert.deepEqual(items.find(t=>t.id===own.id).lead,{id:l.id,name:l.name,company:l.company,avatarId:null});
  assert.equal(items.find(t=>t.id===personal.id).lead,null);
  assert.equal(items.some(t=>t.title==='Other private task'),false);
  await s.store.run(async tx=>{const current=await tx.get(path('leads',l.id));tx.set(path('leads',l.id),{...current,name:'Renamed fictional customer'});});
@@ -720,4 +722,145 @@ test('changing a custom field type preserves existing values and validates new p
     expectedVersion: retained.version, customFields: { [id]: '+91 98765 43210' },
   }).expect(200)).body;
   assert.equal(updated.customFields[id], '+91 98765 43210');
+});
+
+test('product renames update all scalar and array selections and publish one safe completion event', async () => {
+  const store = observableStore(memoryStore());
+  const { call } = await setup(store);
+  const field = {
+    id: 'cf_product', label: 'Product', type: 'select',
+    options: ['Fictional old model', 'Keep me'], required: false, deleted: false,
+  };
+  // An older workspace stores a Product dropdown and legacy strings.
+  await store.run(async tx => {
+    tx.set(path('settings', 'fields'), { version: 2, customFields: [field] });
+    for (let n = 0; n < 46; n++) {
+      const id = 'product-' + String(n).padStart(2, '0');
+      tx.set(path('leads', id), { id, version: 1, archived: n === 0 || n === 45, stage: 'New',
+        assignedToUid: 'viewer', customFields: { cf_product: n < 42
+          ? field.options[0] : [field.options[0], 'Keep me', 'New model'] } });
+    }
+    tx.set(path('leads','other'), { id:'other', version:1, customFields: { cf_product: ['Keep me'] } });
+  });
+  const config = (await call('get', '/field-options', null, 'viewer').expect(200)).body;
+  assert.equal(config.customFields[0].type, 'multiSelect');
+  const rename = { expectedVersion: config.version, values: config.values,
+    renameChoice: { fieldId: field.id, from: field.options[0], to: 'New model' } };
+  await call('patch', '/field-options', rename, 'viewer').expect(403);
+  await call('patch', '/field-options', {
+    ...rename, renameChoice: { ...rename.renameChoice, to: 'KEEP ME' },
+  }).expect(400);
+  const saved = (await call('patch', '/field-options', rename).expect(200)).body;
+  assert.deepEqual(saved.choiceRename, { status: 'Completed', updatedLeads: 0 });
+  assert.deepEqual(saved.customFields[0].options, ['New model', 'Keep me']);
+  assert.equal((await call('get', '/field-options', null, 'viewer').expect(200)).body.choiceRename, undefined);
+  assert.equal((await store.get(path('leads','product-00'))).version, 1);
+  assert.equal(store.dump()[path('leads','product-00')].customFields.cf_product,field.options[0]);
+  assert.equal((await store.get(path('leads','product-00'))).customFields.cf_product,'New model');
+  await call('post', '/leads', { ...lead, customFields: { cf_product: ['New model', 'Keep me'] } }).expect(200);
+  await call('post', '/leads', { ...lead, phone: '+12025550189', customFields: { cf_product: [field.options[0]] } }).expect(400);
+  await Promise.all([advanceChoiceRename(store, now), advanceChoiceRename(store, now)]);
+  assert.equal(await advanceChoiceRename(store, now), null);
+  const { updatedLeads, status, from } = await store.get(CHOICE_RENAME_PATH);
+  assert.deepEqual({ updatedLeads, status, from }, { updatedLeads:0, status:'Completed', from:undefined });
+  const archived = await store.get(path('leads','product-45'));
+  assert.equal(archived.archived, true);
+  assert.equal(archived.version, 1);
+  assert.deepEqual(archived.customFields.cf_product, ['New model', 'Keep me']);
+  assert.equal((await store.get(path('leads','other'))).version, 1);
+  const events = (await store.query(path('telemetryOutbox'), { limit: 500 }))
+    .flatMap(row => [row.event, ...(row.additionalEvents ?? [])])
+    .filter(event => event?.type === 'com.avinyatech.salesdrone.settings.choice_renamed');
+  assert.equal(events.length, 1);
+  assert.equal(events[0].data['leads.updated'], 0);
+  assert.doesNotMatch(JSON.stringify(events[0]), /Fictional old model|New model|Keep me|product-45|cf_product/);
+});
+
+test('calendar date ranges keep DST boundaries, stable sparse pages and current task access', async () => {
+  const s = await setup();
+  await s.store.run(async tx => {
+    const member = await tx.get(path('members', 'viewer'));
+    tx.set(path('members', 'viewer'), { ...member, scope: 'assigned' });
+    tx.set(path('leads', 'calendar-visible'), { id: 'calendar-visible', name: 'Synthetic lead', assignedToUid: 'viewer' });
+    tx.set(path('leads', 'calendar-denied'), { id: 'calendar-denied', name: 'Synthetic out of scope', assignedToUid: 'other' });
+    const records = [
+      ['before', null, 'viewer', '2026-03-08T04:59:59.999Z'],
+      ['a-start', 'calendar-visible', 'other', '2026-03-08T05:00:00Z'],
+      ['b-same-time', null, 'viewer', '2026-03-08T05:00:00Z'],
+      ['c-private', null, 'other', '2026-03-08T10:00:00Z'],
+      ['d-no-scope', 'calendar-denied', 'other', '2026-03-08T11:00:00Z'],
+      ['e-last', null, 'viewer', '2026-03-09T03:59:59.999Z'],
+      ['f-legacy-offset', null, 'viewer', '2026-03-09T17:59:59.999+14:00'],
+      ['g-until', null, 'viewer', '2026-03-09T04:00:00Z'],
+      ['h-legacy-until', null, 'viewer', '2026-03-08T18:00:00-10:00'],
+      ['i-deleted', null, 'viewer', '2026-03-08T19:00:00Z'],
+    ];
+    for (const [id, leadId, recipientUid, dueAt] of records) {
+      tx.set(path('tasks', id), { ...task, id, leadId, recipientUid, creatorUid: recipientUid,
+        dueAt, state: 'Pending', deleted: id === 'i-deleted' });
+    }
+  });
+  const url = '/tasks?view=accessible&state=Pending&limit=2&dueFrom=2026-03-08&dueUntil=2026-03-09&dueTimezone=America%2FNew_York';
+  const read = (target, uid = 'viewer') => s.call('get', target, null, uid);
+  const first = (await read(url).expect(200)).body;
+  assert.deepEqual(first.items.map(row => row.id), ['a-start']);
+  assert.equal(first.items[0].canManage, false);
+  const cursor = '&cursor=' + encodeURIComponent(first.nextCursor);
+  for (const target of [
+    url.replace('03-09', '03-10'), url.replace('America%2FNew_York', 'UTC'),
+    url.replace('Pending', 'Completed'), '/tasks?view=accessible',
+  ]) await read(target + cursor).expect(400);
+  await read(url + cursor, 'admin').expect(400);
+
+  let page = first;
+  const seen = [];
+  while (true) {
+    seen.push(...page.items.map(row => row.id));
+    if (!page.nextCursor) break;
+    assert.ok(seen.length <= 4);
+    page = (await read(url + '&cursor=' + encodeURIComponent(page.nextCursor)).expect(200)).body;
+  }
+  assert.deepEqual(seen, ['a-start', 'b-same-time', 'e-last', 'f-legacy-offset']);
+  const admin = (await read(url.replace('limit=2', 'limit=100'), 'admin').expect(200)).body;
+  assert.ok(admin.items.some(row => row.id === 'd-no-scope' && row.canManage));
+  assert.ok(admin.items.every(row => row.id !== 'b-same-time' && row.id !== 'c-private'));
+
+  await s.store.run(async tx => {
+    const lead = await tx.get(path('leads', 'calendar-visible'));
+    tx.set(path('leads', lead.id), { ...lead, assignedToUid: 'other' });
+  });
+  const after = (await read(url.replace('limit=2', 'limit=100')).expect(200)).body;
+  assert.ok(after.items.every(row => row.id !== 'a-start'));
+
+  for (const target of [
+    url.replace('view=accessible&', ''),
+    url.replace('&dueUntil=2026-03-09', ''),
+    url.replace('2026-03-08', '2026-02-29'),
+    url.replace('2026-03-09', '2026-04-20'),
+    url.replace('America%2FNew_York', 'Wrong%2FZone'),
+    url.replace('America%2FNew_York', '%2B01%3A00'),
+    url + '&from=2026-03-08&until=2026-03-15&tz=UTC',
+  ]) await read(target).expect(400);
+  await read(url.replace('2026-03-09', '2026-04-19')).expect(200);
+});
+
+test('built-in choices resolve across stage filters, transitions, and analytics without touching lead documents',async()=>{
+  const store=memoryStore();
+  const {call}=await setup(store);
+  let config=(await call('get','/field-options').expect(200)).body;
+  const save=async stages=>{
+    config=(await call('patch','/field-options',{expectedVersion:config.version,values:{...config.values,stage:stages}}).expect(200)).body;
+  };
+  await save([...config.values.stage,'Trial']);
+  const created=(await call('post','/leads',{...lead,stage:'Trial'}).expect(200)).body;
+  const stored=store.dump()[path('leads',created.id)];
+  assert.match(stored.stage,/^opt_/);
+  await store.run(async tx=>tx.set(path('settings','leadResearch'),{convertedStages:['Trial']}));
+  await save(config.values.stage.map(v=>v==='Trial'?'Pilot':v));
+  assert.deepEqual(store.dump()[path('leads',created.id)],stored);
+  assert.equal((await call('get','/leads/'+created.id).expect(200)).body.stage,'Pilot');
+  assert.equal((await store.query(path('leads'),{filters:[['stage','==','Pilot']]}))[0].id,created.id);
+  assert.equal(await store.count(path('leads'),[['stage','==','Pilot']]),1);
+  assert.equal((await store.query(path('leadTransitions'),{filters:[['leadId','==',created.id]]}))[0].to,'Pilot');
+  assert.deepEqual((await store.get(path('settings','leadResearch'))).convertedStages,['Pilot']);
 });

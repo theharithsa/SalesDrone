@@ -5,9 +5,7 @@ description: "Maintain SalesDrone Dynatrace RUM, OpenTelemetry signals, committe
 
 # Application observability
 
-Read [the shared operating contract](../SHARED.md) before editing. Paths and commands
-are relative to the repository root. Inspect current source rather than assuming
-this map is an immutable schema or a standalone microservice.
+Read [the shared contract](../SHARED.md). Verify module paths against current source.
 
 ## Responsibility and entry points
 
@@ -34,7 +32,7 @@ and the route handler in [app.js](../../functions/src/app.js) when changing an A
 telemetryOutbox committed CloudEvents; safe service/version/request context; private token only in Secret Manager/Actions secrets.
 
 - Browser RUM is client-observed. Canonical business events come only from committed server transactions; retain at-least-once event IDs for deduplication.
-- Allowlist low-cardinality fields; exclude contact/notes/task titles/URLs/bodies/tokens/prompts. Keep Session Replay disabled and normalize action names.
+- Browser RUM masks lead paths and avatar queries. Keep the [fallback matcher](../../observability/rum-url-privacy.dql) and rum-url-privacy.test.ts aligned. Disable Session Replay. Exclude contact data, notes, titles, raw URLs, bodies, tokens and prompts.
 - Maintain real W3C trace context, request ID correlation, HTTP/protobuf OTLP and independently decoded transport tests. A client action is not proof of a successful backend write.
 - Exporter failure must not roll back customer operations. Preserve bounded retries, leases, stable event IDs and rejected/pending work for repair.
 - HTTP 202/201 proves ingest acceptance only, not tenant searchability, retention or native RUM-to-trace navigation. Verify each claim at its actual boundary.
@@ -76,7 +74,9 @@ SettingsAuditTransaction snapshots tracked writes and emits durable per-control 
 
 ## Conditional reference
 
-For detailed UI, recovery and integration recipes, read [module recipes](references/maintenance.md) and [observability runbook](references/operations.md) when the affected behavior requires it. Follow current source and the shared contract when older examples differ.
+See [module recipes](references/maintenance.md) for UI and recovery, and the [runbook](references/operations.md) for CI receipts, reconciliation and export validation. Prefer current source and the shared contract.
+
+For Product renames, verify one event and zero physical lead writes. [Check the receipt and Grail separately](../../docs/observability.md#choice-rename-completion) even on green deployments.
 
 ## Known gaps
 
@@ -88,8 +88,8 @@ Cloud Run ingress completes HTTP-to-api.forward instrumentation and bounded expo
 
 For source-owned detector policies, offline notebook, weighted rates, `_bucket` p95 and read-only validation, follow [the operator handoff](../../observability/README.md). Never auto-install tenant resources; missing data must not resolve an incident. Regress obs:check and observability-pack.test.ts; use verify-monitoring-inputs.mjs only for labelled synthetic transport proof.
 
-For complete per-suite case receipts, reconciliation and export validation, read [the CI evidence runbook](references/operations.md).
-
 Task reschedules join completion/reopen semantic events with fixed action names and allowlisted facts. Task comments and lead-note search/export values stay out of telemetry. Field layout audits use static control keys. Read-only Team ranges and global search reuse route metrics, traces and logs.
 
 GA4 is opt-in and page-scoped. Verify transport and Realtime separately. See [observability](../../docs/observability.md).
+
+[Calendar privacy checks](../../docs/observability.md#calendar-link-verification) require inert markers only.

@@ -21,10 +21,12 @@ for (let attempt = 0; attempt < 18; attempt++) {
 assert.equal(metadata?.commit, sha, 'Pre-production candidate did not propagate');
 assert.equal(metadata.version, version);
 assert.equal(metadata.environment, 'pre-production');
-const unauthenticated = await request('/api/v1/leads');
-assert.equal(unauthenticated.status, 401);
-assert.equal((await unauthenticated.json()).error.code, 'UNAUTHENTICATED');
-assert.equal(unauthenticated.headers.get('x-app-version'), version);
+for (const route of ['leads', 'calendar/snapshot', 'calendar/subscription']) {
+  const unauthenticated = await request('/api/v1/' + route);
+  assert.equal(unauthenticated.status, 401, 'Anonymous access check failed for ' + route);
+  assert.equal((await unauthenticated.json()).error.code, 'UNAUTHENTICATED');
+  assert.equal(unauthenticated.headers.get('x-app-version'), version);
+}
 const malformed = await request('/api/v1/leads', {
   method: 'POST', headers: { 'content-type': 'application/json' }, body: '{',
 });

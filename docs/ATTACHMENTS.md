@@ -12,7 +12,7 @@ The Firebase Admin Storage API uses the Google Cloud Storage client. [Firebase�
 4. DELETE with the metadata expectedVersion hides access immediately, decrements quota once and records Deleting work. There is no in-app restore action. Cleanup retries physical deletion after an hour; Cloud Storage’s own soft-delete policy is independent from app authorization.
 5. Pending expires after an hour and moves to Deleting with another hour of grace. This prevents an in-flight upload from completing after an eager delete and leaving an orphan. The existing reminders worker performs bounded cleanup after normal dispatch; failures retain retryable metadata and do not stop reminders.
 
-Concurrent lead edits preserve internal file counts through existing transaction reads. Attachment changes intentionally retain the lead’s business version: files have their own versions and are not AI evidence. Bulk edits and ordinary lead updates must preserve these internal fields.
+Concurrent lead edits preserve internal file counts through existing transaction reads. Ordinary attachments retain the lead version. Setting or removing the active photo advances the lead version and preserves the score evidence version. Bulk edits and ordinary lead updates must preserve these internal fields.
 
 ## Limits and permissions
 
@@ -32,3 +32,7 @@ its asynchronous reload. Opening a different lead starts at All activity.
 ## API and deployment hardening (2.3.1)
 
 Binary PUT admission initializes the attachments:write PAT requirement before authorization and body parsing. Tokens with only attachments:read cannot upload/remove bytes. Emulator integration covers token reservation, upload and download against real Auth/Firestore/Storage, with direct-client Storage denial retained.
+
+## Workspace tables and lead data
+
+Choose Document, Billing or KYC in Files. Images uploaded there stay as attachments. To add or replace a portrait, select the picture or initials in the lead header. All categories inherit the lead file access policy. The web client crops photos to a 256 × 256 JPEG. The photo reservation accepts up to 128 KiB. Only a completed upload becomes active. Removing the active file restores the icon or initials. Replacing a photo leaves the previous file in Files until separately removed.

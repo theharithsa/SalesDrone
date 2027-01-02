@@ -195,9 +195,9 @@ export async function enqueueAnalysis(
   member,
   lead,
   now,
-  { manual = false, preserveManual = false } = {},
+  { manual = false, preserveManual = false, preferences } = {},
 ) {
-  const prefs = { ...AUTO_DEFAULTS, ...(await tx.get(`users/${member.uid}`)) };
+  const prefs = { ...AUTO_DEFAULTS, ...(preferences ?? await tx.get(`users/${member.uid}`)) };
   const status = manual
     ? 'Manual'
     : preserveManual

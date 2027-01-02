@@ -16,7 +16,7 @@ Lead identity is rendered once in LeadBlade identity slot with the shared header
 
 [bulk-leads.js](../../../functions/src/bulk-leads.js) plans 1–25 explicit unique lead IDs with expected versions. Preview writes nothing; apply runs one transaction and requires a UUID idempotency key. Recheck every lead on replay, including after reassignment. A stale, archived or inaccessible record rejects the whole batch. Allow shared stage/source/company/job-title/city/sector/status/tags/custom-field updates; exclude identity/contact, conversation, suppression and import-repair fields. Merge and validate custom fields using current definitions. No-op rows keep versions and emit no lead writes. Stage changes use recordStage. Assignment requires assignments:write, validates the current target, increments assignmentRevision, cancels pending tasks and creates recipient notifications. Read all plans before writing.
 
-PATs require the separate leads:bulk-edit scope; reassignment also needs assignments:write. [LeadBatchEditor.tsx](../../../apps/web/src/features/LeadBatchEditor.tsx) owns explicit selection, preview and frozen input/key. Selection covers loaded records only and resets when their IDs/versions change. Never imply all filtered rows are selected. An uncertain network response can be retried with the same key; do not claim zero changes when the outcome is unknown. Contacts and history remain individual edits. Use [attachment service](../../salesdrone-attachments/SKILL.md) for files and [bulk-and-files.test.js](../../../functions/test/bulk-and-files.test.js) for atomicity/policy regression tests.
+PATs require the separate leads:bulk-edit scope; reassignment also needs assignments:write. The batch API remains available for compatible clients. The web uses [WorkspaceTable.tsx](../../../apps/web/src/components/WorkspaceTable.tsx) for column preferences without batch selection. An uncertain network response can be retried with the same key; do not claim zero changes when the outcome is unknown. Contacts and history remain individual edits. Use [attachment service](../../salesdrone-attachments/SKILL.md) for files and [bulk-and-files.test.js](../../../functions/test/bulk-and-files.test.js) for atomicity/policy regression tests.
 
 Batch resource budgets also cap aggregate cancellation at 200 pending tasks and serialized old/new/task data at 2 MiB. Exceeding either rejects the whole batch; select fewer leads.
 
@@ -47,9 +47,10 @@ rows revealed 30 at a time; reports must still use all matching rows.
 
 ### Mobile filter transaction and full-width cards
 
-MobileLeadFilters snapshots applied criteria on open. Apply updates search field,
-stage, source and conditions together; Cancel/Escape discards, Reset edits only
-the draft. ColumnFilterFields is shared with desktop and must not nest forms.
+LeadFilters shares TableFilter on desktop and phones. Build local chips and commit
+search, stage, source, assignee and column conditions together on Apply. Cancel
+or Escape discards the draft. Reset stays local in the dialog. Keep query strings
+out of telemetry and use the applied criteria for exports.
 Keep dynamic field labels/choices and all server scope/scan/cursor invariants.
 The outer leads-table section spans the collection grid, not just its nested card.
 review:mobile measures card width, verifies draft isolation and restores focus.
@@ -99,6 +100,6 @@ Stage edits validate against current Admin-configured values, including custom r
 
 ## Navigation and search
 
-Mobile title icons open search and filters; batch selection stays on desktop. Admins can filter by assignee in both layouts. GET /leads assignedToUid accepts a member UID or reserved __unassigned__ for null assignments. Compose with stage/search/column filters; cursors bind the selected assignee. Export adds the equivalent Assigned user ID Equals/Is empty condition, preserving export policy. Team workload links clear other filters before opening a member’s assigned leads. Non-admin directory/filter privileges remain unchanged.
+Mobile title icons open search and filters; use individual edits. Admins can filter by assignee in both layouts. GET /leads assignedToUid accepts a member UID or reserved __unassigned__ for null assignments. Compose with stage/search/column filters; cursors bind the selected assignee. Export adds the equivalent Assigned user ID Equals/Is empty condition, preserving export policy. Team workload links clear other filters before opening a member’s assigned leads. Non-admin directory/filter privileges remain unchanged.
 
 Global Leads search uses field=all with bounded scope-first scans across current lead fields, configured custom values, formatted phone digits and recorded notes. Signed cursors bind the term and field settings, and sparse pages may continue. Dedicated lead pages select All on a new lead, retain the current tab on refresh and use the edit dialog for stage/assignment. See reports-policy.test.js and emulator.integration.js.

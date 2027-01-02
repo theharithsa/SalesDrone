@@ -1,4 +1,50 @@
 {
+  "2.22.0": {
+    "summary": "Check calendar subscription availability in SalesDrone.",
+    "emailHighlights": [
+      "Open Calendar and choose Subscribe to check availability. Private links are paused for now.",
+      "You can still use Download .ics to save a one-time copy of your upcoming tasks and reminders."
+    ]
+  },
+  "2.21.0": {
+    "summary": "Keep your calendar up to date after a task changes.",
+    "emailHighlights": [
+      "The updated Calendar guide explains which tasks and reminders appear in your 30-day download.",
+      "If you reschedule a task, remove the old copy from your calendar before importing a fresh .ics file."
+    ]
+  },
+  "2.20.1": {
+    "summary": "SalesDrone has received a security update.",
+    "emailHighlights": [
+      "We updated the libraries that handle formatted emails and the tools used to publish SalesDrone.",
+      "Your leads, settings and permissions are unchanged. No action is needed."
+    ]
+  },
+  "2.20.0": {
+    "summary": "Return to the lead you just opened, tailor your tables and update a lead in one place.",
+    "emailHighlights": [
+      "Back to leads restores your position and highlights the row you just left. Row numbers follow the current order.",
+      "Use Columns to choose and arrange the fields you see in Leads, Companies and Tasks. Refine the list with the filter bar.",
+      "Open Edit lead for Do not contact and Archive lead. Admins can save a new assignee with other lead changes.",
+      "Select a lead’s photo or initials to change the picture. Upload billing and KYC documents in Files.",
+      "Review spreadsheet matches by phone number before importing. Check row errors and correct the workbook before saving."
+    ]
+  },
+  "2.19.0": {
+    "summary": "Plan your follow-ups in Calendar and see your own activity streak in Profile.",
+    "emailHighlights": [
+      "Open Calendar beside Tasks. Switch between Day, Week, Month and Agenda to find a follow-up or reschedule it.",
+      "Choose Download .ics for a one-time copy of your pending work for the next 30 days. Events use generic titles to keep customer details private.",
+      "Open Settings → Profile to see your streak. Each day you log a lead call or complete a shared task counts, starting with this update."
+    ]
+  },
+  "2.17.0": {
+    "summary": "Record several products on one lead and keep saved selections current when a product is renamed.",
+    "emailHighlights": [
+      "Select more than one product when adding or editing a lead. Your existing selections carry over.",
+      "Admins can rename a product choice in Field definitions and update active and archived leads that used it."
+    ]
+  },
   "2.15.0": {
     "summary": "Explore the redesigned workspace, update deals faster and choose which SalesDrone updates arrive by email.",
     "emailHighlights": [

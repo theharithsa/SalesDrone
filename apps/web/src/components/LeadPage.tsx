@@ -1,5 +1,32 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
+import { ChevronLeft, Mail, Pencil } from 'lucide-react';
+
+export function LeadToolbar({ onBack, onEmail, onEdit }: {
+  onBack: () => void;
+  onEmail?: () => void;
+  onEdit?: () => void;
+}) {
+  return <>
+    <button className="text-button" aria-label="Back to leads" title="Back to leads" onClick={onBack}>
+      <ChevronLeft size={18} aria-hidden="true" />
+      <span className="lead-action-label">Back to leads</span>
+    </button>
+    {onEmail && (
+      <button className="button detail-email-button" aria-label="Send email" title="Send email" onClick={onEmail}>
+        <Mail size={18} aria-hidden="true" />
+        <span className="lead-action-label">Send email</span>
+      </button>
+    )}
+    {onEdit && (
+      <button className="button detail-edit-button" aria-label="Edit lead" title="Edit lead" onClick={onEdit}>
+        <Pencil size={18} aria-hidden="true" />
+        <span className="lead-action-label">Edit lead</span>
+      </button>
+    )}
+  </>;
+}
+
 export default function LeadPage({ toolbar, workflow, identity, children }: {
   toolbar: ReactNode;
   workflow: ReactNode;

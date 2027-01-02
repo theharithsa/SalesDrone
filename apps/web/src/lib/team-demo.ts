@@ -1,8 +1,8 @@
 import type { Lead } from "./types";
 export const demoAssignees = [
-  { id: "demo", name: "Alex Morgan", active: true },
-  { id: "demo-maya", name: "Maya Chen", active: true },
-  { id: "demo-jordan", name: "Jordan Lee", active: true },
+  { id: "demo", name: "Alex Morgan", active: true, leadAssignable: true },
+  { id: "demo-maya", name: "Maya Chen", active: true, leadAssignable: true },
+  { id: "demo-jordan", name: "Jordan Lee", active: true, leadAssignable: true },
 ];
 export function teamDemo(leads: Lead[], days: number, member?: string, from?: string | null, to?: string | null) {
   const now = new Date().toISOString(),

@@ -18,9 +18,9 @@ export function accessibilityLinter() {
           : rule === 0 || rule === 'off' ? 'off' : 'warn',
       ])),
     }, {
-      files: ['apps/web/src/features/ImportPage.tsx', 'apps/web/src/components/ProductHome.tsx'],
+      files: ['apps/web/src/features/ImportPage.tsx', 'apps/web/src/components/ProductHome.tsx', 'apps/web/src/features/CalendarPage.tsx'],
       rules: {
-        // Labelled workbook and screenshot viewports need focus for keyboard scrolling.
+        // Labelled workbook, screenshot and time-grid viewports need focus for keyboard scrolling.
         'jsx-a11y/no-noninteractive-tabindex': ['warn', { roles: ['region', 'tabpanel'] }],
       },
     }],

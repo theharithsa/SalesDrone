@@ -1,0 +1,95 @@
+.profile-streaks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-inline-size: 27rem;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.profile-streaks > div {
+  display: grid;
+  gap: .25rem;
+  padding: .75rem 1rem;
+  border-radius: var(--control-radius);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.profile-streaks span {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .875rem;
+}
+
+.profile-streaks strong {
+  font-size: 1.25rem;
+}
+
+.profile-activity-grid {
+  inline-size: min(100%, 27rem);
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: clamp(1px, .35vw, 4px);
+}
+
+.profile-activity-grid th {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .6875rem;
+  font-weight: 500;
+  text-align: start;
+}
+
+.profile-activity-grid tr > :first-child {
+  inline-size: 1.75rem;
+}
+
+.profile-activity-grid td {
+  padding: 0;
+  border: 0;
+}
+
+.profile-activity-grid button, .profile-activity-legend i {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: .25rem;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.profile-activity-grid button {
+  display: block;
+  cursor: pointer;
+}
+
+.profile-activity-grid [aria-pressed="true"] {
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 1px var(--md-sys-color-primary);
+}
+
+.profile-activity [data-level="1"] { background: color-mix(in srgb, var(--md-sys-color-primary) 24%, var(--md-sys-color-surface)); }
+.profile-activity [data-level="2"] { background: color-mix(in srgb, var(--md-sys-color-primary) 47%, var(--md-sys-color-surface)); }
+.profile-activity [data-level="3"] { background: color-mix(in srgb, var(--md-sys-color-primary) 73%, var(--md-sys-color-surface)); }
+.profile-activity [data-level="4"] { background: var(--md-sys-color-primary); }
+
+.profile-activity-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-block-start: .5rem;
+  font-size: .8125rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.profile-activity-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}
+
+.profile-activity-legend i {
+  inline-size: .65rem;
+  border-radius: .125rem;
+}

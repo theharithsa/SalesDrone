@@ -316,6 +316,8 @@ test('correcting an old note invalidates evidence even when it is not a call', a
 });
 test('dashboard counts only permitted leads, personal reminders and personal outreach', async () => {
   const { store, call } = await setup();
+  const key = path('leads', 'lead1');
+  await set(store, key, { ...await store.get(key), photoId: 'private-thumbnail' });
   await set(store, path('leads', 'hidden'), {
     id: 'hidden',
     name: 'Secret',
@@ -353,6 +355,10 @@ test('dashboard counts only permitted leads, personal reminders and personal out
     });
   const r = await call('rep', 'get', '/dashboard').expect(200);
   assert.equal(r.body.coverage.totalLeads, 1);
+  assert.equal(r.body.tasks[0].photoId, 'private-thumbnail');
+  const member = await store.get(path('members', 'rep'));
+  const snapshot = await dashboardSnapshot(store, member, at);
+  assert.ok(!JSON.stringify(snapshot.aiContext).includes('private-thumbnail'));
   assert.equal(r.body.facts.pendingTasks, 1);
   assert.equal(r.body.facts.calls14, 1);
   assert.equal(r.body.facts.overdueTasks, 1);

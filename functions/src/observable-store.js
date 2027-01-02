@@ -30,6 +30,7 @@ function domain(p, data) {
   const parts = p.split('/');
   if (p.startsWith(ROOT + '/')) {
     const d = parts[2];
+    if (d === 'settings' && parts[3] === 'fieldChoiceRename') return 'fieldChoiceRenames';
     if (d === 'settings')
       return ['fields', 'scoring', 'ai', 'workspace', 'email', 'emailBeta'].includes(parts[3])
         ? 'settings'

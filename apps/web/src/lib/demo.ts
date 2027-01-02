@@ -42,6 +42,8 @@ export function demoData() {
     ([name, company, location, source, stage], i) =>
       ({
         id: 'demo-' + i,
+        avatarId: null,
+        lastContactAt: i < 4 ? new Date(Date.now() - i * 3600000).toISOString() : null,
         name,
         company,
         location,

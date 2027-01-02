@@ -10,6 +10,16 @@ type Request = (
   key?: string,
 ) => Promise<any>;
 type Job = Record<string, any>;
+const blockedReasons:Record<string,string>={
+  EXPIRED:'This preview is more than a day old. Refresh the matches before continuing.',
+  FIELD_CONFIGURATION_CHANGED:'An admin changed the available fields or choices. Refresh matches and check the new mappings.',
+  ACCESS_CHANGED:'Your access to a lead changed. Ask your admin to check the assignment.',
+  DUPLICATE:'A mobile number or email is now in use. Refresh matches and compare the saved lead.',
+  STALE_VERSION:'A saved lead changed after this preview. Refresh matches to review the latest values.',
+  IMPORT_MATCH:'Two rows now refer to the same contact. Check their numbers and select the intended lead.',
+  ASSIGNEE:'The chosen owner no longer has access. Select an active member.',
+  IMPORT_SIZE:'Split this workbook into smaller files before trying again.',
+};
 function RowReview({
   row,
   job,
@@ -43,7 +53,7 @@ function RowReview({
         ? JSON.stringify(v)
         : String(v);
   return (
-    <article className="import-result-card">
+    <article className="import-result-card" tabIndex={-1} id={'review-row-'+row.index}>
       <header>
         <div>
           <strong>{row.row?.name || 'Worksheet row ' + row.sourceRow}</strong>
@@ -65,6 +75,7 @@ function RowReview({
             ? 'Skipped'
             : ''}
       </p>
+      {!!row.warnings?.length && <p className="notice">{row.warnings.join(' · ')}</p>}
       {row.relatedRows?.length > 1 ? (
         <p className="field-hint">
           Overlapping worksheet rows:{' '}
@@ -419,8 +430,7 @@ export default function ImportReviewPanel({
           </p>
           {job.lastError ? (
             <p className="error-message" role="alert">
-              Import paused: {job.lastError}. Refresh remaining matches, then
-              review again.
+              Import paused. {blockedReasons[job.lastError] || 'Refresh remaining matches and review the affected rows before trying again.'}
             </p>
           ) : null}
           <div className="form-actions">
@@ -580,6 +590,14 @@ export default function ImportReviewPanel({
               comparisons without a prior baseline for explicit review.
             </p>
           ) : null}
+          {rows.some(r=>r.error || r.classification==='Conflict') && <section className="import-fixes">
+            <h3>Check these rows on this page</h3>
+            {rows.filter(r=>r.error || r.classification==='Conflict').map(r=><button key={r.index} className="text-button"
+              onClick={()=>document.getElementById('review-row-'+r.index)?.focus()}>
+              Row {r.sourceRow} · {r.error || r.reason}
+            </button>)}
+            <p>Resolve conflicts below. For invalid rows, correct the cells in your workbook and upload only those rows again.</p>
+          </section>}
           <div className="import-review-rows">
             {rows.map((row) => (
               <RowReview

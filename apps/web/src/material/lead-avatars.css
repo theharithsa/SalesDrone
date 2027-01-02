@@ -1,0 +1,181 @@
+.lead-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  font: 600 var(--md-type-caption)/1 var(--body-font);
+  background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  color: var(--accent);
+  border-radius: 50%;
+}
+.lead-avatar > img {
+  width: 100%;
+  height: 100%;
+  vertical-align: middle;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.lead-avatar-editor, .lead-avatar-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lead-avatar-editor {
+  flex-shrink: 0;
+}
+
+.lead-avatar-picker fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.lead-avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lead-avatar-option {
+  display: grid;
+  position: relative;
+  min-width: 0;
+  min-height: 46px;
+  place-items: center;
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.lead-avatar-option:has(input:checked),
+.lead-avatar-actions [aria-pressed="true"] {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.lead-avatar-option:has(input:focus-visible) {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 1px;
+}
+
+.lead-avatar-option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: inherit;
+}
+
+.lead-avatar-option .lead-avatar {
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.lead-avatar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-block-start: 16px;
+}
+
+.detail-profile .lead-avatar-editor {
+  position: relative;
+}
+
+.lead-avatar-editor .lead-avatar {
+  width: 100%;
+  height: 100%;
+}
+
+.lead-avatar-editor { position: relative; }
+.lead-avatar-editor .lead-avatar { font-size: 1.125rem; }
+.lead-avatar-pencil {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+.lead-avatar-pencil > svg {
+  position: absolute;
+  inset-inline-end: -3px;
+  inset-block-end: -2px;
+  box-sizing: content-box;
+  padding: 4px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.lead-avatar-pencil:hover { box-shadow: 0 0 0 2px var(--accent); }
+.lead-photo-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.lead-photo-upload:has(+ form) {
+  padding-bottom: 16px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.lead-photo-upload img { border-radius: 50%; }
+.lead-photo-upload > div:not(.file-progress,.pending-file) { flex: 1 1 13rem; }
+.photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.lead-photo-upload .field-hint { margin: 0; }
+.lead-photo-upload :is(.file-progress,.pending-file) { flex-basis: 100%; flex-wrap: wrap; }
+.lead-photo-upload [role=status]:empty, .lead-files [role=status]:empty { display: none; }
+.worksheet-card-open > strong.lead-avatar-inline {
+  display: flex;
+  padding-right: 0;
+}
+
+@media (max-width: 599.99px) {
+  .dialog:has(> .lead-avatar-picker) {
+    inset: auto 0 0;
+    transform: none;
+    width: 100%;
+    max-height: calc(100dvh / var(--interface-scale, 1) - env(safe-area-inset-top, 0px) - 8px);
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-radius: 20px 20px 0 0;
+  }
+  .dialog:has(> .lead-avatar-picker) .dialog-heading {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    gap: 8px;
+  }
+  .lead-avatar-picker {
+    container-type: inline-size;
+  }
+  .lead-avatar-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(44px, (100% - 24px) / 5)), 1fr));
+  }
+  .lead-avatar-actions {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .lead-avatar-actions .button {
+    padding-inline: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  @container (max-width: 21rem) {
+    .lead-avatar-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lead-avatar-actions > :last-child { grid-column: 1 / -1; }
+  }
+}

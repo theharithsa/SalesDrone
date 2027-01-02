@@ -1,3 +1,4 @@
+import { leadPicture, leadAvatarId, leadEvidenceVersion, publicLead } from './lead-avatars.js';
 import { betaAccess, betaChange, betaDetail, betaList, betaMatch, betaReceipt, betaSend,
   readBetaSettings, saveBetaSettings, BetaSettings, BetaCompose, BetaReply, BetaLink, BetaRead, BetaDelete } from './email-beta.js';
 import { DAY_MS, MINUTE_MS } from './durations.js';
@@ -12,6 +13,7 @@ import { ScanInput, ResearchVersion, scanEpoch, createHygieneScan, readHygieneSc
 import { ConversationInput, QuestionInput, readConversation, createConversation, createQuestion, readAssistantRequest } from './lead-assistant.js';
 import { INDEX_STATE_PATH, queueIndexBackfill } from './lead-research-index.js';
 import { researchStore } from './lead-research-store.js';
+import { revisionInputs, workspaceRevision } from './workspace-revision.js';
 import { dashboardFields } from './dashboard-grouping.js';
 import { documentKey } from './store.js';
 import { createCursorCodec } from './cursors.js';
@@ -91,15 +93,17 @@ import {
   scoreView,
   processLeadScore,
 } from './scoring.js';
+import { companySummaries } from './company-directory.js';
 import { dashboardSnapshot, dashboardBrief } from './dashboard.js';
 import { queueLeadNotification, notificationVisible } from './notifications.js';
+import {updateReferences} from './choice-references.js';
+import { CHOICE_RENAME_PATH, readChoiceRename, startChoiceRename } from './field-choice-rename.js';
 import {
   readFieldOptions,
   mergeFieldSettings,
   validateCustomValues,
   assertFieldOption,
   FieldOptionsPatch,
-  FIELD_SETTINGS_PATH,
 } from './field-options.js';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -148,6 +152,10 @@ import { appendDiscussions, appendImportedComments } from './discussions.js';
 import { prepareLead, isLeadAssignee, requireLeadAssignee, normalizeLead, contactKeys } from './leads.js';
 import { IMPORT_CHUNK_SIZE, previewRows } from './imports.js';
 import { makeTask, queueTask } from './tasks.js';
+import { profileActivity, recordProfileActivity } from './profile-activity.js';
+import { subscriptionStatus, changeSubscription, serveCalendar } from './calendar-subscription.js';
+import { personalCalendarEntries, serializeCalendar } from './calendar.js';
+import { taskCalendarRange, calendarDueFilters, calendarIncludesDue } from './task-calendar-range.js';
 import { enqueueAnalysis, AUTO_DEFAULTS, localParts } from './automatic-reminders.js';
 import {
   EmailSettingsPatch, EmailPreferencesPatch, EmailInvitationResend, EmailPreview, EmailTest,
@@ -165,6 +173,7 @@ export function createApp({
   verifyToken,
   bootstrapAdminEmails = ADMIN_EMAILS,
   verifyAppCheck,
+  calendarEnvironment = null,
   verifyPersonalTokenOwner = null,
   sendTest = async () => {},
   files = null,
@@ -239,6 +248,22 @@ export function createApp({
       next(error);
     }
   });
+  const calendarAvailable = ['pre-production', 'production'].includes(calendarEnvironment);
+  if (calendarAvailable) {
+    const feedBudget = rateLimit({
+      windowMs: 60_000, limit: 60, keyGenerator: () => 'feed', legacyHeaders: false,
+      handler: (_req, res, next) => {
+        res.set({ 'Retry-After': '60', 'Cache-Control': 'private, no-store' });
+        next(new AppError(429, 'RATE_LIMIT', 'Try again later'));
+      },
+    });
+    app.get('/api/v1/calendar/feed', feedBudget, async (req, res, next) => {
+      try {
+        telemetry()?.operation?.(req.method + ' /calendar/feed');
+        await serveCalendar(store, req, res, now(), telemetry());
+      } catch (error) { next(error); }
+    });
+  }
   app.use(express.json({ limit: '12mb' }));
   const router = express.Router();
   router.use(async (req, res, next) => {
@@ -304,7 +329,8 @@ export function createApp({
           req.identity.personalAccess.requiredScopes = [scope];
           if (
             (url === '/leads/batch' || url === '/leads/batch/preview' ||
-              (method === 'post' && url === '/leads')) &&
+              (method === 'post' && url === '/leads') ||
+              (method === 'patch' && url === '/leads/:id')) &&
             Object.hasOwn(req.body || {}, 'assignedToUid')
           )
             req.identity.personalAccess.requiredScopes.push(
@@ -331,7 +357,8 @@ export function createApp({
           );
         const allowed =
           method === 'get' && url === '/email/threads' ? ['filter', 'leadId', 'cursor'] :
-          url === '/companies' ? ['limit', 'cursor', 'search'] : url === '/team' ? ['days','from','to'] : url === '/team/members/:uid/activities' ? ['days','from','to','limit','cursor'] : url === '/lead-assistant/requests/:id/leads' ? ['limit','cursor','part'] : url === '/lead-scores'
+          ['/calendar/snapshot', '/calendar/subscription', '/me/activity'].includes(url) ? [] :
+          url === '/companies' ? ['limit', 'cursor', 'search', 'view'] : url === '/team' ? ['days','from','to'] : url === '/team/members/:uid/activities' ? ['days','from','to','limit','cursor'] : url === '/lead-assistant/requests/:id/leads' ? ['limit','cursor','part'] : url === '/lead-scores'
             ? ['ids']
             : url === '/leads'
               ? [
@@ -347,7 +374,7 @@ export function createApp({
               : url === '/imports'
                 ? ['limit', 'cursor', 'status', 'uploader', 'from', 'to']
                 : (url === '/tasks' || url === '/leads/:id/tasks')
-                  ? ['limit', 'cursor', 'state', 'leadId', ...(url==='/tasks'?['view','from','until','tz']:[])]
+                  ? ['limit', 'cursor', 'state', 'leadId', ...(url==='/tasks'?['view','from','until','tz','dueFrom','dueUntil','dueTimezone']:[])]
                   : ['limit', 'cursor'];
         for (const [key, value] of Object.entries(req.query))
           if (!allowed.includes(key) || typeof value !== 'string')
@@ -366,7 +393,7 @@ export function createApp({
         next(e);
       }
     });
-  async function mutate(req, capability, fn, { idempotent = false, authorize } = {}) {
+  async function mutate(req, capability, fn, { idempotent = false, authorize, authorizeReplay, onReplay } = {}) {
     const key = req.headers['idempotency-key'];
     if (idempotent && (!key || !/^[a-f0-9-]{36}$/i.test(key)))
       throw new AppError(400, 'IDEMPOTENCY', 'Supply a UUID Idempotency-Key');
@@ -398,13 +425,15 @@ export function createApp({
             'IDEMPOTENCY_EXPIRED',
             'The saved response expired. Check whether the original change succeeded before starting a new request.',
           );
-        const replayed=async value=>{const result=await value;telemetry()?.stage?.('replayed');return result;};
+        const replayed=async value=>{onReplay?.();const result=await value;telemetry()?.stage?.('replayed');return result;};
         if (req.path === '/leads/batch')
           for (const item of req.body.items)
             await leadAccess(tx, member, item.id);
         const resource = req.params.id;
-        if (req.path.startsWith('/leads/') && resource)
-          await leadAccess(tx, member, resource);
+        if (req.path.startsWith('/leads/') && resource) {
+          const lead = await leadAccess(tx, member, resource);
+          authorizeReplay?.(lead);
+        }
         if (req.path === '/leads' && prior.result?.id)
           await leadAccess(tx, member, prior.result.id);
         if (req.path === '/tasks' && prior.result?.leadId)
@@ -511,7 +540,7 @@ export function createApp({
     });
     const items = records.slice(0, n);
     return {
-      items,
+      items: collection === 'leads' ? items.map(publicLead) : items,
       nextCursor:
         records.length > n
           ? (bindingContext?sealCursor:encodeCursor)(
@@ -532,17 +561,26 @@ export function createApp({
   const eventMail = (tx, event, identity, context) => emailReady()
     ? enqueueEmail(tx, { event, identity, at: now(), trace: emailTrace(), ...context })
     : null;
-  async function readTask(db, m, id) {
+  async function readTask(db, m, id, includeAvatar = false) {
     const t = await db.get(path('tasks', id));
     if (!t || t.deleted) throw new AppError(404, 'NOT_FOUND', 'Task not found');
-    if (t.leadId) await leadAccess(db, m, t.leadId);
+    if (t.leadId) {
+      const lead = await leadAccess(db, m, t.leadId);
+      if (includeAvatar) return { ...t, avatarId: leadAvatarId(lead) };
+    }
     else if (t.creatorUid !== m.uid)
       throw new AppError(404, 'NOT_FOUND', 'Task not found');
     return t;
   }
   router.get('/me', async (req, res, next) => {
     try {
-      const rawMember = await resolveIdentity(store, req.identity, bootstrapAdminEmails, initializeMemberEmail);
+      const include = req.query.includeCacheRevision;
+      if (include !== undefined && include !== '1')
+        throw new AppError(400, 'CACHE_REVISION', 'Set includeCacheRevision to 1 or omit it.');
+      const { member: rawMember, changes } = await resolveIdentity(
+        store, req.identity, bootstrapAdminEmails, initializeMemberEmail,
+        include === '1' ? revisionInputs : (member) => ({ member }),
+      );
       const m = await effectiveMember(store, rawMember);
       const invitation = !m
         ? await store.get(path('invitations', hash(req.identity.email)))
@@ -552,6 +590,7 @@ export function createApp({
         identity: req.identity,
         mode: m ? 'live' : 'demo',
         member: m,
+        workspaceRevision: workspaceRevision(m, changes, prefs, encodeCursor),
         emailBeta: await betaAccess(store, betaEmail, m),
         workspaceSettings: m ? await readWorkspaceSettings(store) : undefined,
         preferences: {
@@ -635,6 +674,7 @@ export function createApp({
       next(e);
     }
   });
+  route('get', '/me/activity', null, req => profileActivity(store, req.member.uid, now()));
   route('patch', '/me', null, (req) => {
     const input = parse(Preferences, req.body);
     if(input.timezone!==undefined)validateTimezone(input.timezone);
@@ -665,6 +705,7 @@ export function createApp({
       throw new AppError(400, 'LIMIT', 'Limit must be 1–100');
     const filters = parseLeadFilters(req.query.filters || '[]');
     const customFilters = filters.filter((f) => f.field.startsWith('cf_'));
+    const exactMultiSelect = new Set();
     if (customFilters.length) {
       const config = await readFieldOptions(store);
       for (const filter of customFilters) {
@@ -675,13 +716,15 @@ export function createApp({
           !definition ||
           (['before', 'after'].includes(filter.op) &&
             definition.type !== 'date') ||
-          (filter.op === 'exact' && definition.type !== 'select')
+          (filter.op === 'exact' && !['select', 'multiSelect'].includes(definition.type))
         )
           throw new AppError(
             400,
             'FILTER',
             'Choose an available custom field and a compatible comparison',
           );
+        if (filter.op === 'exact' && definition.type === 'multiSelect')
+          exactMultiSelect.add(filter.field);
       }
     }
     if (req.query.stage) {
@@ -722,6 +765,7 @@ export function createApp({
         req.exportBinding || null,
         base,
         filters,
+        ...(exactMultiSelect.size ? [[...exactMultiSelect]] : []),
         globalSearch || null,
         searchConfig?.version || null,
       ]),
@@ -732,6 +776,8 @@ export function createApp({
     const exact = new Map();
     let contradiction = false;
     for (const f of filters.filter(f => f.op === 'exact')) {
+      // Mixed legacy strings and arrays lack a shared scoped equality index.
+      if (exactMultiSelect.has(f.field)) continue;
       const field = f.field === 'company' ? 'companyNormalized' : f.field.startsWith('cf_') ? 'customFields.' + f.field : f.field;
       const term = f.field === 'company' ? f.value.trim().toLowerCase() : f.value;
       if (exact.has(field) && exact.get(field) !== term) contradiction = true;
@@ -780,13 +826,13 @@ export function createApp({
         throw new AppError(409, 'SCOPE_CHANGED', 'Workspace access changed; restart your search');
       const records = await store.getAll(items.map((lead) => path('leads', lead.id)));
       return {
-        items: records.filter((lead) => lead && !lead.archived && canReadLead(current, lead)),
+        items: records.filter((lead) => lead && !lead.archived && canReadLead(current, lead)).map(publicLead),
         nextCursor: hasMore ? encodeCursor(after, binding) : null,
         scanLimited: scanned >= scanLimit && hasMore,
       };
     }
     return {
-      items,
+      items: items.map(publicLead),
       nextCursor: hasMore ? encodeCursor(after, binding) : null,
       scanLimited: scanned >= scanLimit && hasMore,
     };
@@ -1075,7 +1121,7 @@ export function createApp({
     });
     const comments = includeComments ? (await Promise.all(result.items.map(async (lead) =>
       (await leadComments(store, lead.id)).map((row) => ({
-        leadId: lead.id, leadName: lead.name || '', createdAt: row.createdAt, text: row.notes,
+        leadId: lead.id, avatarId: leadAvatarId(lead), leadName: lead.name || '', createdAt: row.createdAt, text: row.notes,
       })),
     ))).flat() : undefined;
     const current = await requireMember(store, req.identity, 'leads:read');
@@ -1154,7 +1200,12 @@ export function createApp({
       };
     });
   });
-  route('get', '/field-options', 'leads:read', () => readFieldOptions(store));
+  route('get', '/field-options', 'leads:read', async req => {
+    const config = await readFieldOptions(store);
+    if (req.member.role !== 'Admin') return config;
+    const choiceRename = readChoiceRename(await store.get(CHOICE_RENAME_PATH));
+    return choiceRename ? { ...config, choiceRename } : config;
+  });
   route('patch', '/field-options', 'members:write', (req) => {
     const input = parse(FieldOptionsPatch, req.body);
     return mutate(req, 'members:write', async (tx, m) => {
@@ -1166,14 +1217,19 @@ export function createApp({
         );
       const current = await readFieldOptions(tx);
       assertVersion(current, input.expectedVersion);
+      if ((await tx.get(CHOICE_RENAME_PATH))?.status === 'Pending')
+        throw new AppError(409, 'CHOICE_RENAME_PENDING', 'Wait for the current choice rename before editing field settings.');
       const updated = {
         version: current.version + 1,
-        ...mergeFieldSettings(current, input),
+        ...structuredClone(mergeFieldSettings(current, input)),
         updatedAt: now(),
         updatedByUid: m.uid,
       };
-      tx.set(FIELD_SETTINGS_PATH, updated);
-      return updated;
+      if (input.renameChoice) startChoiceRename(current,updated,input.renameChoice);
+      const renamed = await updateReferences(tx,current,updated,input.renameChoice);
+      const choiceRename = renamed ? {status:'Completed',updatedLeads:0} : null;
+      if (renamed) tx.set(CHOICE_RENAME_PATH,{...choiceRename,id:uid(),completedAt:now()});
+      return choiceRename ? { ...updated, choiceRename } : updated;
     });
   });
   route('get', '/lead-research-settings', 'leads:read', () => readResearchSettings(store));
@@ -1352,7 +1408,16 @@ export function createApp({
   route('get', '/companies', 'leads:read', async (req) => {
     const limit = parse(z.coerce.number().int().min(1).max(100), req.query.limit ?? 30);
     const search = parse(z.string().trim().max(200), req.query.search ?? '').toLowerCase();
-    if ((await readFieldOptions(store)).hiddenFields.includes('company')) return { items: [], nextCursor: null };
+    const summary = req.query.view !== undefined;
+    if (summary && req.query.view !== 'summary')
+      throw new AppError(400, 'COMPANY_VIEW', 'Choose summary or omit view for company names.');
+    if (summary && req.identity.personalAccess)
+      throw new AppError(403, 'GOOGLE_REQUIRED', 'Company task summaries require Google sign-in and App Check.');
+    const { hiddenFields } = await readFieldOptions(store);
+    if (hiddenFields.includes('company')) return { items: [], nextCursor: null };
+    if (summary) return companySummaries(store, req.member, {
+      limit, search, hiddenFields, cursor: req.query.cursor, seal: sealCursor, open: openCursor,
+    });
     const filters = [...scopeFilters(req.member), ['archived', '==', false]];
     const binding = hash(JSON.stringify(['companies', req.member.uid, req.member.version, req.member.accessPolicyVersion, filters, search]));
     const after = req.query.cursor ? openCursor(req.query.cursor, binding)[0] : '';
@@ -1466,7 +1531,7 @@ export function createApp({
         if (assignedToUid && assignedToUid !== m.uid && emailReady())
           await queueLeadEmails(tx, [{ old: null, lead: prepared.record }], now(), emailTrace());
         await appendDiscussions(tx, prepared.record, m, now());
-        return prepared.record;
+        return publicLead(prepared.record);
       },
       {
         idempotent: true,
@@ -1622,18 +1687,38 @@ export function createApp({
     );
   });
   route('get', '/leads/:id', 'leads:read', (req) =>
-    leadAccess(store, req.member, req.params.id),
+    leadAccess(store, req.member, req.params.id).then(publicLead),
   );
   route('patch', '/leads/:id', 'leads:edit', (req) => {
     const input = parse(LeadPatch, req.body);
+    const { expectedVersion, avatarId, assignedToUid, doNotContact, suppressionReason, ...changes } = input;
+    const assigns = assignedToUid !== undefined;
+    const editsAvatar = Object.hasOwn(input, 'avatarId');
+    const key = req.headers['idempotency-key'];
+    if ((editsAvatar || assigns) && key !== undefined && !z.uuid().safeParse(key).success)
+      throw new AppError(400, 'IDEMPOTENCY', 'Supply a UUID Idempotency-Key');
+    function assertEditable(lead) {
+      if (assigns && lead.archived)
+        throw new AppError(409, 'ARCHIVED', 'Restore this lead before assigning it');
+      if (editsAvatar && lead.archived)
+        throw new AppError(409, 'ARCHIVED', 'Restore this lead before editing its avatar');
+    }
     return mutate(req, 'leads:edit', async (tx, m) => {
       const old = await leadAccess(tx, m, req.params.id);
-      assertVersion(old, input.expectedVersion);
+      assertEditable(old);
+      assertVersion(old, expectedVersion);
+      const reassigned = assigns && assignedToUid !== (old.assignedToUid ?? null);
+      if (reassigned && assignedToUid) await requireLeadAssignee(tx, assignedToUid);
+      if (editsAvatar && !reassigned && doNotContact === undefined && suppressionReason === undefined && !Object.keys(changes).length) {
+        if (leadAvatarId(old) === avatarId) return publicLead(old);
+        const version = old.version + 1;
+        const updated = { ...old, avatarId, version, avatarEdit: { version, evidenceVersion: leadEvidenceVersion(old) } };
+        tx.set(path('leads', old.id), updated);
+        return publicLead(updated);
+      }
       const base = {};
       for (const k of Object.keys(LeadInput.shape))
         if (k in old) base[k] = old[k];
-      const { expectedVersion, doNotContact, suppressionReason, ...changes } =
-        input;
       if (changes.needsReview !== undefined && m.role !== 'Admin')
         throw new AppError(
           403,
@@ -1670,11 +1755,12 @@ export function createApp({
           'This contact belongs to another lead',
         );
       const tasks =
-        doNotContact === true
+        doNotContact === true || reassigned
           ? await tx.query(path('tasks'), {
               filters: [
                 ['leadId', '==', old.id],
                 ['state', '==', 'Pending'],
+                ['kind', '==', 'outreach'],
               ],
               limit: 101,
             })
@@ -1683,12 +1769,14 @@ export function createApp({
         throw new AppError(
           409,
           'TASK_LIMIT',
-          'Cancel pending tasks before suppressing this lead',
+          'Cancel pending outreach tasks before changing this lead',
         );
       const { allowDuplicate, ...fields } = normalized;
       const updated = {
         ...old,
         ...fields,
+        ...(editsAvatar ? { avatarId } : {}),
+        ...(reassigned ? { assignedToUid, assignmentRevision: (old.assignmentRevision || 1) + 1 } : {}),
         doNotContact: doNotContact ?? old.doNotContact,
         suppressionReason: suppressionReason ?? old.suppressionReason,
         updatedAt: now(),
@@ -1706,6 +1794,7 @@ export function createApp({
         idPrefix: uid(),
       });
       tx.set(path('leads', old.id), updated);
+      if (reassigned) queueLeadNotification(tx, updated, m.uid, 'lead_assigned', now());
       recordStage(tx, updated, old.stage, m.uid, now(), 'edited');
       if (emailReady()) await queueLeadEmails(tx, [{ old, lead: updated }], now(), emailTrace());
       for (const t of tasks)
@@ -1727,7 +1816,14 @@ export function createApp({
         actorUid: m.uid,
         createdAt: now(),
       });
-      return updated;
+      return publicLead(updated);
+    }, {
+      idempotent: (editsAvatar || assigns) && key !== undefined,
+      authorize: assigns ? (member) => {
+        if (member.role !== 'Admin' || !member.capabilities.includes('assignments:write'))
+          throw new AppError(403, 'FORBIDDEN', 'You do not have permission to assign leads');
+      } : undefined,
+      authorizeReplay: assertEditable,
     });
   });
   route('post', '/leads/:id/archive', 'leads:edit', (req) =>
@@ -1775,14 +1871,14 @@ export function createApp({
     mutate(req,'leads:edit',async(tx,m)=>{
       const input=parse(ArchiveInput,req.body),lead=await leadAccess(tx,m,req.params.id);
       assertVersion(lead,input.expectedVersion);
-      if(!lead.archived)return lead;
+      if(!lead.archived)return publicLead(lead);
       const keys=contactKeys(lead),indexes=await tx.getAll(keys.map(key=>path('dedupeKeys',key)));
       for(let i=0;i<keys.length;i++)if(!indexes[i]?.leadIds?.includes(lead.id)&&indexes[i]?.leadIds?.some(id=>id!==lead.id))throw new AppError(409,'DUPLICATE','A contact index conflict needs Admin review before restoration');
       const updated={...lead,archived:false,archivedAt:null,restoredAt:now(),updatedAt:now(),version:lead.version+1};
       for(let i=0;i<keys.length;i++)tx.set(path('dedupeKeys',keys[i]),{id:keys[i],leadIds:[...new Set([...(indexes[i]?.leadIds||[]),lead.id])]});
       tx.set(path('leads',lead.id),updated);
       const id=uid();tx.set(path('activities',id),{id,leadId:lead.id,type:'change',notes:'Lead restored; cancelled outreach was not rescheduled',actorUid:m.uid,createdAt:now()});
-      return updated;
+      return publicLead(updated);
     }),
   );
   route('patch', '/leads/:id/assignment', 'assignments:write', (req) =>
@@ -1791,7 +1887,7 @@ export function createApp({
       const l = await leadAccess(tx, m, req.params.id);
       assertVersion(l, input.expectedVersion);
       const target = input.assignedToUid;
-      if (target === l.assignedToUid) return l;
+      if (target === l.assignedToUid) return publicLead(l);
       if (l.archived)
         throw new AppError(
           400,
@@ -1825,7 +1921,7 @@ export function createApp({
           state: 'Cancelled',
           version: t.version + 1,
         });
-      return updated;
+      return publicLead(updated);
     }),
   );
   route('get', '/leads/:id/journey', 'leads:read', async (req) => {
@@ -1842,8 +1938,9 @@ export function createApp({
     };
   });
   route('get', '/leads/:id/activities', 'leads:read', async (req) => {
-    await leadAccess(store, req.member, req.params.id);
-    return list(req, 'activities', [['leadId', '==', req.params.id]]);
+    const lead = await leadAccess(store, req.member, req.params.id);
+    const page = await list(req, 'activities', [['leadId', '==', req.params.id]]);
+    return { ...page, items: page.items.map(activity => ({ ...activity, avatarId: leadAvatarId(lead) })) };
   });
   route('post', '/leads/:id/activities', 'activities:write', (req) => {
     const input = parse(ActivityInput, req.body);
@@ -1918,13 +2015,15 @@ export function createApp({
               }
             : {}),
         };
+        const trackCall = input.type === 'call' && !req.identity.personalAccess;
+        const preferences = trackCall ? (await tx.get(`users/${m.uid}`)) || {} : undefined;
         const savedActivity = await enqueueAnalysis(
           tx,
           activity,
           m,
           updated,
           now(),
-          { manual: Boolean(followUp) },
+          { manual: Boolean(followUp), preferences },
         );
         tx.set(path('leads', l.id), updated);
         recordStage(tx, updated, l.stage, m.uid, now(), 'conversation');
@@ -1942,7 +2041,8 @@ export function createApp({
               state: 'Cancelled',
               version: t.version + 1,
             });
-        return { activity: savedActivity, lead: updated };
+        if (trackCall) await recordProfileActivity(tx, m.uid, activity.createdAt, preferences);
+        return { activity: { ...savedActivity, avatarId: leadAvatarId(updated) }, lead: publicLead(updated) };
       },
       { idempotent: true },
     );
@@ -2147,10 +2247,32 @@ export function createApp({
       return updated;
     });
   });
+  route('get', '/calendar/subscription', 'leads:read', async req => {
+    if (!calendarAvailable) throw new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
+    return subscriptionStatus(store, req.member.uid);
+  });
+  route('post', '/calendar/subscription', 'leads:read', async req => {
+    if (!calendarAvailable) throw new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
+    return changeSubscription(req, mutate, calendarEnvironment);
+  });
+  route('get', '/calendar/snapshot', 'leads:read', async (req, res) => {
+    const events = await personalCalendarEntries(store, req.identity, now());
+    telemetry()?.stage?.('calendar_snapshot', { 'calendar.event_count': events.length });
+    if (!events.length) {
+      res.status(204).end();
+      return;
+    }
+    res.attachment('salesdrone-tasks.ics')
+      .type('text/calendar; charset=utf-8')
+      .end(serializeCalendar(events));
+  });
   route('get', '/tasks', 'leads:read', async (req) => {
     if(req.query.view && req.query.view!=='accessible')throw new AppError(400,'TASK_VIEW','Choose the accessible task view or omit view for your reminders.');
     const { from, until, tz } = req.query;
     const weekly = from !== undefined || until !== undefined || tz !== undefined;
+    const calendar = taskCalendarRange(req.query);
+    if (weekly && calendar)
+      throw new AppError(400, 'FILTER', 'Choose a due-date range or a completion window.');
     if (weekly) {
       const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
         Number.isFinite(Date.parse(value + 'T00:00:00Z')) && datePlus(value, 0) === value;
@@ -2167,12 +2289,15 @@ export function createApp({
       if (weekly) filters.push(['recipientUid', '==', req.member.uid],
         ['completedAt', '>=', datePlus(from, -1) + 'T00:00:00.000Z'],
         ['completedAt', '<', datePlus(until, 1) + 'T00:00:00.000Z']);
-      const result=await list(req,'tasks',filters,undefined,weekly?'completedAt':'dueAt',weekly?'desc':'asc',
-        'accessible:'+req.member.scope+(weekly?':'+from+':'+until+':'+tz:''));
-      const leadIds=[...new Set(result.items.filter(t=>!t.deleted&&t.leadId).map(t=>t.leadId))];
+      if (calendar) filters.push(...calendarDueFilters(calendar));
+      const binding = 'accessible:' + req.member.scope + (weekly ? ':' + from + ':' + until + ':' + tz : '') +
+        (calendar ? ':calendar:' + calendar.from + ':' + calendar.until + ':' + calendar.timezone : '');
+      const result=await list(req,'tasks',filters,undefined,weekly?'completedAt':'dueAt',weekly?'desc':'asc',binding);
+      const dueRows = result.items.filter(task => !task.deleted && (!calendar || calendarIncludesDue(calendar, task.dueAt)));
+      const leadIds=[...new Set(dueRows.filter(task => task.leadId).map(task => task.leadId))];
       const records=await store.getAll(leadIds.map(id=>path('leads',id))),leads=new Map(leadIds.map((id,i)=>[id,records[i]]));
-      const rows=result.items.filter(t=>{
-        if (t.deleted || (weekly && (!t.leadId || leads.get(t.leadId)?.archived))) return false;
+      const rows=dueRows.filter(t=>{
+        if (weekly && (!t.leadId || leads.get(t.leadId)?.archived)) return false;
         if (weekly) {
           const date = localParts(t.completedAt, tz).date;
           if (date < from || date >= until) return false;
@@ -2183,7 +2308,7 @@ export function createApp({
       const names=new Map(owners.map((id,i)=>[id,typeof members[i]?.name==='string'&&!members[i].name.includes('@')?members[i].name:'Member unavailable']));
       return {...result,items:rows.map(t=>{
         const l=leads.get(t.leadId),own=t.recipientUid===req.member.uid&&req.member.capabilities.includes('tasks:write');
-        return {...t,lead:l?{id:l.id,name:l.name,company:l.company||''}:null,responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},canManage:t.leadId?req.member.capabilities.includes('leads:edit'):own,canEditOwn:own,...(t.leadId?{sharedLeadContext:t.leadId}:{})};
+        return {...t,lead:l?{id:l.id,name:l.name,company:l.company||'',...(l.photoId?{photoId:l.photoId}:{}),avatarId:leadAvatarId(l)}:null,responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},canManage:t.leadId?req.member.capabilities.includes('leads:edit'):own,canEditOwn:own,...(t.leadId?{sharedLeadContext:t.leadId}:{})};
       })};
     }
     const filters = [['recipientUid', '==', req.member.uid]];
@@ -2204,13 +2329,13 @@ export function createApp({
         );
         return { ...result, items: items.map(t => {
           const lead = leads.get(t.leadId);
-          return {...t, lead: lead ? {id: t.leadId, name: lead.name, company: lead.company || ''} : null};
+          return {...t, lead: lead ? {id: t.leadId, name: lead.name, company: lead.company || '', ...(lead.photoId?{photoId:lead.photoId}:{}), avatarId: leadAvatarId(lead)} : null};
         }) };
       },
     );
   });
   route('get', '/tasks/:id', 'leads:read', async (req) => {
-    const task = await readTask(store, req.member, req.params.id);
+    const task = await readTask(store, req.member, req.params.id, true);
     return task.leadId && !req.identity.personalAccess
       ? { ...task, sharedLeadContext: task.leadId, canManage: req.member.capabilities.includes('leads:edit') }
       : task;
@@ -2327,6 +2452,8 @@ export function createApp({
             },
           });
       }
+      if (enforceWorkflow && completing && t.leadId)
+        await recordProfileActivity(tx, m.uid, timestamp);
       if (emailReady()) await queueTaskEmail(tx, action, t, m.uid, timestamp, emailTrace());
       return t;
   }
@@ -2339,7 +2466,7 @@ export function createApp({
     });
   });
   route('get','/leads/:id/tasks','leads:read',async req=>{
-    await leadAccess(store,req.member,req.params.id);
+    const lead = await leadAccess(store,req.member,req.params.id);
     const filters=[['leadId','==',req.params.id]];
     if(req.query.state)filters.push(['state','==',String(req.query.state)]);
     const page=await list(req,'tasks',filters,undefined,'dueAt','asc');
@@ -2347,7 +2474,7 @@ export function createApp({
     const ids=[...new Set(rows.map(t=>t.recipientUid))];
     const members=await store.getAll(ids.map(id=>path('members',id)));
     const names=new Map(ids.map((id,i)=>[id,typeof members[i]?.name==='string'&&!members[i].name.includes('@')?members[i].name:'Member unavailable']));
-    return {...page,items:rows.map(t=>({...t,responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},sharedLeadContext:req.params.id,canManage:req.member.capabilities.includes('leads:edit')}))};
+    return {...page,items:rows.map(t=>({...t,avatarId:leadAvatarId(lead),responsible:{id:t.recipientUid,name:names.get(t.recipientUid)},sharedLeadContext:req.params.id,canManage:req.member.capabilities.includes('leads:edit')}))};
   });
   route('patch','/leads/:id/tasks/:taskId','leads:edit',req=>{
     const input=parse(SharedTaskPatch,req.body);
@@ -2449,9 +2576,9 @@ export function createApp({
     if(!await store.get(path('members',req.params.uid)))throw new AppError(404,'NOT_FOUND','Member not found');
     const result=await list(req,'activities',[['actorUid','==',req.params.uid],['createdAt','>=',since],...(explicit?[['createdAt','<=',until]]:[])],undefined,'createdAt','desc','team:'+days);
     const ids=[...new Set(result.items.map(a=>a.leadId).filter(Boolean))];
-    const records=await store.getAll(ids.map(id=>path('leads',id)),['id','name','assignedToUid']);
+    const records=await store.getAll(ids.map(id=>path('leads',id)),['id','name','assignedToUid','avatarId','photoId']);
     const leads=new Map(ids.map((id,i)=>[id,records[i]]));
-    const items=result.items.filter(a=>authoredActivity(a)&&a.createdAt<=now()&&leads.get(a.leadId)&&canReadLead(req.member,leads.get(a.leadId))).map(a=>({id:a.id,type:a.type,notes:String(a.notes||'').slice(0,4000),outcome:a.outcome||null,createdAt:a.createdAt,revision:a.revision||1,lead:{id:a.leadId,name:leads.get(a.leadId).name}}));
+    const items=result.items.filter(a=>authoredActivity(a)&&a.createdAt<=now()&&leads.get(a.leadId)&&canReadLead(req.member,leads.get(a.leadId))).map(a=>({id:a.id,type:a.type,notes:String(a.notes||'').slice(0,4000),outcome:a.outcome||null,createdAt:a.createdAt,revision:a.revision||1,lead:{id:a.leadId,name:leads.get(a.leadId).name,...leadPicture(leads.get(a.leadId))}}));
     await assertTeamAccess(store,req.identity,req.member);
     return {...result,items};
   });

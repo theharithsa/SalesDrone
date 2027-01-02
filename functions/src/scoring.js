@@ -1,3 +1,4 @@
+import { leadEvidenceVersion } from './lead-avatars.js';
 import { DAY_MS, MINUTE_MS } from './durations.js';
 import { isoNow } from './clock.js';
 import { z } from 'zod';
@@ -294,7 +295,7 @@ export function scoreView(config, lead, record) {
     return { leadId: lead.id, status: 'Disabled', score: null };
   if (!record) return { leadId: lead.id, status: 'Pending', score: null };
   const current =
-    record.sourceVersion === lead.version &&
+    record.sourceVersion === leadEvidenceVersion(lead) &&
     record.ruleHash === ruleHash(config) &&
     record.status === 'Ready';
   if (!current)
@@ -391,7 +392,7 @@ export async function processLeadScore({
     const view = scoreView(config, lead, old);
     if (view.status === 'Ready') return { cached: view };
     const same =
-      old?.sourceVersion === lead.version && old?.ruleHash === ruleHash(config);
+      old?.sourceVersion === leadEvidenceVersion(lead) && old?.ruleHash === ruleHash(config);
     if (
       same &&
       ((old.status === 'Processing' && old.leaseUntil > now()) ||
@@ -400,7 +401,7 @@ export async function processLeadScore({
       return { cached: view };
     const record = {
       id: lead.id,
-      sourceVersion: lead.version,
+      sourceVersion: leadEvidenceVersion(lead),
       ruleHash: ruleHash(config),
       configVersion: config.version,
       status: 'Processing',
@@ -436,7 +437,7 @@ export async function processLeadScore({
       if (
         !lead ||
         lead.archived ||
-        lead.version !== claim.lead.version ||
+        leadEvidenceVersion(lead) !== claim.record.sourceVersion ||
         ruleHash(config) !== claim.record.ruleHash ||
         !config.enabled
       ) {
@@ -515,7 +516,7 @@ export async function scoreLeads({
       return (
         s.status !== 'Ready' &&
         !(
-          r?.sourceVersion === l.version &&
+          r?.sourceVersion === leadEvidenceVersion(l) &&
           r.ruleHash === ruleHash(config) &&
           ((r.status === 'Processing' && r.leaseUntil > now()) ||
             (r.status === 'Failed' && r.nextAttemptAt > now()))

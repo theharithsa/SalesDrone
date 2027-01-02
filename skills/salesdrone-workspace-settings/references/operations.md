@@ -61,3 +61,16 @@ Blocked lead-data writes during cleanup expose only fixed 503 LEAD_DATA_RESET gu
 
 
 Personal Appearance includes optional boolean bookMode (default false), independent of appearance. GET /me defaults it; PATCH merges omitted values so older clients retain the choice. Keep Google/App Check self-service boundaries and PAT denial. Settings saves include bookMode even when saving reminder preferences; apply the style only after successful save. Guest settings receive App guestPreferences so navigation does not reset the local style; live account preferences override local fallback. Verify book-mode.test.js, generated API Preferences and emulator persistence/isolation.
+
+## Private profile activity
+
+[profile-activity.js](../../../functions/src/profile-activity.js) keeps one private
+summary per member. Record manual browser lead calls and shared task completion
+inside the existing transaction. Use the actor’s timezone at that point. Don’t
+recount replays, corrections, notes, private reminders, PAT updates or scheduled
+work. Preserve previous calendar dates after timezone preference changes.
+
+Load the read-only summary only in Settings → Profile. Recent counts cover
+13 weeks. An active yesterday keeps the current streak through today. Older
+counts age out and the personal best stays. Use the real emulator tests and
+synthetic keyboard/mobile checks before release. See [FinOps](../../../docs/FINOPS.md#profile-activity-budget).

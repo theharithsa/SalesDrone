@@ -51,4 +51,10 @@ useSubmit supplies an isCurrent callback so a dismissed task form cannot close a
 
 ## Task list layout and read scope
 
+For Calendar, the accessible task list accepts `dueFrom`, `dueUntil` and
+`dueTimezone` together for 1–42 local days. Reuse the existing dueAt/id indexes
+and encrypted sparse cursors. Scope is rechecked on each page. The window is
+inclusive at the first day and exclusive at the end, including across clock
+changes. This date filter adds no PAT scope, job, or write.
+
 The default recipient-only task list returns a minimal current authorized lead summary (id/name/company) after recipient/scope checks. Do not join names only from the browser's paginated Leads cache or persist copied names on tasks. TaskRow aligns the Lead, Responsible, Due and Actions columns on panels at least 740 CSS pixels wide. Narrower panels group lead and responsibility together beneath the title. Pending rows keep direct Reschedule where the member can manage the task. Personal reminders have no lead link. On phones place Reschedule beside the due time; use an accessible calendar icon when the panel has 290 CSS pixels or less. Standard and Book mode share these rules. No API, audit or delivery change is needed for the layout. Retain recipient ownership on legacy edits/deletion and lead-editor/version checks on shared completion/rescheduling, with stable idempotency keys. Regress privacy/current renames with custom-fields-and-tasks.test.js, actual Firestore integration and task-row.test.tsx; extract shared row styles without changing other lead-task cards.

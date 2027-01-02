@@ -12,6 +12,30 @@ The workspace uses one neutral theme, surface hierarchy and control scale. The a
 | Lead Hygiene and Assistant | Shared page margins, panels and composer styling. Existing scope and loading behavior apply. |
 | Email Beta | Folder list, conversation preview and reading pane on wide layouts. Narrow layouts open the conversation separately. The composer keeps recipient and subject visible, with labelled icon buttons and keyboard send. |
 
+## Shared typography and action hierarchy
+
+Check the public sign-in contrast and signed-in controls with a saved serif font.
+Body controls use the interface typeface. Book mode keeps its handwriting.
+With illustrations off, verify centred initials in tables, the full clickable
+portrait in the header and an uploaded photo after navigating away and back.
+Use synthetic images only. Check the Files toolbar at 320px and desktop widths.
+
+## Control sizes and navigation
+
+Issue #363 used the synthetic workspace in Chromium at standard scale. The measurements below use CSS pixels. Field height includes the border. Search height includes its wrapper.
+
+| Surface | Previous | Revised |
+| --- | --- | --- |
+| Desktop primary button and single-line enquiry field | 14px type in 32px | 13px type in 28px |
+| Enquiry date | 16px type in 32px | 13px type in 28px |
+| Settings search | 52px | 28px |
+| Enquiry title and description | 20px and 14px | 16px and 12px |
+| Phone enquiry hint and button | 16px each | 13px hint and 14px button |
+
+Keep 16px editable text and 48px tap targets on phones. Test wrapped hints, personal scale and the calendar trigger, including after the date component loads. Check Today, Leads, Tasks, Companies, Team, Assistant, Settings and both enquiry editors.
+
+Run `scripts/review-desktop.mjs` against the isolated browser. Verify that the sidebar switches between icons and named links at 600, 1024, 1199, 1200 and 1440px. A saved preference wins over the default width. Resize to a phone and verify the drawer still shows names. This change reuses the browser preference and adds no requests, database reads or business events.
+
 ## Interaction references
 
 - [Gmail formatting and keyboard actions](https://support.google.com/mail/answer/6594/keyboard-shortcuts-for-gmail-computer) informed the compose toolbar and keyboard send.
@@ -26,6 +50,12 @@ Existing access checks, writes and endpoints still apply. Previous and next use 
 Run `npm run design:dev` and open `/design-review.html`. The canvas uses the app's demo and isolated admin, enquiry and Email fixtures. The synthetic transport cannot send real email. The production build excludes the fixtures.
 
 Browser review covered sidebar navigation at desktop width, the lead stage menu and full record, a narrow new-enquiry dialog, alignment of all four desktop filters, custom multi-select editing at phone and tablet widths, and synthetic email reading and composing at phone, tablet and desktop widths. Also checked the workbook review and a task dialog in dark Book mode at 125% interface scale. Physical-device and Safari review, refreshed public captures and production promotion belong to release acceptance.
+
+### Selection and pipeline motion
+
+Run \`node scripts/review-motion.mjs\` using the isolated demo described in \`scripts/local-browser.mjs\`. The review checks the moving underline, keyboard focus, rapid changes, OS reduced motion and the saved stage marker. At 320–1920 CSS pixels the final lead underline stayed inside the active button. The dashboard test compares each fill with its track and share. Browser evidence covers Chromium emulation only.
+
+Motion Mini adds about 3.5 KiB to the compressed app entry in the local build. Motion is presentational. It starts no extra requests, database operations, polling or telemetry and requires no permission changes. Reverting the UI and package changes leaves saved data intact.
 
 ### Homepage and installation
 

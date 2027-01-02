@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "version": "2.17.0",
+  "summary": "Allow multiple products on leads and propagate Admin product choice renames to existing selections with a committed Dynatrace completion event.",
+  "modules": [
+    "salesdrone-workspace-settings",
+    "salesdrone-leads",
+    "salesdrone-finops",
+    "salesdrone-observability"
+  ],
+  "documentation": [
+    "README.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "docs/API.md",
+    "docs/SETTINGS.md",
+    "docs/PRODUCT-GUIDE.md",
+    "docs/TECHNICAL.md",
+    "docs/FINOPS.md",
+    "docs/BUSINESS-EVENTS.md",
+    "docs/observability.md"
+  ],
+  "settingsSections": [
+    "fields"
+  ],
+  "api": {
+    "status": "changed",
+    "reason": "Extend field options with an explicit choice rename and job status. Product dropdowns support multiple values and exact filters accept both legacy strings and arrays.",
+    "contractVersion": "1.42.0",
+    "permissions": "Active Admin with members:write and expected settings version for renames. Existing lead access determines readable records and selections.",
+    "tests": [
+      "functions/test/custom-fields-and-tasks.test.js",
+      "functions/test/exact-filters.test.js",
+      "functions/test/emulator.integration.js"
+    ]
+  },
+  "observability": {
+    "metrics": {
+      "status": "existing",
+      "reason": "Use the existing datastore and worker instruments to observe batch reads, writes and job health.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "traces": {
+      "status": "existing",
+      "reason": "Retain instrumented field settings requests and scheduled worker traces for rename progress.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "logs": {
+      "status": "existing",
+      "reason": "Use the existing allowlisted worker phase and error logging. Product names and lead details are excluded.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "businessEvents": {
+      "status": "changed",
+      "reason": "Emit one durable settings.choice_renamed event at completion with an aggregate lead count.",
+      "tests": [
+        "functions/test/custom-fields-and-tasks.test.js"
+      ]
+    },
+    "deploymentEvents": {
+      "status": "changed",
+      "reason": "Use the existing release event to verify deployment and record a separate synthetic pre-production event receipt.",
+      "tests": [
+        "tests/release-readiness.test.ts"
+      ]
+    }
+  },
+  "preDeployment": [
+    "unit-tests",
+    "types",
+    "emulator",
+    "api-contract",
+    "settings-docs",
+    "skill-tree",
+    "security-scan",
+    "production-build"
+  ],
+  "postDeployment": [
+    "live-version",
+    "live-contract",
+    "unauthenticated-denial",
+    "function-revisions",
+    "public-settings-guide",
+    "dynatrace-receipts"
+  ],
+  "manualVerification": "Verify the Admin rename controls and Product multi-select with synthetic settings and lead forms. Verify the pre-production event receipt and tenant query separately. Check production version, API, public guide and release email receipts. Keep live customer records out of tests.",
+  "milestone": {
+    "number": 76,
+    "title": "v2.17.0 — Product choices on leads",
+    "issues": [
+      330
+    ],
+    "readiness": "ready"
+  },
+  "screenshots": [
+    "product-choice-rename-demo.jpg"
+  ]
+}

@@ -6,11 +6,85 @@ API contract versions track compatibility independently.
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
 
-
 ## [Unreleased]
 
-- Spreadsheet import and export use the patched unzipper 0.12.5 dependency.
-- Native iPhone reminder delivery now includes an APNs alert with generic lock-screen text and the existing SalesDrone destination.
+- iPhone reminders use a generic lock-screen alert that expires after one hour. Opening the alert takes you to the related task or lead after access checks.
+
+## [2.22.0] - 2027-01-03
+
+### Calendar
+- Calendar → Subscribe shows whether private links are available. Production subscriptions are paused. Download .ics still makes a one-time copy.
+- Separate the two environments’ link addresses and log privacy checks. While paused, links stop refreshing and members can still revoke them.
+- Check rescheduling, completion, reopening and cancellation through the task API. Provider verification remains a separate release gate.
+
+## [2.21.0] - 2026-12-26
+
+### Changed
+- Clarify which tasks and reminders appear in a Calendar download and how to replace an outdated copy.
+- Check that signed-out requests cannot access private Calendar data on every pre-production deployment.
+- Document CalendarService and test access changes, revoked links and busy schedules in pre-production.
+
+## [2.20.1] - 2026-12-23
+
+### Security
+- This security patch updates the libraries that process email content and the tools used to build and deploy SalesDrone. Existing leads, permissions, settings and calendar downloads are unchanged (#384).
+
+## [2.20.0] - 2026-12-20
+
+### Fixed
+- Sales stage names now line up on the left in the Leads table and lead header. The menu stays on screen at larger display sizes (#376).
+- The pre-production banner no longer pushes the desktop Leads and Companies tables below the viewport (#365, #373).
+- The SalesDrone logo stays centered and fully visible when you collapse the sidebar in Safari (#372).
+- The Leads table now numbers each row in the current order. Back to leads and browser Back restore your place and highlight the lead you just opened (#370).
+- Pre-production now checks that renaming a Product updates the displayed label, preserves other selections and sends one synthetic Dynatrace event without rewriting leads (#355).
+
+### Changed
+- Edit lead now saves the assignee and lead details together. Find Do not contact and Archive lead at the end of the editor. Archiving asks for confirmation and discards unsaved edits (#378).
+- Forms use consistent spacing and keep actions steady during saves. Posted comments settle into the timeline once, and task confirmations open at the bottom on phones. Enable reduced motion on your device for instant updates (#373).
+- Select a lead’s picture or initials to upload, preview and save a photo. Images uploaded through Files stay as attachments and never replace the portrait. Turning off **Illustrated lead avatars** now shows initials only where a photo is missing. Existing photos stay visible.
+- Shared headings, field labels and buttons use a compact sans serif across the website. Serif and handwriting choices stay available for reading and writing. Lead files now have an aligned upload toolbar.
+- Follow the moving underline in lead activity and task status tabs. The journey highlights a newly saved stage, and pipeline bars grow from a common baseline. Reduced motion keeps changes instant.
+- See more leads, companies and tasks at once on desktop. Search tasks beside the status tabs and view recent activity alongside lead details. The phone lead view keeps more room for activity and actions.
+- Select your profile for quick access to Appearance and Settings. The menu opens beside the desktop sidebar and slides up from the bottom on phones. Workspace buttons use smaller icons and tighter spacing while keeping full phone tap areas.
+- Collapse the sidebar to icons on laptops and touch desktops. SalesDrone remembers your choice. Smaller controls and shorter gaps leave more room for your work.
+- Companies shows your accessible lead count, contact, latest call, owner and open shared tasks. Counts marked ≥ continue on the next page.
+- Review the pipeline beside outreach on Today. Use compact desktop tables, edit leads in a side panel, and find Settings directly in the sidebar. Existing column preferences are preserved.
+- Switch task status with tabs and search loaded tasks on desktop. Open Calendar from Tasks, read task names in Month view and start a reminder from Calendar.
+- Lead actions use a compact envelope on phones. The lead avatar picker opens as a scrollable sheet. Workspace headings, table text and controls follow the Astryx type scale.
+- Build filters in one bar with suggestions, editable conditions and keyboard controls. Combine lead search with fields, filter companies by name prefix and switch task status from the same control.
+- Leads, Companies and Tasks use configurable tables at all widths. The web batch editor and duplicate stage tabs have been removed. Account shortcuts open from the sidebar profile.
+- Choose Document, Billing or KYC when adding a lead file. Shared dropdown labels follow renamed choices. Import review checks phone numbers and explains which rows need attention (#349).
+
+## [2.19.0] - 2026-12-18
+
+### Added
+- See shared lead tasks and private reminders in Calendar’s Day, Week, Month and Agenda views in your saved timezone.
+- Download a one-time .ics file with your own pending tasks and reminders for the next 30 days. Events use generic titles to keep customer details private.
+- See your private activity grid and current and best streaks under Settings → Profile. Tracking starts with lead calls you log and shared tasks you complete after the update.
+
+## [2.18.0] - 2026-12-13
+
+### Added
+- Choose a shared icon from the lead header. The workspace uses the same icon across supported clients, with a deterministic default when reset.
+- Publish the reviewed Product rename image in the handbook and check that every linked screenshot ships with the guide.
+
+### Privacy
+- Mask lead IDs and avatar URL queries in browser telemetry.
+
+## [2.17.0] - 2026-12-13
+
+### Changed
+- Select multiple products when creating or editing a lead. Existing selections carry over.
+- Admins can rename a product choice from Field definitions. Matching selections on active and archived leads adopt the new name.
+
+### Observability
+- A completed choice rename records one Dynatrace business event with the number of updated leads.
+
+## [2.16.1] - 2026-12-13
+
+### Changed
+- Android clients can request a member-specific revision on the existing profile request to refresh workspace data after changes from another device.
+- Updated the archive reader used by ExcelJS to address [GHSA-2756-j7rr-9464](https://github.com/advisories/GHSA-2756-j7rr-9464).
 
 ## [2.16.0] - 2026-12-06
 

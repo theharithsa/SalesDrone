@@ -23,6 +23,8 @@ Browser sign-in or redirect → Firebase ID token and App Check → createApp mi
 
 - GET /api/v1/me
 
+The optional `includeCacheRevision=1` parameter adds a scoped workspace hint for active CRM readers. Preserve the original response for ordinary callers, require the same Google and App Check verification, and exercise assignment changes, private task isolation and emulator retries in the profile tests. The hint grants no access.
+
 Read the exact request/response/error schemas in [OpenAPI](../../docs/openapi.json)
 and the route handler in [app.js](../../functions/src/app.js) when changing an API.
 

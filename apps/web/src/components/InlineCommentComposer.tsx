@@ -12,7 +12,7 @@ export default function InlineCommentComposer({
   leadId: string;
   version: number;
   request: (p: string, m: string, b: unknown, k: string) => Promise<any>;
-  onSaved: () => Promise<void>;
+  onSaved: (activityId?: string) => Promise<void>;
   disabled?: boolean;
 }) {
   const [notes, setNotes] = useState(''),
@@ -45,7 +45,7 @@ export default function InlineCommentComposer({
     setBusy(true);
     let saved = false;
     try {
-      await request(
+      const result = await request(
         '/leads/' + encodeURIComponent(leadId) + '/activities',
         'POST',
         {
@@ -59,10 +59,8 @@ export default function InlineCommentComposer({
       if (!alive.current) return;
       attempt.current = null;
       setNotes('');
-      setMessage(
-        'Comment posted. Dated follow-ups will be checked in the background.',
-      );
-      await onSaved();
+      await onSaved(result?.activity?.id);
+      if (alive.current) setMessage('Comment posted.');
     } catch (e) {
       if (alive.current) {
         const code = e && typeof e === 'object' && 'code' in e && typeof e.code === 'string'
@@ -103,7 +101,8 @@ export default function InlineCommentComposer({
         rows={4}
         maxLength={4000}
         value={notes}
-        disabled={busy || disabled}
+        readOnly={busy}
+        disabled={disabled}
         onChange={(e) => {
           setNotes(e.target.value);
           setMessage('');
@@ -112,18 +111,16 @@ export default function InlineCommentComposer({
         aria-describedby="inline-comment-help"
       />
       <p className="field-hint" id="inline-comment-help">
-        Each post becomes a timeline entry. Clear, dated follow-ups are checked
-        for automatic reminders.
+        Dated follow-ups are checked for automatic reminders.
       </p>
       <ErrorMessage error={error} />
-      <p className="composer-status" role="status">
-        {message}
-      </p>
       <div className="composer-footer">
-        <span>{notes.length.toLocaleString()} / 4,000</span>
+        <span className="composer-status" role="status">{message}</span>
+        {!message && <span>{notes.length.toLocaleString()} / 4,000</span>}
         <SaveButton
           busy={busy}
           disabled={disabled || !notes.trim()}
+          busyLabel="Posting…"
           label="Post comment"
         />
       </div>

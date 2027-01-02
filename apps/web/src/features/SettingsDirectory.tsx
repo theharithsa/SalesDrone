@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronRight, Info, Search, Settings2, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
-import { useEffect, useState, type MouseEvent } from 'react';
+import { Fragment, useEffect, useState, type MouseEvent } from 'react';
 import catalog from '../lib/settings-sections.json';
 
 export type SettingsSection = (typeof catalog)[number];
@@ -48,10 +48,21 @@ export function SettingsDirectory({ sections, selected, group, href, onNavigate 
           <Settings2 size={18} aria-hidden="true" /> All settings
         </a>
         {available.map(({ id, label, icon: Icon }) => (
-          <a key={id} href={href({ group: id })} aria-current={(selected?.group || group) === id ? 'location' : undefined}
+          <Fragment key={id}>
+          <a href={href({ group: id })} aria-current={(selected?.group || group) === id ? 'location' : undefined}
             onClick={(event) => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setSearch(''); follow(event, { group: id }); }}>
             <Icon size={18} aria-hidden="true" /> {label}
           </a>
+          {(selected?.group || group) === id && (
+            <div className="settings-subnav">
+              {sections.filter(item => item.group === id).map(item => (
+                <a key={item.id} href={href({ section: item.id })}
+                  aria-current={selected?.id === item.id ? 'page' : undefined}
+                  onClick={event => follow(event, { section: item.id })}>{item.label}</a>
+              ))}
+            </div>
+          )}
+          </Fragment>
         ))}
       </nav>
       {!selected && (

@@ -140,6 +140,11 @@ function normalizeSource(raw, input, options, index) {
   try { transformed=applyImportStatus(originalFields,input,options); }
   catch(e){return {index,sourceRow:sourceRow||index+1,error:e.message,decision:'skip',row:null};}
   const fields=transformed.row;
+  if (/^\d{1,3}$/.test(String(fields.countryCode ?? '').trim())) fields.countryCode='+'+String(fields.countryCode).trim();
+  if (fields.phone && String(fields.phone).trim() && (!/^\+?[0-9\s().-]+$/.test(String(fields.phone).trim()) ||
+      !/^\d{7,15}$/.test(String(fields.phone).replace(/\D/g,'')))) {
+    return {index,sourceRow:sourceRow||index+1,error:'Phone number must contain 7–15 digits. Format the cell as text and include only one number.',decision:'skip',row:null};
+  }
   if (leadId && (typeof leadId !== 'string' || !/^[A-Za-z0-9_.:-]{1,150}$/.test(leadId) || ['.', '..'].includes(leadId)))
     return {
       index,
@@ -222,10 +227,7 @@ export async function createImportReview(tx, m, input, now) {
   // Mark every member of an overlapping workbook group, not just a later row.
   const groups = new Map();
   for (const r of rows.filter((r) => !r.error)) {
-    const keys = r.suppliedLeadId ? ['id:' + r.suppliedLeadId] : [
-      ...contactKeys(r.row),
-      ...(r.row.name ? ['name:' + nameKey(r.row.name)] : []),
-    ];
+    const keys = r.suppliedLeadId ? ['id:' + r.suppliedLeadId] : matchKeys(r.row);
     for (const key of keys) {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(r.index);
@@ -303,25 +305,21 @@ export async function createImportReview(tx, m, input, now) {
   tx.set(path('imports', id), j);
   return j;
 }
+// contactKeys orders the normalized phone first. Continue indexing email
+// for email-only rows, but shared office addresses never merge two mobiles.
+const matchKeys = lead => contactKeys(lead).slice(0,1);
 async function candidates(tx, m, row) {
   if (row.suppliedLeadId) {
     const lead = await tx.get(path('leads', row.suppliedLeadId));
     return lead && canReadLead(m, lead) ? { restricted: false, leads: [lead] } : { restricted: true, leads: [] };
   }
   const ids = new Set();
-  for (const key of contactKeys(row.row)) {
+  for (const key of matchKeys(row.row)) {
     const keyDoc = await tx.get(path('dedupeKeys', key));
     if ((keyDoc?.leadIds?.length || 0) > 20)
       return { restricted: true, leads: [] };
     for (const id of keyDoc?.leadIds || []) ids.add(id);
   }
-  const names = row.row.name
-    ? await tx.query(path('leads'), {
-        filters: [['nameNormalized', '==', row.row.name.trim().toLowerCase()]],
-        limit: 21,
-      })
-    : [];
-  for (const l of names) ids.add(l.id);
   if (ids.size > 20) return { restricted: true, leads: [] };
   const leads = (
     await Promise.all([...ids].map((id) => tx.get(path('leads', id))))
@@ -409,7 +407,7 @@ async function compare(tx, j, r, lead, options) {
     initialComparison: !baseline && !currentExport,
     classification: changes.length || comments.length ? 'Update' : 'Unchanged',
     reason: exported ? (currentExport ? 'Matched exported lead and version' : 'Lead changed after export. Review any differences.') : !baseline
-      ? 'No previous source baseline; compare explicitly'
+      ? 'Contact matched. Compare each change with the saved lead before approving.'
       : 'Matched existing lead',
   };
 }
@@ -433,7 +431,7 @@ async function planRow(tx, m, j, r, options, forcedId) {
     archived: l.archived,
   }));
   const base = { ...r, candidates: summaries, decision: 'pending' };
-  const contacts = contactKeys(r.row),
+  const contacts = matchKeys(r.row),
     contactLeads = found.leads.filter((l) =>
       contactKeys(l).some((k) => contacts.includes(k)),
     );
@@ -445,8 +443,7 @@ async function planRow(tx, m, j, r, options, forcedId) {
   if (
     !match &&
     !r.suppliedLeadId &&
-    contactLeads.length === 1 &&
-    nameKey(contactLeads[0].name) === nameKey(r.row.name)
+    contactLeads.length === 1
   )
     match = contactLeads[0];
   if (r.suppliedLeadId && forcedId && forcedId !== r.suppliedLeadId)
@@ -461,12 +458,12 @@ async function planRow(tx, m, j, r, options, forcedId) {
     };
   if (
     j.duplicateMode === 'skip' && match && !forcedId &&
-    (r.suppliedLeadId || (contactLeads.length === 1 && nameKey(match.name) === nameKey(r.row.name)))
+    (r.suppliedLeadId || contactLeads.length === 1)
   )
     return {
       ...base,
       classification: 'Duplicate',
-      reason: 'Existing name and contact match',
+      reason: r.suppliedLeadId ? 'Exported lead ID already exists. Choose Review updates to edit it.' : 'This phone or email already exists. Choose Review updates to compare changes.',
     };
   if ((r.relatedRows?.length || 0) > 1 && !forcedId)
     return {
@@ -503,7 +500,7 @@ async function planRow(tx, m, j, r, options, forcedId) {
     return {
       ...base,
       classification: 'Conflict',
-      reason: 'Name/contact do not identify one lead; select a match or skip',
+      reason: 'More than one lead uses this contact. Select the correct lead or skip this row.',
     };
   try {
     validateCustomValues(options, r.row.customFields);
@@ -569,8 +566,14 @@ export async function planImportChunk(tx, m, id, input, now) {
 }
 export async function visibleImportRows(tx, m, j, rows) {
   const result = [];
+  const ids=[...new Set(rows.flatMap(r=>[r.leadId,...(r.candidates||[]).map(c=>c.id)]).filter(Boolean))];
+  const currentLeads = new Map();
+  for(let i=0;i<ids.length;i+=100) {
+    const records=await tx.getAll(ids.slice(i,i+100).map(id=>path('leads',id)),['id','name','phone','email','company','archived','assignedToUid']);
+    for(const record of records) if(record) currentLeads.set(record.id,record);
+  }
   for (const r of rows) {
-    const lead = r.leadId ? await tx.get(path('leads', r.leadId)) : null;
+    const lead = currentLeads.get(r.leadId);
     const own = j.createdByUid === m.uid || m.scope === 'all';
     if (!own && !canReadLead(m, lead)) {
       result.push({
@@ -587,7 +590,7 @@ export async function visibleImportRows(tx, m, j, rows) {
     delete safe.patch;
     safe.candidates = [];
     for (const c of r.candidates || []) {
-      const current = await tx.get(path('leads', c.id));
+      const current = currentLeads.get(c.id);
       if (canReadLead(m, current))
         safe.candidates.push({
           id: current.id,
@@ -1018,7 +1021,7 @@ export async function commitImportReview(tx, m, id, input, now) {
           r.row;
         const prepared = await prepareLead(
           tx,
-          { ...raw, allowDuplicate: j.duplicateMode === 'keep' },
+          { ...raw, allowDuplicate: j.duplicateMode === 'keep' || !!r.row.phoneNormalized },
           {
             uid: m.uid,
             id: hash(j.id + ':' + r.index).slice(0, 40),
@@ -1040,7 +1043,7 @@ export async function commitImportReview(tx, m, id, input, now) {
         prepared.record.createdByUid = m.uid;
         prepared.record.importId = j.id;
         for (const key of contactKeys(prepared.record)) {
-          if (j.duplicateMode !== 'keep' && reserved.has(key))
+          if (j.duplicateMode !== 'keep' && reserved.has(key) && matchKeys(prepared.record).includes(key))
             fail('IMPORT_MATCH', 'Workbook contacts overlap');
           if (!reserved.has(key))
             reserved.set(

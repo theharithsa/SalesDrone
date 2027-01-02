@@ -29,7 +29,8 @@ function stamp(html) {
     )
     .replace(/assets\/screenshots\/([a-z0-9-]+\.jpg)/g, (_match, name) => {
       const item = manifest.find((r) => r.file === name);
-      if (!item) throw Error('Unreviewed screenshot reference');
+      if (!item || !screenshots.includes(name))
+        throw Error('Screenshot reference is missing a reviewed publication asset: ' + name);
       return 'assets/screenshots/' + name + '?sha=' + item.sha256.slice(0, 12);
     });
 }
@@ -69,11 +70,14 @@ const screenshots = [
   'lead-filters-demo.jpg',
   'lead-filters-mobile-demo.jpg',
   'lead-header-mobile-demo.jpg',
+  'lead-avatar-picker-desktop.jpg',
+  'lead-avatar-picker-mobile.jpg',
   'outreach-mobile-demo.jpg',
   'outreach-demo.jpg',
   'field-manager-mobile-demo.jpg',
   'field-manager-demo.jpg',
   'field-manager-multi-select-demo.jpg',
+  'product-choice-rename-demo.jpg',
   'lead-product-multi-select-mobile-demo.jpg',
   'lead-product-multi-select-demo.jpg',
   'startup-mobile-demo.jpg',
@@ -82,9 +86,26 @@ const screenshots = [
   'lead-data-reset-demo.jpg',
   'lead-data-reset-mobile.jpg',
   'tasks-demo.jpg',
+  'calendar-week-demo.jpg',
+  'calendar-subscription-demo.jpg',
+  'workspace-leads-demo.jpg',
+  'workspace-filters-demo.jpg',
+  'mobile-filters-demo.jpg',
+  'workspace-columns-demo.jpg',
+  'mobile-columns-demo.jpg',
+  'workspace-tasks-demo.jpg',
+  'workspace-companies-demo.jpg',
+  'mobile-leads-table-demo.jpg',
+  'mobile-tasks-table-demo.jpg',
+  'mobile-account-demo.jpg',
+  'mobile-lead-actions-demo.jpg',
+  'calendar-day-mobile-demo.jpg',
+  'profile-activity-desktop-demo.jpg',
+  'profile-activity-mobile-demo.jpg',
   'mobile-tasks-demo.jpg',
   'batch-edit-demo.jpg',
   'batch-edit-mobile.jpg',
+  'edit-lead-demo.jpg',
   'lead-files-demo.jpg',
   'lead-files-mobile.jpg',
   'display-scale-demo.jpg',

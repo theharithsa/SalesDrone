@@ -1,10 +1,20 @@
 # SalesDrone technical guide
 
-This guide describes the **v2.14.0** source and **OpenAPI 1.36.0**. Check the
+This guide describes the **v2.21.0** workspace and **OpenAPI 1.50.0**. Check the
 [published app version](https://salesdrone.in/version.json) and
 [pre-production build](https://sales-drone-avinya-preprod.web.app/version.json)
 separately. SalesDrone by AvinyaTech is part of Avinya Enterprises. The code
 uses the MIT license. See the third-party notices for bundled assets and libraries.
+
+## Dependency checks
+
+The workspace lockfile supplies the web build and Firebase CLI. The Functions deployment uses a separate lockfile. The CLI override selects tar 8 for packaging. Both dependency trees use domutils 4 for the HTML parser used in email conversion. Retest packaging, rich email cleaning and plain text conversion when updating or retiring these overrides. Keep the standalone Node 22 install outside the npm workspace so its audit checks the deployed tree.
+
+## Android workspace revisions
+
+The opt-in profile response reuses the transaction that resolves the Google member. The store already reads change counters for lead research. It now distinguishes linked tasks from private reminders and field or scoring changes from other writes. A per-member document under `workspaceRevisions/{hashedUid}` holds a random nonce. A transaction touches each affected member once, including the original and new assignee on reassignment. The API binds these inputs to effective membership, timezone and dashboard grouping before returning an opaque revision. A rollback discards the marker with the business change.
+
+The Android client compares revisions while visible. Direct administrative edits outside these transactions have no marker. A manual refresh or the bounded fallback retrieves those changes. See the [read and write budget](FINOPS.md#android-workspace-cache) and [API contract](API.md#checking-for-workspace-changes).
 
 ## Stack and repository
 
@@ -65,6 +75,12 @@ tasks, members, invitations, dedupeKeys, imports/importChunks, requests, auditEv
 settings, leadScores, noteAnalyses, reminderDeliveries, telemetryOutbox, personalAccessTokens and rateLimits.
 Private user settings/devices/notifications/insights live under `users/{uid}`.
 
+The reminder worker sends one FCM message per eligible device. Web Push keeps
+its one-hour TTL. APNs uses an absolute expiry one hour after the send attempt
+and a generic alert without customer names or task content. The app resolves
+the existing destination with the signed-in user's access. Device registration,
+per-device receipts, retries, Firestore operations and telemetry are unchanged.
+
 Lead contact normalization supports duplicate checks while preserving original
 input. Sales stage, call outcome and disposition are separate concepts. Activities
 are chronological notes/calls; corrections retain revisions. Imported follow-up
@@ -75,6 +91,23 @@ the current configured stage path is shown separately from known transition hist
 Tasks have recipient, kind, due instant, state and optimistic version. Deletion is
 soft and prevents pending delivery. Suppression cancels outreach while allowing
 administrative tasks. Reminders use the recipient's timezone and enforce DST rules.
+
+## CalendarService
+
+The Calendar reads bounded local due-date ranges through the existing Task
+API. Personal iCalendar downloads run an indexed, owner-only application
+query and complete the access check inside a Firestore transaction. Snapshot
+records contain generic titles, UTC deadlines and stable opaque UIDs. It
+uses no scheduler, storage or independent deployment. See [Calendar API](API.md#private-icalendar-snapshot-contract-1450).
+
+## Personal activity streaks
+
+One private summary at `users/{uid}/profileActivity/summary` stores bounded
+day counts and historical streak totals. Writes share the successful call
+or task-completion transaction, and use the actor's timezone. Profile reads
+the summary on entry. No record references, titles, notes or contact data
+are stored. The current view computes consecutive active days through today
+or yesterday; older counts age out while preserving the personal best.
 
 ## AI boundaries
 
@@ -172,7 +205,10 @@ reminders remain private.
 company to return to Leads with its company filter applied. Creating an enquiry
 from that company prefills the company name and uses ordinary lead creation
 permissions. Company lookups and lists use bounded pages and the current
-workspace or assigned scope.
+workspace or assigned scope. The web directory requests the optional
+[company summary](API.md) and combines adjacent pages by company key. A
+summary cursor seeks by company key and lead ID. The existing lead and task
+indexes support these reads. No company records or stored counters are created.
 
 **Excel** writes the stable lead ID and optimistic version alongside edited
 fields. Review uses those identifiers to preserve identity, compare current
@@ -283,6 +319,14 @@ Gemini choice constrained to server-generated insights. See
 
 The lead header uses the saved `headerFields` sequence. Quick stage changes go through the existing versioned lead update. An Admin field-type edit updates the configuration document without scanning or rewriting leads. Unchanged custom values stay intact and replacements validate against the active field definition.
 
+### Product choice renames
+
+A versioned Admin edit updates the shared choice dictionary and records
+completion in one transaction. The original keys on active and archived leads
+resolve to the new label. Other selections, stored lead values and lead versions
+stay unchanged. The worker only processes pending jobs from the older batch
+migration. See [choice rename completion](BUSINESS-EVENTS.md#choice-rename-completion).
+
 ### Default notification email
 
 Workspace delivery uses the existing worker. It enrolls up to six members per
@@ -313,4 +357,33 @@ directory. A delegated create adds up to one member read and, when email is
 available, one policy read and two existing queue writes. There is no new poller
 or delivery schedule.
 
-Apple reminder delivery uses the same authorized FCM send as web. The APNs alert uses generic lock-screen text, expires after one hour and carries the existing in-app destination. A physical iPhone and a Firebase APNs signing key are required to verify remote display.
+Shared lead avatar storage and rollout use a pinned public catalog with a
+nullable lead field. Private photo references travel on authorized summaries without per-row lookups. The browser downloads private bytes when the portrait enters view,
+and the refreshed workspace revision carries the change across clients. See
+[Shared lead avatars](LEAD-AVATARS.md).
+
+### Calendar subscriptions
+
+Both builds include Subscribe. A status read runs only when a member opens
+the dialog. The server selects the fixed ingress origin from the runtime
+environment and reads operational/calendarFeed from that environment’s
+database. Production is paused. A missing document or any value other than
+boolean true for privacyVerified blocks creation, rotation and feed access.
+Signed-out requests to snapshot and subscription management return 401.
+One-time downloads remain independent. Follow the [client verification checklist](CALENDAR-ACCEPTANCE.md)
+and record observations in [#274](https://github.com/theharithsa/SalesDrone/issues/274).
+The link owner is read once in the management transaction. A replay
+can recover status but cannot recover the URL.
+
+Google session management creates a 256-bit random credential. Only a second
+hash, member reference and version persist. Rotation atomically replaces the
+lookup. A provider goes directly to the dedicated ingress. Its proof is
+resolved in the same transaction that reads current membership, tasks and lead
+access. The response ETag binds the rendered content and current link. No feed
+is served from a shared cache. See the [activation procedure](observability.md#calendar-link-verification).
+
+## Workspace tables and lead data
+
+Edit lead reuses the existing admin assignee directory and sends a single versioned PATCH. The transaction checks role, scopes, active membership, target eligibility and contact ownership before committing any field. Only a changed owner advances the assignment revision and queues a new assignment notification when applicable. A simultaneous contact block and owner change share one bounded pending outreach query (101 rows including the overflow check). Unchanged owners require no assignment lookup. The existing committed assignment and suppression events follow the lead diff. Archive runs independently after confirmation.
+
+The store translates choice labels at the read and write boundary. Existing indexed selections retain their original keys. New choices get stable keys in settings/fields.choiceRefs. Query filters use the same dictionary. Rename changes a settings document and its revision. No lead copy job is needed. During rollback, keep a reader that understands keys before accepting further writes.

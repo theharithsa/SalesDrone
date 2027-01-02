@@ -53,6 +53,7 @@ export function matchesColumnFilters(
     if (Array.isArray(raw)) {
       if (f.op === 'empty') return !raw.length;
       if (f.op === 'notEmpty') return !!raw.length;
+      if (f.op === 'exact') return raw.includes(f.value);
       return raw.some((choice) => {
         const value = String(choice).normalize('NFKC').trim().toLowerCase();
         const term = f.value.normalize('NFKC').trim().toLowerCase();

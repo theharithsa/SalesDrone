@@ -54,3 +54,19 @@
 }
 
 button.astryx-button { color: revert-layer; }
+
+@media (min-width: 600px) and (pointer: fine) {
+  .workspace-date-field > .field-label, .workspace-date-time > .field-label {
+    font-size: var(--md-type-caption);
+    line-height: 1rem;
+  }
+  .workspace-date-field .astryx-date-input {
+    height: auto;
+    min-height: var(--field-height);
+    padding-block: 3px;
+  }
+  .workspace-date-field .astryx-field input[type=text][role=combobox] {
+    font-size: var(--md-type-label);
+    line-height: var(--control-leading);
+  }
+}

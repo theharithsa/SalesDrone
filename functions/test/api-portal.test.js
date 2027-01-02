@@ -129,3 +129,13 @@ test('published lead schemas expose the bounded multi-select value and the field
   assert.equal(selectionList.maxItems, 30);
   assert.ok(schemas.FieldOptionsPatch.properties.customFields.items.properties.type.enum.includes('multiSelect'));
 });
+
+test('company contract documents names and opted-in summary response shapes', async () => {
+  const op = JSON.parse(await read('docs/openapi.json')).paths['/api/v1/companies'].get;
+  assert.deepEqual(op.parameters.find(p => p.name === 'view').schema.enum, ['summary']);
+  const [names, summary] = op.responses[200].content['application/json'].schema.properties.items.items.oneOf;
+  assert.deepEqual(names.required, ['key', 'name']);
+  assert.equal(names.additionalProperties, false);
+  for (const key of ['leadCount', 'openTaskCount', 'contactName', 'assignedToUid', 'multipleOwners', 'lastContactAt', 'hasMoreLeads'])
+    assert.ok(summary.required.includes(key));
+});

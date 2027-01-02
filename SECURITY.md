@@ -9,11 +9,40 @@ contract has its own version. Report suspected vulnerabilities privately through
 repository's Security > Report a vulnerability feature. Do not put customer data,
 access tokens, account screenshots or exploit credentials in public issues.
 
+## Dependency verification
+
+Run a clean install and a full npm audit in the Node 24 workspace. Repeat both with Node 22 in an isolated copy of the Functions package using its own lockfile. Check GitHub alerts against the default branch after promotion. Keep unresolved advisories visible until a patched dependency is verified.
+
 ## Trust boundaries
+
+Company summaries require a Google session, App Check and current lead access.
+The server selects active leads in scope before counting pending linked tasks.
+Private reminders are excluded. Hidden names stay hidden and personal tokens
+retain the names-only contract. Summary cursors bind to the member, access
+policy, scope, field visibility and search.
+
+Calendar follows the task and lead access rules on every request. The private
+iCalendar download includes only eligible pending work assigned to the
+requesting member. It uses generic titles and opaque event IDs. The file still
+contains due times. Copies imported into another calendar stay under that
+calendar’s control. The profile activity endpoint returns only the signed-in
+member’s daily counts and streaks.
+
+The optional workspace revision on `GET /api/v1/me` is scoped to the current Google member, effective lead access and policy version. Assigned readers exclude workspace-wide lead and shared task counters. Private tasks change the recipient's marker only. The API returns a digest and omits the underlying counters, document keys and account markers. No client Firestore access is required. Every record read still checks access.
 
 An explicit assignee on lead creation requires current Admin membership and
 assignment permission. The API rechecks authorization inside the transaction,
 including on request replay. Ineligible recipients create no record or alert.
+Changing the assignee during a lead edit also requires lead edit access and
+the current lead version. An API token needs both leads:edit and assignments:write.
+The update and reassignment succeed or fail together.
+
+Live calendar subscriptions remain disabled in production. Each environment has a separate
+feed origin and reads its own privacyVerified flag. Missing or non-boolean
+values deny issuance and refresh. Pausing does not revoke existing links. A 304 response
+requires a fresh authorization check. A replaced link can no longer fetch
+changes, even with an old ETag. Never send a link to a public iCalendar validator.
+Use [the Calendar checklist](docs/CALENDAR-ACCEPTANCE.md) for verification.
 
 - Google identities must be verified by Firebase Auth; server membership and
   capabilities decide live access. A successful Google login alone grants no data.
@@ -76,6 +105,13 @@ Business events describe committed server transactions and use a durable outbox.
 Ingestion is at least once; deduplicate by event.id before aggregating. Application
 data deletion does not automatically erase already exported telemetry. Define tenant
 retention and erasure processes independently. Query permissions differ from ingest.
+
+## Product choice renames
+
+Only an Admin with member-management permission can rename a saved field choice.
+Matching updates preserve assignment, archive state, and other custom values.
+The event counts physical lead writes, which are zero for a shared label change. Product names
+and lead identifiers remain outside its telemetry.
 
 ## Notification email
 
@@ -157,3 +193,21 @@ recipient is controlled by runtime configuration. Delivery history excludes
 addresses and provider identifiers. Production starts paused.
 
 Email Beta uses a dedicated environment sender and signed webhook. Live email bodies are stored server-side, returned only under current lead access, and excluded from telemetry and demo fixtures. Incoming and composed HTML passes an allowlist. The isolated reader disallows scripts, embedded resources and forms, with a plain-text alternative. Admin confirmation initiates app-side erasure.
+
+Shared lead avatar writes use the existing authenticated lead edit boundary.
+Only fixed catalog IDs or null are accepted. Browser artwork requests use pinned
+public URLs, omit the referrer and carry no CRM headers. See the [rollout checks](docs/LEAD-AVATARS.md#production-rollout-order).
+
+### Calendar links
+
+A subscription URL grants read access to personal due times. Never paste one
+into support tickets, monitoring, analytics or screenshots. Replace a suspected
+leak or revoke it in Calendar. Existing copies may persist in third-party
+calendars. Verify log routing separately in each environment before activation.
+See the [privacy gate](docs/observability.md#calendar-link-verification).
+
+## Workspace tables and lead data
+
+Supplying `assignedToUid` in a lead edit, including null, requires an Admin with both `leads:edit` and `assignments:write`. Personal access tokens must carry both scopes. Transactional authorization runs before any replay. The member directory remains admin-only.
+
+KYC, billing documents and photos share existing lead file permissions. Confirm every reader is authorized for the document before uploading it. Categories do not restrict visibility. No public photo URL is issued. Portrait uploads send the locally cropped JPEG under a generic filename after confirmation. Switching to initials does not remove a photo or limit its visibility.

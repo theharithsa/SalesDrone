@@ -16,7 +16,9 @@ function readOrder(viewer: string): Card[] {
 }
 
 export default function LeadCardOrder({ viewer, cards }: { viewer: string; cards: Record<Card, ReactNode> }) {
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1200px) and (pointer: fine)')?.matches === true,
+  );
   const [order, setOrder] = useState(() => readOrder(viewer));
   const [dragged, setDragged] = useState<Card | null>(null);
   const [target, setTarget] = useState<Card | null>(null);

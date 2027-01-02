@@ -4,6 +4,7 @@ import request from 'supertest';
 import { randomUUID } from 'node:crypto';
 import { createApp } from '../src/app.js';
 import { memoryStore } from '../src/store.js';
+import { researchStore } from '../src/lead-research-store.js';
 import { dispatchReminders } from '../src/reminders.js';
 import { path, hash } from '../src/policy.js';
 import { expireRequestReplays } from '../src/request-replay.js';
@@ -76,6 +77,68 @@ async function createLead(s, n = 1, who = 'admin') {
     await s.call(who, 'post', '/leads', lead(n), randomUUID()).expect(200)
   ).body;
 }
+
+test('workspace revisions are opt-in, scoped, and follow committed lead assignment changes', async () => {
+  const s = setup();
+  await bootstrap(s);
+  await grant(s, 'sdr');
+  const revision = async (who) => (await s.call(who, 'get', '/me?includeCacheRevision=1')
+    .expect(200)).body.workspaceRevision;
+  assert.equal((await s.call('admin', 'get', '/me')).body.workspaceRevision, undefined);
+  await s.call('admin', 'get', '/me?includeCacheRevision=true').expect(400);
+  await s.call('bad-token', 'get', '/me?includeCacheRevision=1').expect(401);
+  assert.equal(await revision('outsider'), undefined);
+  const initial = await revision('admin'), assigned = await revision('sdr');
+  assert.match(initial, /^[a-f0-9]{64}$/);
+  assert.notEqual(initial, await revision('admin2'));
+  const record = await createLead(s);
+  const after = await revision('admin');
+  assert.notEqual(initial, after);
+  assert.equal(assigned, await revision('sdr'));
+  await s.call('admin', 'patch', '/leads/' + record.id, { stage: 'Working', expectedVersion: 10 }).expect(409);
+  assert.equal(after, await revision('admin'));
+  await s.call('admin', 'patch', '/leads/' + record.id + '/assignment', {
+    assignedToUid: 'sdr', expectedVersion: 1,
+  }).expect(200);
+  const included = await revision('sdr');
+  assert.notEqual(assigned, included);
+  await s.call('admin', 'patch', '/leads/' + record.id + '/assignment', {
+    assignedToUid: 'admin', expectedVersion: 2,
+  }).expect(200);
+  assert.notEqual(included, await revision('sdr'));
+  await s.call('sdr', 'get', '/leads/' + record.id).expect(404);
+});
+
+test('workspace revisions isolate private tasks, cover shared settings, and roll back on failure', async () => {
+  const s = setup();
+  await bootstrap(s);
+  await grant(s, 'sdr');
+  const store = researchStore(s.store);
+  const signals = async () => Promise.all(['admin', 'admin2', 'sdr'].map(async who =>
+    (await s.call(who, 'get', '/me?includeCacheRevision=1').expect(200)).body.workspaceRevision));
+  const original = await signals();
+  await store.run(async tx => tx.set(path('tasks', 'private'), { recipientUid: 'admin', creatorUid: 'admin' }));
+  const personal = await signals();
+  assert.notEqual(personal[0], original[0]);
+  assert.deepEqual(personal.slice(1), original.slice(1));
+  await assert.rejects(store.run(async tx => {
+    tx.set(path('settings', 'fields'), { version: 1 });
+    throw new Error('cancel');
+  }), /cancel/);
+  assert.deepEqual(await signals(), personal);
+  await store.run(async tx => tx.set(path('settings', 'fields'), { version: 1 }));
+  const configured = await signals();
+  configured.forEach((value, i) => assert.notEqual(value, personal[i]));
+  await store.run(async tx => {
+    tx.set(path('leads', 'shared'), { id: 'shared', assignedToUid: 'sdr' });
+  });
+  const shared = await signals();
+  await store.run(async tx => {
+    await tx.get(path('leads', 'shared'));
+    tx.set(path('tasks', 'linked'), { leadId: 'shared', recipientUid: 'admin' });
+  });
+  (await signals()).forEach((value, i) => assert.notEqual(value, shared[i]));
+});
 
 test('only Admins can choose an eligible initial assignee and a replay never duplicates the notification', async () => {
   const s = setup();
@@ -508,6 +571,19 @@ test('reminder worker handles closed-app delivery and does not duplicate success
     1,
   );
   assert.equal(sent[0].data.body.includes('Customer'), false);
+  assert.match(sent[0].data.url, /^\/tasks\?task=.+/);
+  assert.deepEqual(sent[0].webpush.headers, { TTL: '3600', Urgency: 'normal' });
+  assert.deepEqual(sent[0].apns.headers, {
+    'apns-push-type': 'alert',
+    'apns-priority': '10',
+    'apns-expiration': String(Math.floor(Date.parse(s.now()) / 1000) + 3600),
+  });
+  assert.deepEqual(sent[0].apns.payload, {
+    aps: {
+      alert: { title: 'SalesDrone', body: 'You have a workspace update.' },
+      sound: 'default',
+    },
+  });
 });
 
 test('rescheduled/cancelled tasks and revoked users are not sent old reminders', async () => {
@@ -929,4 +1005,44 @@ test('saved write responses expire exactly at seven days and retired keys cannot
     .expect(({ body }) => assert.equal(body.error.code, 'IDEMPOTENCY_CONFLICT'));
   assert.equal((await s.store.scan(path('leads'))).length, 1);
   await s.call('admin', 'post', '/leads', lead(2), randomUUID()).expect(200);
+});
+
+test('edit lead commits details, assignment and suppression together with one outreach cancellation', async () => {
+  const s = setup();
+  await bootstrap(s);
+  await grant(s, 'sdr');
+  const record = await createLead(s);
+  const url = '/leads/' + record.id;
+  const patch = { expectedVersion: record.version, name: 'Updated contact', assignedToUid: 'sdr' };
+  await s.store.run(tx => {
+    for (const kind of ['outreach', 'administrative']) {
+      tx.set(path('tasks', kind), { id: kind, leadId: record.id, kind, state: 'Pending', version: 1 });
+    }
+  });
+  await s.call('admin', 'patch', url, { ...patch, assignedToUid: 'missing' }).expect(400);
+  await s.call('admin', 'patch', url, { ...patch, doNotContact: true }).expect(400);
+  assert.equal((await s.call('admin', 'get', url)).body.name, record.name);
+  assert.equal((await s.store.get(path('tasks', 'outreach'))).state, 'Pending');
+  const key = randomUUID();
+  const changes = { ...patch, doNotContact: true, suppressionReason: 'Requested by customer' };
+  const saved = (await s.call('admin', 'patch', url, changes, key).expect(200)).body;
+  assert.equal(saved.version, record.version + 1);
+  assert.equal(saved.assignmentRevision, 2);
+  assert.equal(saved.doNotContact, true);
+  assert.equal(saved.name, patch.name);
+  assert.equal(saved.assignedToUid, 'sdr');
+  assert.deepEqual((await s.call('admin', 'patch', url, changes, key).expect(200)).body, saved);
+  await s.call('admin', 'patch', url, patch).expect(409);
+  assert.equal((await s.store.get(path('tasks', 'outreach'))).version, 2);
+  assert.equal((await s.store.get(path('tasks', 'administrative'))).state, 'Pending');
+  const alerts = (await s.call('sdr', 'get', '/notifications')).body.items;
+  assert.equal(alerts.filter(n => n.leadId === record.id && n.kind === 'lead_assigned').length, 1);
+  const unassign = { assignedToUid: null, expectedVersion: saved.version };
+  await s.call('sdr', 'patch', url, unassign).expect(403);
+  const next = (await s.call('admin', 'patch', url, unassign).expect(200)).body;
+  assert.equal(next.assignedToUid, null);
+  assert.equal(next.assignmentRevision, 3);
+  await s.call('admin', 'post', url + '/archive', { expectedVersion: next.version }).expect(200);
+  await s.call('admin', 'patch', url, { ...patch, expectedVersion: next.version + 1 }).expect(409);
+  await s.call('admin', 'patch', url, changes, key).expect(409);
 });

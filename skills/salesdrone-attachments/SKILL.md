@@ -44,3 +44,4 @@ For detailed UI, recovery and integration recipes, read [operations](references/
 ## Known gaps
 
 These are tracked follow-ups, not implemented behavior: [#4](https://github.com/theharithsa/SalesDrone/issues/4), [#54](https://github.com/theharithsa/SalesDrone/issues/54). Check their current status before changing the contract.
+Offer Document, Billing and KYC in Files. Keep images as attachments there. Add or replace portraits only through the lead header with a local crop preview. Preserve download and confirmed removal of saved portraits in Files. Publish only confirmed uploads. Verify retries reuse pending files and the illustration preference leaves photos visible. Revoke URLs on unmount.

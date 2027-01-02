@@ -40,7 +40,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
       {import.meta.env.VITE_DEPLOYMENT_ENVIRONMENT === 'pre-production' && (
-        <aside aria-label="Environment" style={{
+        <aside className="environment-banner" aria-label="Environment" style={{
           padding: '0.4rem 1rem', textAlign: 'center',
           background: '#fff0c9', color: '#332503', fontWeight: 600,
         }}>Pre-production · Synthetic data</aside>
@@ -71,9 +71,14 @@ import './material/base.css';
 import './material/controls.css';
 import './material/shell.css';
 import './material/workspaces.css';
+import './material/lead-avatars.css';
 import './material/dashboard.css';
 import './material/settings.css';
 import './material/login.css';
 
 import './material/personalization.css';
 import './material/book.css';
+import './material/workspace-table.css';
+import './material/table-filter.css';
+import './material/actions.css';
+import './material/motion.css';

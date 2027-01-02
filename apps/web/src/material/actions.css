@@ -1,0 +1,98 @@
+/* Shared action hierarchy, including the public entry page and portal dialogs. */
+:root:not([data-reading-mode=book]) .button:disabled {
+  color: var(--muted);
+  background: var(--sidebar);
+  border-color: var(--line);
+  opacity: .78;
+}
+:root:not([data-reading-mode=book]) :is(.button, .text-button, .icon-button, .insights-action):active:not(:disabled) {
+  box-shadow: inset 0 0 0 100px color-mix(in srgb, currentColor 10%, transparent);
+}
+:root:not([data-reading-mode=book]) :is(.app-shell,.dialog) :is(.button, .text-button, .insights-action) {
+  font-weight: var(--font-weight-semibold, 600);
+}
+:root:not([data-reading-mode=book]) :is(.app-shell,.dialog) :is(.field-hint, .field-label, .dialog-heading p, .page-title p) {
+  font-size: var(--md-type-caption);
+  line-height: 1.45;
+}
+:root:not([data-reading-mode=book]) :is(.app-shell,.dialog) :is(.field-label, th, [role=tab]) {
+  font-weight: var(--font-weight-semibold, 600);
+}
+:root:not([data-reading-mode=book]) .app-shell :is(.page-title, .workspace-page-heading, .settings-masthead) h1 {
+  font-size: var(--md-type-headline);
+  letter-spacing: -.02em;
+  line-height: 1.3;
+}
+:root:not([data-reading-mode=book]) .app-shell :is(.panel, .lead-activity-area, .lead-files, .settings-preference-fields) h3 {
+  font-size: var(--md-type-section);
+  line-height: 1.4;
+}
+@media (min-width: 600px) and (pointer: fine) {
+  :is(.app-shell, .dialog) :is(.button, .icon-button, .insights-action, .table-settings),
+  .full-lead-page .detail-top > .button,
+  .full-lead-page .lead-page-actions .button,
+  .full-lead-page .lead-stage-trigger {
+    min-height: var(--control-height);
+    border-radius: var(--control-radius);
+    padding: 4px 8px;
+    gap: 6px;
+    font-size: var(--md-type-label);
+    line-height: var(--control-leading);
+    font-weight: 500;
+  }
+  :is(.app-shell, .dialog) :is(.icon-button, .button, .text-button, .insights-action, .table-settings) > svg:not(.spinner) {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  :is(.app-shell, .dialog) .icon-button {
+    min-width: var(--control-height);
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+  }
+  .app-shell .workspace-table :is(.button, .icon-button),
+  .app-shell .lead-card-controls .icon-button,
+  .app-shell .demo-banner .text-button,
+  .app-shell .table-tools .column-nav button.icon-button {
+    min-height: var(--compact-action);
+    padding: 1px 4px;
+    gap: 4px;
+    line-height: 1.428571;
+  }
+  .app-shell :is(.workspace-table, .lead-card-controls, .table-tools .column-nav) .icon-button {
+    min-width: var(--compact-action);
+    width: var(--compact-action);
+    height: var(--compact-action);
+  }
+}
+
+/* A transparent outer edge keeps the full hit area around phone toolbar icons. */
+@media (width < 600px) {
+  .app-shell .leads-main :is(.mobile-lead-filter-trigger, .mobile-lead-search-trigger),
+  .app-shell .lead-collection-actions > .lead-create-button {
+    border: 6px solid transparent;
+    background-clip: padding-box;
+    border-radius: 13px;
+    padding-block: 0;
+    min-height: var(--md-touch-target);
+  }
+  .app-shell .lead-collection-actions > .lead-create-button { padding-inline: 8px; }
+  .app-shell .lead-collection-actions svg, .app-shell .detail-top > button svg { width: 16px; height: 16px; }
+}
+@container lead-surface (max-width: 560px) {
+  .app-shell .detail-top > .button {
+    position: relative;
+    border-color: transparent;
+    background: transparent;
+    padding: 0;
+  }
+  .app-shell .detail-top > .button::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    pointer-events: none;
+  }
+}

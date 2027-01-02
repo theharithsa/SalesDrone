@@ -4,6 +4,8 @@ Settings > Appearance & time includes an Interface font selector and an immediat
 
 ## Scope and precedence
 
+Inter, Open Sans and Source Sans 3 can replace Figtree across the interface. Lora, Source Serif 4, Patrick Hand and Caveat apply to comments, messages and notes. Navigation, forms and buttons retain Figtree with these four reading styles.
+
 The preference belongs to the signed-in member, not the whole workspace. Google sign-in/App Check and active membership are required for GET/PATCH /me; PATs cannot change this preference. Missing values default to Standard; older clients preserve saved values when omitting the field. Demo settings use a separate browser-local fallback and never become a live member’s default. Failed saves do not apply the draft globally.
 
 Book mode uses Caveat headings and Patrick Hand body text. Turning it off restores the saved interface font. The preview uses the selected family in standard mode; in Book mode its sample remains in the reading font, as the help text explains. SalesDrone branding retains its established standard-mode font, while phone numbers remain monospace and technical code keeps its standard-mode monospace styling. Unsupported scripts use system font fallback. Different font metrics can change wrapping and the number of visible columns; local table scrolling remains available. Font selection does not change lead data, access, notifications or scheduling.

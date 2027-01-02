@@ -1,3 +1,4 @@
+import { LeadAvatarEditor } from '../components/LeadAvatar';
 import LeadHeaderContext from '../components/LeadHeaderContext';
 import TaskListPreview from './TaskListPreview';
 import EmailReviewFixture from './EmailReviewFixture';
@@ -13,12 +14,10 @@ import SettingsPage from '../features/SettingsPage';
 import ImportPage from '../features/ImportPage';
 import DashboardPage from '../features/DashboardPage';
 import ImportReviewFixture from './ImportReviewFixture';
-import { Avatar, Badge, Brand, LeadName, Loading, Modal } from '../components/UI';
+import { Brand, LeadName, Loading, Modal } from '../components/UI';
 import LeadBlade from '../components/LeadBlade';
-import LeadPage from '../components/LeadPage';
-import Assignment from '../components/Assignment';
+import LeadPage, { LeadToolbar } from '../components/LeadPage';
 import LeadScore, { ScoreBadge } from '../components/LeadScore';
-import { ChevronLeft, Pencil } from 'lucide-react';
 import { LeadForm, CallForm, TaskForm } from '../components/Forms';
 import TaskEditForm from '../components/TaskEditForm';
 import { demoData } from '../lib/demo';
@@ -40,6 +39,8 @@ import '../material/base.css';
 import '../material/controls.css';
 import '../material/shell.css';
 import '../material/workspaces.css';
+import '../material/lead-avatars.css';
+import LeadStagePicker from '../components/LeadStagePicker';
 import '../material/dashboard.css';
 import '../material/settings.css';
 import '../material/personalization.css';
@@ -171,6 +172,7 @@ function AdminReview() {
   const [headerLead, setHeaderLead] = useState({
     ...formSamples.leads[0],
     id: 'synthetic-header',
+    avatarId: null as string | null,
     name: 'Asha Raman',
     company: 'Northstar Buildworks',
     assignedToUid: null as string | null,
@@ -189,7 +191,7 @@ function AdminReview() {
       () => {
         const fields=structuredClone(defaultFieldOptions);
         const query=new URLSearchParams(location.search);
-        if(['lead-form-selects','settings'].includes(query.get('preview') || ''))fields.customFields.push({id:'cf_preview_product',label:'Product',type:'select',options:['Sample board','Sample panel'],required:false,deleted:false});
+        if(['lead-form-selects','settings'].includes(query.get('preview') || ''))fields.customFields.push({id:'cf_preview_product',label:'Product',type:'multiSelect',options:['Sample board','Sample panel'],required:false,deleted:false});
         if (query.get('preview') === 'lead-form-multi-select') {
           fields.customFields.push({
             id: 'cf_preview_product', label: 'Product', type: 'multiSelect',
@@ -285,13 +287,17 @@ function AdminReview() {
           'Device registration is disabled in the local design preview.',
         );
       if (key === '/field-options') {
-        if (method !== 'GET')
-          setConfig((old) => ({ ...old, ...body, version: old.version + 1 }));
-        return {
-          ...config,
-          ...body,
-          version: config.version + Number(method !== 'GET'),
-        };
+        if (method === 'GET') return config;
+        const { renameChoice, expectedVersion: _, ...changes } = body;
+        const next = { ...config, ...changes, version: config.version + 1 };
+        if (renameChoice) {
+          next.customFields = config.customFields.map(field =>
+            field.id === renameChoice.fieldId ? { ...field,
+              options: field.options.map(option => option === renameChoice.from ? renameChoice.to : option) } : field);
+          next.choiceRename = { status: 'Completed', updatedLeads: 2 };
+        }
+        setConfig(next);
+        return next;
       }
       if (method !== 'GET') {
         if (values[key])
@@ -310,13 +316,6 @@ function AdminReview() {
     },
     [config],
   );
-  const headerRequest = useCallback(async (path: string, method = 'GET', body?: any) => {
-    if (path === '/leads/synthetic-header/assignment' && method === 'PATCH') {
-      setHeaderLead((old) => ({ ...old, assignedToUid: body.assignedToUid }));
-      return {};
-    }
-    return request(path, method, body);
-  }, [request]);
   if (new URLSearchParams(window.location.search).get('preview') === 'lead-score') {
     return <main className="page-body" style={{ maxWidth: 700 }}>
       <div className="panel">
@@ -336,7 +335,10 @@ function AdminReview() {
     const overlay = new URLSearchParams(window.location.search).has('overlay');
     const identity = (
       <div className="detail-profile">
-        <Avatar name={headerLead.name}/>
+        <LeadAvatarEditor lead={headerLead} editable onSave={async choice => {
+          setHeaderLead(old => ({ ...old, avatarId: choice.avatarId, version: old.version + 1 }));
+          return 'confirmed';
+        }} />
         <h2><LeadName name={headerLead.name} detail/></h2>
         <LeadHeaderContext
           company={headerLead.company}
@@ -349,10 +351,7 @@ function AdminReview() {
         {overlay && <div className="lead-header-score"><span>Lead score</span><ScoreBadge/></div>}
       </div>
     );
-    const toolbar = <>
-      <button className="text-button" aria-label="Back to leads"><ChevronLeft size={16}/><span className="lead-action-label">Back to leads</span></button>
-      <button className="button detail-edit-button" aria-label="Edit lead"><Pencil size={16}/><span className="lead-action-label">Edit lead</span></button>
-    </>;
+    const toolbar = <LeadToolbar onBack={() => history.back()} onEmail={() => window.location.assign('/design-admin.html?preview=email')} onEdit={() => window.location.assign('/design-admin.html?preview=lead-form-selects')} />;
     return <>
       <div className="review-admin-banner">Fictional lead header · in-memory preview only</div>
       {overlay ? (
@@ -367,14 +366,17 @@ function AdminReview() {
                 {config.values.stage.map(stage=><option key={stage}>{stage}</option>)}
               </select>
             </div>
-            <Assignment compact lead={headerLead} request={headerRequest} onSaved={async()=>{}}/>
+            <div className="lead-assignment-summary"><h3>Assigned to</h3><span>Unassigned</span></div>
           </>}
         ><p className="notice">Synthetic layout preview. No customer records or live API calls.</p></LeadBlade>
       ) : (
         <div className="leads-page">
           <LeadPage toolbar={toolbar} identity={identity} workflow={<>
             <div className="lead-header-score"><span>Lead score</span><ScoreBadge/></div>
-            <div className="detail-section"><h3>Sales stage</h3><Badge stage={headerLead.stage}/></div>
+            <div className="detail-section"><h3>Sales stage</h3>
+              <LeadStagePicker label="Sales stage" stage={headerLead.stage} stages={config.values.stage}
+                busy={false} onChange={stage => setHeaderLead(old => ({...old,stage}))} />
+            </div>
             <div className="lead-assignment-summary"><h3>Assigned to</h3><span>Unassigned</span></div>
           </>}>
             <p className="notice">Synthetic layout preview. No customer records or live API calls.</p>

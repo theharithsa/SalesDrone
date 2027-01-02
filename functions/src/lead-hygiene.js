@@ -1,3 +1,4 @@
+import { leadPicture } from './lead-avatars.js';
 import { DAY_MS, HOUR_MS } from './durations.js';
 import { isoNow } from './clock.js';
 import { z } from "zod";
@@ -231,6 +232,8 @@ export async function stepHygiene({
             "email",
             "countryCode",
             "assignedToUid",
+            "avatarId",
+            "photoId",
             "archived",
             "version",
           ],
@@ -247,6 +250,7 @@ export async function stepHygiene({
           accessible.push({
             id: ids[i],
             version: lead.version,
+            ...leadPicture(lead),
             name: lead.name || "",
             company: lead.company || "",
           });
@@ -311,6 +315,7 @@ export async function stepHygiene({
         ref = {
           id: leadId,
           version: lead.version,
+          ...leadPicture(lead),
           name: lead.name || "",
           company: lead.company || "",
           stage: lead.stage || "",

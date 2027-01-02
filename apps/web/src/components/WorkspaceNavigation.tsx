@@ -4,12 +4,14 @@ import {
   UsersRound,
   Building2,
   ListTodo,
+  CalendarDays,
   Bell,
   Mail,
   Upload,
   ShieldCheck,
   Sparkles,
   Users,
+  Settings,
   ChevronDown,
 } from "lucide-react";
 export const navigationGroups = [
@@ -21,6 +23,7 @@ export const navigationGroups = [
       { id: "leads", label: "Leads", icon: UsersRound },
       { id: "companies", label: "Companies", icon: Building2, access: "leads:read" },
       { id: "tasks", label: "Tasks", icon: ListTodo },
+      { id: "calendar", label: "Calendar", icon: CalendarDays, access: "leads:read" },
       { id: "email", label: "Email", icon: Mail, access: "email-beta" },
       { id: "notifications", label: "Notifications", icon: Bell },
     ],
@@ -54,6 +57,7 @@ export const navigationGroups = [
         icon: Upload,
         access: "imports",
       },
+      { id: "settings", label: "Settings", icon: Settings },
     ],
   },
 ] as const;

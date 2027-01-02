@@ -2,7 +2,9 @@
 
 ## Companies and workbook edits
 
-The directory reuses the lead company-name index. Opening it requests 30 projected lead records plus one lookahead, with a 100-row request ceiling before lookahead. A cursor seeks past the last company's key even if many leads belong to it. Search submits explicitly, and the first unfiltered page uses the member's 15-second in-memory read cache. Directory reads create zero documents and require no backfill. A reviewed workbook row with an exported ID uses one scoped lead lookup to identify its target. Changed contact keys and the comparison baseline are read separately. The emulator exercises the database query and staged update. Billed index reads and live usage depend on traffic.
+The directory reuses the lead company-name index. Opening it requests 30 projected lead records plus one lookahead, with a 100-row request ceiling before lookahead. Names-only cursors skip the last group. Summary cursors continue by lead ID within the group. Search submits explicitly, and the first unfiltered page uses the member's 15-second in-memory read cache. Directory reads create zero documents and require no backfill. A reviewed workbook row with an exported ID uses one scoped lead lookup to identify its target. Changed contact keys and the comparison baseline are read separately. The emulator exercises the database query and staged update. Billed index reads and live usage depend on traffic.
+
+Summaries add one projection of up to 121 pending tasks per batch of up to 30 visible lead IDs. At 121 matches, the service uses indexed counts per company within that batch, with up to four concurrent reads. At most 30 such aggregations are needed on the default page and 100 at maximum size, plus the usual access and settings checks. The 100-lead page reads up to 101 leads and four task projections. Aggregation charges depend on matching index entries. Separate search and continuation requests bypass the tab cache. No polling or per-row browser calls are added.
 
 ## Baseline and attribution
 
@@ -18,6 +20,14 @@ Firestore Standard lists 50,000 document reads and 20,000 writes per day in the 
 | Cloud Run ingress | Separate request hop, its own runtime and container artifacts. | Request-based billing and zero minimum instances. Compare billable instance time and request volume before and after rollout. Measure Cloud Build and Artifact Registry separately from Firestore. |
 
 The score example is a modeled operation count, including missing-document lookups. It is neither invoice data nor proof that this path caused the reported spike.
+
+## Android workspace cache
+
+The optional revision reuses the epochs read by the identity transaction and adds one point read of the requesting member's marker. A standard profile request, demo or non-reader adds none. In addition to existing session checks, a visible main screen makes up to 60 checks per hour including the usual Google verification, membership, policy and preference reads. That adds at most 60 marker reads per foreground hour for the timer alone. There is no background timer, collection scan, extra index, subscription or scheduled job.
+
+Each CRM transaction writes at most one small marker per distinct affected assignee or task recipient. A reassignment from A to B normally writes two markers. The existing task and business epoch documents include shared task and configuration versions. Field configuration can add one epoch write. No profile read advances a revision. These are modeled costs. Review actual per-route requests and Firestore usage after deployment.
+
+In the Android emulator ten consecutive unfiltered first-page calls used one HTTP request. Changes, expiry and explicit refresh fetch the latest data. The API v1 release checks cover scope changes, private task isolation, rollback, idempotent retries, emulator writes and the unchanged profile contract for existing clients. Verify two devices on the same account and check the production request rate after rollout.
 
 ## Browser cache contract
 
@@ -70,6 +80,16 @@ persistent read after the cursor is complete. First-time member activation
 can add two reads and up to three writes. Delivery volume can increase as
 more users receive mail. Existing daily caps and provider quotas still apply.
 
+### Product choice renames
+
+Each rename page uses up to two single-field indexed queries and returns at
+most 41 matching rows. It updates at most 40 leads, with existing lead
+freshness and index maintenance writes. The worker processes up to six
+pages per five-minute pass. The idle check adds one read per pass, about 288
+reads per day. No lead collection scan, per-lead polling, or new scheduled
+service is needed. Exact multi-select filters use the existing scoped residual
+scan of at most 1,000 records per page. Other indexed filters narrow that scan.
+
 ### Release announcement budget
 
 With announcements off, the existing email worker adds zero reads. When enabled,
@@ -95,3 +115,88 @@ resource requests are added.
 The existing worker reads at most six delivery jobs and two deletion jobs per
 run. Each deletion batch removes up to 40 messages. Beta permits up to 10 send
 attempts and accepts up to 60 inbound messages per UTC day. Sends count toward the existing shared 30-attempt email budget.
+
+### Shared lead artwork
+
+Avatars add no Firestore joins, indexes or scheduled reads to lead lists. A save
+reuses the existing scoped lead read, transaction, audit and revision writes,
+with one replay receipt and a bounded committed event. Avatar edits reuse lead
+source invalidation and preserve score evidence. Browser focus checks use the
+existing opt-in revision response, at one additional point read per focus or
+sign-in check. Public immutable artwork uses the browser cache and at most 25
+distinct in-flight loads per catalog version. The bundled previews total 27,378
+bytes before encoding and require no network requests.
+
+## Calendar task range budget
+
+Calendar ranges reuse the task list's existing dueAt/id indexes and request
+limits. Each page scans at most `limit + 1` task documents and batch-reads
+at most `limit` distinct linked leads and `limit` responsible members, plus
+existing request policy reads. The default page bound is 91 documents before
+policy reads and index-entry billing. A small date envelope also covers
+legacy ISO timestamps saved with explicit offsets. Out-of-window candidates
+are discarded before any associated records are read. All pages are read-only.
+Measure total pages and billed reads for a dense Calendar window in pre-prod
+with the synthetic client in #274.
+
+A requested iCalendar snapshot reads up to 101 tasks and 100 distinct
+lead policy records, plus membership and workspace policy checks. Scope and
+projection are checked together in a read-only transaction. No background
+fetch, credential delivery, scheduler or Firestore write is added.
+
+## Profile activity budget
+
+The existing call write reuses its preference read. It adds one summary read
+and one write inside the call transaction. A shared completion adds a two-
+document batch read and one summary write. No other activity adds these
+operations. Opening Profile reads the two documents plus existing auth and
+policy reads. One aggregate document per member retains up to 98 daily counts
+and historical streak totals. No new listener, scheduled job, index or
+backfill. Measure actual reads and transaction retries in pre-prod before
+promoting v2.19.0.
+
+### Calendar feed budget
+
+Per refresh, budget one lookup for an unknown well-formed link. Valid links
+read the gate, owner, membership and policy plus the existing indexed 30-day
+query (101 candidate limit, at most 100 distinct leads). A 304 saves bytes,
+not database reads. No fetch writes, scheduler or new worker. A shared limit
+of 60 requests per minute per API instance bounds bursts. Measure actual
+provider refresh intervals and reads before production approval.
+
+On 26 December 2026 IST, Query Explain in the isolated preprod database
+charged one minimum read for an empty owner window and 35 document reads
+on each of two 35-task queries. Both charged zero index entry reads. These
+are task-query costs alone. All temporary fixtures were removed. For a
+valid refresh budget five point reads (token, gate, owner, member and
+workspace), the query, one read per distinct linked lead and the field
+dictionary when leads are projected. With 100 tasks and one shared lead,
+budget 107 reads before retries. Even an unchanged ETag needs current
+permissions. Measure actual provider polling separately before rollout.
+
+## Workspace tables and lead data
+
+The choice dictionary adds a settings read to independent choice-backed queries. Transactions share a snapshot. The tables only request another page near their last row. Photo downloads start on visibility and use private file reads. One authenticated content request starts per visible mounted photo, up to 128 KiB each. Toggling illustrations does not repeat that request. Shared summaries reuse authorized rows. Initials need no network reads. Previewing the crop is local. Saving uses the existing reservation and content requests followed by a workspace refresh.
+
+Table filter suggestions use the field catalog, permitted member directory and
+source values already in memory. Typing, arrow navigation and editing a draft
+add zero backend reads and writes. Apply uses the existing paged list request.
+Global search can still scan up to ten sparse pages before the next continuation.
+
+Serial numbers and Back navigation use the mounted worksheet with no new API
+requests for positioning. An existing detail refresh after an edit or revision
+revalidates the loaded results instead of truncating them to the first 30.
+It can request up to 100 results per call and stops at the previous result
+count or request budget. For example, refreshing 144 loaded leads takes two
+requests on a dense list. Sparse queries can return fewer matches and retain
+a continuation. No new polling, persistent storage or writes are required.
+
+For v2.22.0, opening Subscribe adds two status reads (owner and gate) beyond
+authentication. The closed dialog makes none. Keep the shared 60 requests per
+minute per API instance pending evidence. Over at least 24 hours record peak
+one-minute requests per instance, 429 counts, conditional refreshes, query
+sizes and billed reads. Include invalid traffic and retries. For example,
+20 members polling three clients simultaneously could consume all 60 slots.
+This is a burst scenario, not a measured rate. Hold activation if the peak
+leaves insufficient headroom or exceeds the read budget. Review per-link
+fairness before increasing the shared ceiling.

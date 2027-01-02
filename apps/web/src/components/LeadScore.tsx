@@ -31,6 +31,11 @@ export function ScoreBadge({ score }: { score?: any }) {
       }
     >
       <ScoreRing value={display.score} />
+      {display.score !== null && (
+        <span aria-hidden="true" className="score-meter">
+          <span style={{ width: display.score + '%' }} />
+        </span>
+      )}
       {score?.hasRisk ? <ShieldAlert size={12} aria-hidden="true" /> : null}
       {display.score === null ? '—' : display.score}
       <small>{display.score === null ? 'Unscored' : '/100'}</small>

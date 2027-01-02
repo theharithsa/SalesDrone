@@ -5,13 +5,11 @@ description: "Maintain SalesDrone configurable field definitions/dropdowns, fiel
 
 # Workspace fields and preferences
 
-Read [the shared operating contract](../SHARED.md) before editing. Paths and commands
-are relative to the repository root. Inspect current source rather than assuming
-this map is an immutable schema or a standalone microservice.
+Read [the shared contract](../SHARED.md) first. Only illustrations switch off. Keep real photos, show initials otherwise and preserve saved reading styles.
 
 ## Responsibility and entry points
 
-Admin field edit or personal preference → schema/ownership/version validation → persisted configuration → shared controls and filters → downstream data validation.
+Field and preference changes preserve ownership and validation. [Profile activity](references/operations.md#private-profile-activity) owns private streak reads.
 
 - [functions/src/ai-settings.js](../../functions/src/ai-settings.js)
 - [apps/web/src/features/AIPersonalizationSettings.tsx](../../apps/web/src/features/AIPersonalizationSettings.tsx)
@@ -35,6 +33,7 @@ Admin field edit or personal preference → schema/ownership/version validation 
 - PATCH /api/v1/workspace-settings
 - GET /api/v1/ai-settings
 - PATCH /api/v1/ai-settings
+- GET /api/v1/me/activity
 - PATCH /api/v1/me
 - GET /api/v1/field-options
 - PATCH /api/v1/field-options
@@ -62,7 +61,7 @@ Leads Management groups Feature access, Field definitions, Field order, Lead pag
 
 ## Change and diagnosis
 
-Test current versus retired values, duplicate choices, type changes, essential-field removal, stale versions and optional hidden fields. If a dropdown differs across screens, inspect shared adapters before hardcoding another list.
+Test current versus retired values, duplicate choices, type changes, essential-field removal, stale versions and optional hidden fields. If a dropdown differs across screens, inspect shared adapters before hardcoding another list. Use permitted sections for desktop links. Check deep links.
 
 ## Verification
 
@@ -104,4 +103,4 @@ Field order and Lead page header are separate Admin controls on the versioned fi
 
 Align About cards to the section width. Limit the story text and illustration within the card.
 
-Admins can change active custom field types while keeping saved values and IDs. Validate replacements against the new type. Phone values accept seven to fifteen digits with an optional calling prefix.
+Replace one choice per save. Stable keys resolve active and archived records via settings/fields.choiceRefs. Preserve multi-select arrays.

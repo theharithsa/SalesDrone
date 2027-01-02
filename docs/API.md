@@ -1,6 +1,6 @@
 # SalesDrone API integration guide
 
-Application release **v2.16.0**, OpenAPI contract **1.40.0**. All application operations
+Application release **v2.17.0**, OpenAPI contract **1.42.0**. All application operations
 use `/api/v1`; version numbers for the app and contract are independent.
 
 - [Interactive Swagger portal](https://sales-drone-avinya.firebaseapp.com/api/docs)
@@ -13,11 +13,23 @@ Workspace lead-data reset is a separate Admin-only, previewed operation. Try it 
 real operations against the signed-in credential's workspace. Use synthetic test
 records for write experiments, and archive them afterward.
 
+## Checking for workspace changes
+
+Google clients can opt in with `GET /api/v1/me?includeCacheRevision=1`. Omit the parameter for the original response. Other values return HTTP 400. An active member with `leads:read` receives an opaque `workspaceRevision` string. The Google and App Check requirements for this endpoint are unchanged. Demo and non-reader profiles omit the field.
+
+Compare revisions only for the same verified session. A difference invalidates cached CRM reads. Fetch the affected screens with normal authorization. Never use this value as an access grant, concurrency version, cursor, or count. Keep a bounded refresh interval for time-based results, older deployments and changes outside the application transaction layer.
+
 ## Company directory and workbook updates
 
 GET /api/v1/companies requires leads:read and applies current lead scope. It returns distinct company keys and display names from active leads. Use the optional case-insensitive name prefix and opaque cursor to page. To list the leads for a company, pass a company exact filter to GET /api/v1/leads.
 
 POST /api/v1/leads/export includes each row’s id and version. In reviewed import update mode, send these as leadId and leadVersion on the corresponding row. A supplied ID must resolve within current access. Preview compares editable nonblank columns, canonicalizes sales stage names and requires explicit review for differing values on a stale version. Changes after review require a refreshed comparison before commit.
+
+## Edit lead details and assignment together
+
+Contract 1.50.0 adds optional `assignedToUid` to `PATCH /api/v1/leads/{id}`. Include the current `expectedVersion`. Omit the owner to leave it unchanged, pass an active member ID with lead access to reassign, or pass JSON null to unassign. Only Admins with both `leads:edit` and `assignments:write` can supply this field. Personal access tokens require both scopes. A UUID `Idempotency-Key` supports replay of the same assignment edit. The separate assignment route remains available.
+
+The response includes the updated lead. Reassignment cancels pending outreach and notifies the new owner. A missing permission (403), invalid assignee or missing contact restriction reason (400), or stale version or archived assignment (409) rejects the entire edit. Refresh before retrying a version conflict. Archiving remains a separate confirmed POST.
 
 ## Assign a new lead
 
@@ -38,6 +50,24 @@ digests and release announcements default to on. Saved false values retain
 the opt-out. A PATCH requires `expectedVersion`. Older clients can omit
 `releaseUpdates` to keep the current choice. Only Admins manage workspace
 delivery and event policy.
+
+## Product choices
+
+`GET /api/v1/field-options` reports an active Product or Products dropdown as
+`multiSelect`. Lead records can still contain a previously saved string. Read
+either a string or an array and submit an array for multiple selections. Related
+native client releases are managed independently.
+
+Admins can send `renameChoice: { fieldId, from, to }` on the existing
+`PATCH /api/v1/field-options` with the current `expectedVersion` and `values`.
+A successful rename updates matching saved selections, including archived leads.
+Contract 1.49.0 adds optional `GET /api/v1/companies?view=summary` for signed-in Google members with App Check and `leads:read`. Omit the view for the existing names-only response, including scoped tokens. An invalid view or cursor returns 400. Personal tokens cannot request summaries (403). A hidden company field returns no rows. Search by case-insensitive prefix with `search`.
+
+The limit applies to active leads in scope (default 30, maximum 100). Each row counts leads and pending shared tasks on that page. When `hasMoreLeads` is true, show a lower bound. Follow `nextCursor` with the same view and search. Merge the repeated key once, sum both counts and retain the newest call and associated name. Without calls, keep the first available name. Distinct assignments, including a mix with unassigned leads, set `multipleOwners` and clear the common UID. Restart on access or filter changes. The directory is a live read and pages can change between requests.
+
+Contract 1.48.0 resolves indexed choice keys to current labels on read, including custom multi-selects. Replacing one value in a list also renames that choice. Save removals separately. A completed rename can report zero physical lead rewrites. Earlier pending jobs must drain before editing. Duplicate or invalid values return 400 and stale settings return 409.
+
+File reservations optionally accept `category` (document, billing, kyc or photo). An active photo is referenced by `photoId`. Fetch content through the authenticated lead attachment endpoint. Existing file access and version checks apply.
 
 ## Choose authentication
 
@@ -262,6 +292,49 @@ task writes require lead edit access. Unlinked personal reminders retain their
 owner-only boundary. The activity and task pages have independent cursors for
 earlier records.
 
+## Calendar task ranges (contract 1.44.0)
+
+`GET /api/v1/tasks?view=accessible&dueFrom=2026-12-14&dueUntil=2026-12-21&dueTimezone=Asia%2FKolkata&state=Pending`
+returns the same Task page as the shared workspace list. Supply the three due
+parameters together for 1–42 calendar days. Include the first local day and
+exclude the last. An optional `state` selects Pending, Completed, or Cancelled.
+The due range cannot be combined with the weekly completion window.
+
+Use an active Google member session, App Check and `leads:read`. Shared rows
+require current lead access. A private reminder is visible only to its owner.
+The signed-in member’s scope, timezone, dates, and filters bind the cursor.
+The API sorts by stored due instant and task ID. Follow `nextCursor` even on
+empty pages. Malformed ranges and cursor mismatches return 400. Existing task
+list requests and PAT permissions are unchanged.
+
+## Private iCalendar snapshot (contract 1.45.0)
+
+`GET /api/v1/calendar/snapshot` downloads `salesdrone-tasks.ics` as
+`text/calendar` with `Cache-Control: no-store`. An active Google member with
+App Check and `leads:read` receives their own pending reminders and assigned
+lead tasks due in the next 30 days. The server rechecks lead scope, archives
+and outreach suppression. PATs cannot use this endpoint.
+
+Events contain generic summaries, stable opaque UIDs, UTC due instants and
+task revisions. The file is a snapshot. Importing it cannot subscribe the
+client to future updates. No eligible tasks returns 204. More than 100
+indexed candidates returns 413 rather than a partial calendar.
+See [iCalendar RFC 5545](https://www.rfc-editor.org/rfc/rfc5545).
+
+## Private profile activity (contract 1.46.0)
+
+`GET /api/v1/me/activity` returns the active Google member’s own
+`timezone`, `currentStreak`, `bestStreak` and `days`. The day list contains
+dates and counts for the last 13 calendar weeks, including the current week
+through today. No URL parameter selects another account. App Check and
+current membership apply. PATs cannot read the summary.
+
+Each committed manual lead call and completed shared lead task is counted
+on the actor’s then-current local date. Private reminders, imported records,
+corrections, automated actions and replayed mutations do not count. Nothing
+is backfilled. Earlier dates are preserved when members change timezone.
+The current streak counts consecutive active days through today or yesterday.
+
 ## Preferences: Book mode (contract 1.13.0)
 
 GET /api/v1/me returns preferences.bookMode (false for missing records). PATCH /api/v1/me accepts optional boolean bookMode together with the existing required timezone and appearance. Omitting bookMode preserves the stored value; false explicitly disables it. This additive field changes no role or capability. Only the verified active Google/App Check caller can update their own preferences; Personal Access Tokens cannot use this route, and uid/owner fields are rejected. No new endpoint, token scope or lead access is introduced. Book mode is independent from light/dark/system. Tests: book-mode.test.js and the real Auth/Firestore emulator scenario cover persistence, old-client omission, isolation, invalid payloads and denied access.
@@ -332,12 +405,12 @@ The managed Functions Framework can reject malformed JSON before this Express ap
 
 ## Exact match column filters
 
-Use `op: "exact"` for source, stage or an available custom dropdown (`cf_*`). This additive option compares saved strings literally, including case, spacing and Unicode; existing `equals` is unchanged. Unsupported fields/types return 400 FILTER. All Exact predicates are sent to Firestore along with archived/assignment scope. Exact queries use descending document-ID order and signed cursors; other conditions remain bounded residual filters. Continue sparse pages until nextCursor is null. Export uses the same filter semantics and permissions. No lead migration or new permission is required.
+Use `op: "exact"` for source, stage or an available custom choice field (`cf_*`). Multi-select matches any stored choice literally, including legacy single values. Multi-select predicates follow the bounded, scoped scan and can be combined to require multiple choices. This additive option compares saved strings literally, including case, spacing and Unicode; existing `equals` is unchanged. Unsupported fields/types return 400 FILTER. Exact single-value predicates are sent to Firestore along with archived/assignment scope. Indexed exact queries use descending document-ID order. Signed cursors support both indexed and residual conditions. Continue sparse pages until nextCursor is null. Export uses the same filter semantics and permissions. No lead migration or new permission is required.
 
 
 ### Multi-select lead fields
 
-Admins can create a field with `type: "multiSelect"` using `PATCH /field-options`, or convert an active `select` field in place with the same ID. Lead create, edit, bulk changes and read responses accept up to 30 distinct configured choice strings in a `customFields` array. A legacy scalar remains a valid single choice. Required fields need at least one choice. Existing retired choices may be kept on the same lead. Multi-select supports Equals, Contains, Starts with, Empty and Not empty filters. The existing bounded residual scan evaluates any selected choice; this change adds no index or permission.
+Admins can create a field with `type: "multiSelect"` using `PATCH /field-options`, or convert an active `select` field in place with the same ID. Lead create, edit, bulk changes and read responses accept up to 30 distinct configured choice strings in a `customFields` array. A legacy scalar remains a valid single choice. Required fields need at least one choice. Existing retired choices may be kept on the same lead. Multi-select supports Exact match, Equals, Contains, Starts with, Empty and Not empty filters. The existing bounded residual scan evaluates any selected choice; this change adds no index or permission.
 
 ## Import field setup and personal dashboard grouping
 
@@ -463,3 +536,35 @@ Thread detail can include sanitized `html` alongside `body`. List items may
 include a 160-character `preview`; full message bodies are only in detail
 responses. Every request applies current lead access and the existing Beta
 policy. The renderer is pinned to the queued message for retries.
+
+## Shared lead avatars
+
+Lead detail and authorized lead-list projections include nullable `avatarId`. Authorized linked lead summaries can include an optional `photoId`. Read its private attachment through the authenticated content endpoint. The shared photo takes precedence over icon preferences.
+Use `PATCH /api/v1/leads/{id}` with the current `expectedVersion` and an ID from
+`sd-01` through `sd-25`. Null selects the automatic icon. Omission preserves the
+selection. Send a UUID `Idempotency-Key` for replay and reconcile uncertain
+responses with a fresh authorized detail read. An archived lead must be restored
+before editing its avatar. See the [shared contract and rollout](LEAD-AVATARS.md).
+
+## Calendar subscription (contract 1.47.0, gated by environment)
+
+GET /api/v1/calendar/subscription returns enabled, active and version (initially 0).
+POST the action create, rotate or revoke and expectedVersion to that path with a
+UUID Idempotency-Key. Both require Google sign-in, App Check and active leads:read.
+Conflicts return 409. Only the initial successful creation or rotation returns
+a private url. Read status after a lost response and replace a lost link.
+Status and replay never reveal the URL. Revoke remains available while paused.
+The environment’s privacyVerified flag must be exactly true. Otherwise enabled
+is false, create and rotate return 404, and even conditional feed requests
+return 404. A stored link may still be active for revocation. A 429 response
+includes Retry-After in seconds. Signed-out management requests return 401.
+
+Providers use GET or HEAD on the issued HTTPS URL with no extra credentials.
+No queries, request bodies or writes. The fixed ingress for each environment strips
+the path credential and forwards a proof to the fixed calendar feed handler.
+Expect 200 text/calendar (including an empty calendar), 304 for a matching
+ETag after fresh access checks, 404 for unavailable links, 413 above the snapshot
+limit or 429 on throttling. The snapshot window and event privacy rules apply.
+Never reuse a validator across subscriptions. After rotation the old address
+returns 404, even with a previously valid validator. On activation, import the
+link as a subscription. Importing a downloaded file creates a separate copy.

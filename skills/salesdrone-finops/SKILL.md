@@ -22,6 +22,10 @@ Dashboard AI and push-test TTL add one eventual billed delete per expired docume
 
 Compare ingress billable instance time per request and SKU totals before and after request-based billing. Confirm both service and revision minimums are zero. Tenant searchability of ingress signals is a separate gate from cost measurement.
 
+## Android foreground checks
+
+Use the [Android workspace budget](../../docs/FINOPS.md#android-workspace-cache). Count the full profile request plus one opted-in marker read, and a write for each distinct affected assignee or recipient. Compare real dashboard and list requests with the foreground check rate.
+
 ## Transactional email budget
 
 The pilot caps daily delivery attempts, digest computations, Gemini calls,
@@ -30,3 +34,13 @@ pre-production billing and volume evidence described in [FinOps](../../docs/FINO
 before enabling production delivery.
 
 Email Beta uses paged reads and reuses the email worker and daily attempt cap. Budget and environment limits live in docs/FINOPS.md.
+
+For Companies, verify projected lead pages, batches of 30 lead IDs and the indexed count fallback for dense task sets against [the read budget](../../docs/FINOPS.md#companies-and-workbook-edits).
+
+Calendar conditional reads still pay for a fresh policy check and the task
+window. See the [measured query costs](../../docs/FINOPS.md#calendar-feed-budget)
+and compare active client polling rates before increasing the rollout.
+
+For subscriptions, measure peak requests per minute per instance, 429s and
+billed reads over 24 hours before activation. The shared 60-request limit
+does not establish capacity. Count conditional polls and retries.
