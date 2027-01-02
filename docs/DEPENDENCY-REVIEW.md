@@ -1,5 +1,26 @@
 # Reviewed dependency maintenance
 
+## Pending review for #399
+
+Dependabot alerts 56–61 affect both installs. The workspace override alone leaves
+a second minimatch under glob. Both locks now select minimatch 11.0.33 and
+@isaacs/nonrecursive-glob-match 1.1.15 for affected paths. The legacy ExcelJS
+glob 7 dependency keeps its compatible major. The affected glob paths use
+15.0.14, including rimraf in the separate Functions deployment. The workspace
+also updates js-yaml to 4.4.1 and the Firebase CLI tar override to 8.2.2.
+
+Check both clean installs using `npm audit` and
+`npm ls glob minimatch @isaacs/nonrecursive-glob-match tar js-yaml --all`.
+Run the release suite with the emulators, workbook round trip and API docs.
+Run the Functions install outside the workspace with Node 22. Tests that import
+web workbook code, the API portal or repository scripts also need their fixtures
+and test dependencies outside the installed Functions package.
+
+These updates change no routes, permissions, queries, schedules or telemetry.
+Before promotion check Firebase packaging and the deployed smoke tests in
+pre-production. After promotion reconcile the default-branch alerts and check
+whether #397 and #398 are superseded. Do not dismiss an alert based on local QA.
+
 ## v2.14.0 candidate
 
 [Issue #235](https://github.com/theharithsa/SalesDrone/issues/235) covers Dependabot alerts #1, #3, #7 and #8 and dependency PRs #154, #155, #156, #157 and #172. The candidate updates Firebase 13 and its CLI, Lucide 1, jsdom 31 and the Functions test dependency on protobufjs 8. Cloud SDK consumers continue to resolve their supported protobufjs 7 versions. The Firebase web SDK packages and jsdom require a newer Node version, so development and CI use Node 24.15.0 or later in the Node 24 series. The Functions runtime stays on Node 22.
