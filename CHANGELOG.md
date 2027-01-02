@@ -5,14 +5,11 @@ API contract versions track compatibility independently.
 
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
-## Pending security updates
-
-- Updated file matching, archive and YAML dependencies in the build tools and the Functions deployment package.
-
-
-
-
 ## [2.22.0] - 2027-01-03
+
+### Security
+- Update file matching, archive and YAML dependencies in the build tools and Functions package. Keep workbook imports and exports compatible.
+- Exclude private Calendar addresses from automatic production request logs. Keep status and timing on the sanitized route.
 
 ### Calendar
 - Calendar → Subscribe shows whether private links are available. Production subscriptions are paused. Download .ics still makes a one-time copy.
