@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { CalendarSync } from 'lucide-react';
 import { Modal } from '../components/UI';
 import { api } from '../lib/api';
-import { preproductionBuild } from '../lib/firebase';
 
 type Status = { active: boolean; enabled: boolean; version: number };
 type Action = 'create' | 'rotate' | 'revoke';
@@ -26,7 +25,6 @@ export function CalendarSubscription({ demo }: { demo: boolean }) {
     return () => { abort.abort(); secret.current = null; };
   }, [open, demo]);
 
-  if (!preproductionBuild && !demo) return null;
   function close() {
     if (busy) return;
     secret.current = null;

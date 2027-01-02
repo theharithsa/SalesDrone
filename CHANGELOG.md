@@ -5,8 +5,16 @@ API contract versions track compatibility independently.
 
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
+## [2.22.0] - 2027-01-03
 
+### Security
+- Update file matching, archive and YAML dependencies in the build tools and Functions package. Keep workbook imports and exports compatible.
+- Exclude private Calendar addresses from automatic production request logs. Keep status and timing on the sanitized route.
 
+### Calendar
+- Calendar → Subscribe shows whether private links are available. Production subscriptions are paused. Download .ics still makes a one-time copy.
+- Separate the two environments’ link addresses and log privacy checks. While paused, links stop refreshing and members can still revoke them.
+- Check rescheduling, completion, reopening and cancellation through the task API. Provider verification remains a separate release gate.
 
 ## [2.21.0] - 2026-12-26
 
@@ -52,8 +60,6 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 - See shared lead tasks and private reminders in Calendar’s Day, Week, Month and Agenda views in your saved timezone.
 - Download a one-time .ics file with your own pending tasks and reminders for the next 30 days. Events use generic titles to keep customer details private.
 - See your private activity grid and current and best streaks under Settings → Profile. Tracking starts with lead calls you log and shared tasks you complete after the update.
-
-## [Unreleased]
 
 ## [2.18.0] - 2026-12-13
 

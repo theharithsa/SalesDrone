@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "version": "2.22.0",
+  "summary": "Patch dependencies in both installs and ship the Calendar availability check with production subscriptions paused.",
+  "modules": [
+    "salesdrone-calendar",
+    "salesdrone-api-ingress",
+    "salesdrone-testing",
+    "salesdrone-observability",
+    "salesdrone-finops",
+    "salesdrone-product-guide",
+    "salesdrone-release-readiness",
+    "salesdrone-release"
+  ],
+  "documentation": [
+    "docs/SETTINGS.md",
+    "docs/API.md",
+    "docs/observability.md",
+    "docs/CALENDAR-ACCEPTANCE.md",
+    "docs/TECHNICAL.md",
+    "docs/FINOPS.md",
+    "README.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "docs/PRODUCT-GUIDE.md",
+    "docs/whats-new/releases.json",
+    "docs/DEPENDENCY-REVIEW.md"
+  ],
+  "settingsSections": [],
+  "api": {
+    "status": "changed",
+    "reason": "Enable existing management operations and guarded provider transport in both runtimes. No wire schema change.",
+    "contractVersion": "1.50.0",
+    "permissions": "Google sign-in, App Check and active leads:read for management. A valid link, current authorization and verified environment flag are required for refresh.",
+    "tests": [
+      "functions/test/calendar.test.js",
+      "functions/test/emulator.integration.js",
+      "services/ingress/test/gateway.test.js"
+    ]
+  },
+  "observability": {
+    "metrics": {
+      "status": "existing",
+      "reason": "Existing request count, status and duration dimensions remain unchanged. Never tag links or members.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "traces": {
+      "status": "existing",
+      "reason": "Keep the static feed route in both services. Verify with synthetic path and query markers.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "logs": {
+      "status": "existing",
+      "reason": "Only allowlisted route, duration, count and outcome. Check Cloud Logging exclusions and Dynatrace search results.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "businessEvents": {
+      "status": "existing",
+      "reason": "Link state changes retain the current audit path. Do not emit calendar content or new business events on reads.",
+      "tests": [
+        "functions/test/observability.test.js"
+      ]
+    },
+    "deploymentEvents": {
+      "status": "changed",
+      "reason": "The release pipeline records the exact commit and pre-production stage using the existing deployment markers.",
+      "tests": [
+        "tests/release-readiness.test.ts"
+      ]
+    }
+  },
+  "preDeployment": [
+    "unit-tests",
+    "types",
+    "emulator",
+    "api-contract",
+    "settings-docs",
+    "skill-tree",
+    "security-scan",
+    "production-build"
+  ],
+  "postDeployment": [
+    "live-version",
+    "live-contract",
+    "unauthenticated-denial",
+    "function-revisions",
+    "public-settings-guide",
+    "dynatrace-receipts"
+  ],
+  "manualVerification": "Check both clean installs, the workbook round trip, deployed services and GitHub alerts #56–61. Verify production subscriptions stay paused and run inert privacy controls. Provider, role, accessibility and polling checks remain open under #270, #273 and #274 in milestone #84. No activation before INS-219 passes. See docs/CALENDAR-ACCEPTANCE.md.",
+  "milestone": {
+    "number": 83,
+    "title": "v2.22.0 — Dependency security and paused Calendar subscriptions",
+    "issues": [
+      399
+    ],
+    "readiness": "ready"
+  },
+  "screenshots": [
+    "calendar-subscription-demo.jpg"
+  ]
+}

@@ -190,3 +190,13 @@ It can request up to 100 results per call and stops at the previous result
 count or request budget. For example, refreshing 144 loaded leads takes two
 requests on a dense list. Sparse queries can return fewer matches and retain
 a continuation. No new polling, persistent storage or writes are required.
+
+For v2.22.0, opening Subscribe adds two status reads (owner and gate) beyond
+authentication. The closed dialog makes none. Keep the shared 60 requests per
+minute per API instance pending evidence. Over at least 24 hours record peak
+one-minute requests per instance, 429 counts, conditional refreshes, query
+sizes and billed reads. Include invalid traffic and retries. For example,
+20 members polling three clients simultaneously could consume all 60 slots.
+This is a burst scenario, not a measured rate. Hold activation if the peak
+leaves insufficient headroom or exceeds the read budget. Review per-link
+fairness before increasing the shared ceiling.

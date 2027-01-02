@@ -35,7 +35,7 @@ In **Leads**, use **Columns** to arrange fields. Return from a lead to reopen th
 
 ## Security maintenance
 
-In v2.21.0, Download .ics saves a one-time copy of upcoming tasks. Download a fresh copy after schedule changes. Private subscriptions remain in pre-production. See the [Calendar checklist](docs/CALENDAR-ACCEPTANCE.md) for provider coverage and release requirements.
+Download .ics saves a one-time copy of upcoming tasks. Download a fresh copy after schedule changes. Production subscriptions are paused. See the [Calendar checklist](docs/CALENDAR-ACCEPTANCE.md) for provider coverage and release requirements.
 
 ## Why SalesDrone
 
@@ -313,10 +313,10 @@ pre-production verification and rollback.
 [Release announcement preview](site/assets/screenshots/email-release-announcement-demo.jpg) · [Weekly digest preview](site/assets/screenshots/email-weekly-branded-demo.jpg) · [Dark-mode preview](site/assets/screenshots/email-weekly-dark-demo.jpg)
 or [review the email preferences on a phone](site/assets/screenshots/email-preferences-demo.jpg).
 
-### Calendar subscriptions · pre-production preview
+### Calendar subscriptions
 
-Calendar → Subscribe connects a private schedule to another calendar app
-after the [privacy gate](docs/observability.md#calendar-link-verification)
-passes. Download .ics remains a separate one-time export. Never share a link.
+Calendar → Subscribe shows whether private links are available. When paused,
+new links and refreshes are blocked. The [privacy gate](docs/observability.md#calendar-link-verification)
+and [manual client checks](docs/CALENDAR-ACCEPTANCE.md) must pass before activation. Download .ics remains a separate one-time export. Never share a link.
 
 ![Calendar subscription preview using fictional data](site/assets/screenshots/calendar-subscription-demo.jpg)

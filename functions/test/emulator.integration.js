@@ -1631,7 +1631,7 @@ test('shared lead work and business-query results persist with actual Auth, Fire
  assert.ok(inRange.items.some(row => row.id === taskId && row.canManage && !row.canEditOwn));
  const beforeRange = (await req('get','/tasks?view=accessible&state=Pending&dueFrom=2029-12-31&dueUntil=2030-01-01&dueTimezone=Asia%2FKolkata').expect(200)).body;
  assert.ok(beforeRange.items.every(row => row.id !== taskId));
- const snapshotApp = createApp({store, calendarPreprod:true, now:()=> '2029-12-20T00:00:00Z', verifyToken:t=>auth.verifyIdToken(t,true)});
+ const snapshotApp = createApp({store, calendarEnvironment:'pre-production', now:()=> '2029-12-20T00:00:00Z', verifyToken:t=>auth.verifyIdToken(t,true)});
  const snapshot = (await request(snapshotApp).get('/api/v1/calendar/snapshot').set('Authorization','Bearer '+ownerToken).expect(200)).text;
  assert.match(snapshot, /DTSTART:20300101T100000Z/);
  assert.match(snapshot, /SUMMARY:SalesDrone task/);
@@ -2092,7 +2092,7 @@ test('Calendar provider refreshes recheck every permission and remain read-only 
     for (const [key, value] of changes) value ? tx.set(key, value) : tx.delete(key);
   });
   const rows = Array.from({ length: 101 }, (_, i) => [item(i), { ...task, id: uid + '-' + i }]);
-  const app = createApp({ store, calendarPreprod: true, now: () => at, verifyToken: t => auth.verifyIdToken(t, true) });
+  const app = createApp({ store, calendarEnvironment: 'production', now: () => at, verifyToken: t => auth.verifyIdToken(t, true) });
   const manage = (action, expectedVersion) => request(app).post('/api/v1/calendar/subscription')
     .set('Authorization', 'Bearer ' + token).set('Idempotency-Key', randomUUID()).send({ action, expectedVersion });
   const { serveCalendar } = await import('../src/calendar-subscription.js');
@@ -2126,6 +2126,9 @@ test('Calendar provider refreshes recheck every permission and remain read-only 
   try {
     const sub = (await manage('create', 0).expect(200)).body;
     proof = hash(new URL(sub.url).pathname.split('/').pop().split('.')[0]);
+    await write([[gate, { privacyVerified: false }]]);
+    await poll(404, 0);
+    await write([[gate, { privacyVerified: true }]]);
     const empty = await poll(200, 0);
     assert.doesNotMatch(empty.body, /VEVENT/);
     await write(rows.slice(0, 100));

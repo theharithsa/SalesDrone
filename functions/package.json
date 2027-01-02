@@ -1,6 +1,6 @@
 {
   "name": "@salesdrone/functions",
-  "version": "2.21.0",
+  "version": "2.22.0",
   "private": true,
   "type": "module",
   "main": "src/index.js",
@@ -33,7 +33,7 @@
   },
   "overrides": {
     "rimraf@5": {
-      "glob": "14.0.9"
+      "glob": "15.0.14"
     },
     "htmlparser2@10": {
       "domutils": "4.1.2"

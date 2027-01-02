@@ -40,3 +40,7 @@ For Companies, verify projected lead pages, batches of 30 lead IDs and the index
 Calendar conditional reads still pay for a fresh policy check and the task
 window. See the [measured query costs](../../docs/FINOPS.md#calendar-feed-budget)
 and compare active client polling rates before increasing the rollout.
+
+For subscriptions, measure peak requests per minute per instance, 429s and
+billed reads over 24 hours before activation. The shared 60-request limit
+does not establish capacity. Count conditional polls and retries.

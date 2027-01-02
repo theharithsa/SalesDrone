@@ -173,7 +173,7 @@ export function createApp({
   verifyToken,
   bootstrapAdminEmails = ADMIN_EMAILS,
   verifyAppCheck,
-  calendarPreprod = false,
+  calendarEnvironment = null,
   verifyPersonalTokenOwner = null,
   sendTest = async () => {},
   files = null,
@@ -248,10 +248,14 @@ export function createApp({
       next(error);
     }
   });
-  if (calendarPreprod) {
+  const calendarAvailable = ['pre-production', 'production'].includes(calendarEnvironment);
+  if (calendarAvailable) {
     const feedBudget = rateLimit({
       windowMs: 60_000, limit: 60, keyGenerator: () => 'feed', legacyHeaders: false,
-      handler: (_req, _res, next) => next(new AppError(429, 'RATE_LIMIT', 'Try again later')),
+      handler: (_req, res, next) => {
+        res.set({ 'Retry-After': '60', 'Cache-Control': 'private, no-store' });
+        next(new AppError(429, 'RATE_LIMIT', 'Try again later'));
+      },
     });
     app.get('/api/v1/calendar/feed', feedBudget, async (req, res, next) => {
       try {
@@ -2244,12 +2248,12 @@ export function createApp({
     });
   });
   route('get', '/calendar/subscription', 'leads:read', async req => {
-    if (!calendarPreprod) throw new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
+    if (!calendarAvailable) throw new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
     return subscriptionStatus(store, req.member.uid);
   });
   route('post', '/calendar/subscription', 'leads:read', async req => {
-    if (!calendarPreprod) throw new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
-    return changeSubscription(req, mutate);
+    if (!calendarAvailable) throw new AppError(404, 'NOT_FOUND', 'Calendar unavailable');
+    return changeSubscription(req, mutate, calendarEnvironment);
   });
   route('get', '/calendar/snapshot', 'leads:read', async (req, res) => {
     const events = await personalCalendarEntries(store, req.identity, now());

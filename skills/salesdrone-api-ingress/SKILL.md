@@ -80,8 +80,8 @@ check that a signed Resend receipt advances Delivery history to Delivered or
 Suppressed. A successful provider send can leave the app at Accepted when the
 gateway fails to forward the receipt headers.
 
-Calendar feed URLs are private credentials. Only pre-production accepts the
+Calendar feed URLs are private credentials. Each environment accepts the
 exact GET/HEAD path. Remove query/path secrets before tracing and send only
 a derived proof to the fixed upstream route. Strip spoofed proof and session
-headers. Verify the pre-production sink exclusions and live synthetic probes
+headers. Verify each environment’s sink exclusions and live synthetic probes
 before enabling link issuance. Keep sanitized status and duration.
