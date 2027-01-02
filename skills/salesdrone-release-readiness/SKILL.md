@@ -15,10 +15,7 @@ Resolve the intended behavior, defaults, personal/workspace scope, data exposure
 
 Audit both lockfiles after clean installs. Test the standalone Functions package outside the workspace on its declared Node runtime. Compare affected versions with GitHub alerts and recheck their resolution on main.
 
-Check nested dependency copies with `npm ls --all` after each clean install.
-For glob updates, check the nested minimatch under glob and the separate
-rimraf override in Functions. Keep legacy workbook dependencies on compatible
-majors and run the workbook round trip. See [dependency review](../../docs/DEPENDENCY-REVIEW.md).
+Inspect nested glob and minimatch copies with `npm ls --all`, including the Functions rimraf override. Run the [workbook and dependency checks](../../docs/DEPENDENCY-REVIEW.md).
 
 ## Before every version release
 
