@@ -75,6 +75,12 @@ tasks, members, invitations, dedupeKeys, imports/importChunks, requests, auditEv
 settings, leadScores, noteAnalyses, reminderDeliveries, telemetryOutbox, personalAccessTokens and rateLimits.
 Private user settings/devices/notifications/insights live under `users/{uid}`.
 
+The reminder worker sends one FCM message per eligible device. Web Push keeps
+its one-hour TTL. APNs uses an absolute expiry one hour after the send attempt
+and a generic alert without customer names or task content. The app resolves
+the existing destination with the signed-in user's access. Device registration,
+per-device receipts, retries, Firestore operations and telemetry are unchanged.
+
 Lead contact normalization supports duplicate checks while preserving original
 input. Sales stage, call outcome and disposition are separate concepts. Activities
 are chronological notes/calls; corrections retain revisions. Imported follow-up

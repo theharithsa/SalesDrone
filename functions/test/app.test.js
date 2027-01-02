@@ -571,6 +571,19 @@ test('reminder worker handles closed-app delivery and does not duplicate success
     1,
   );
   assert.equal(sent[0].data.body.includes('Customer'), false);
+  assert.match(sent[0].data.url, /^\/tasks\?task=.+/);
+  assert.deepEqual(sent[0].webpush.headers, { TTL: '3600', Urgency: 'normal' });
+  assert.deepEqual(sent[0].apns.headers, {
+    'apns-push-type': 'alert',
+    'apns-priority': '10',
+    'apns-expiration': String(Math.floor(Date.parse(s.now()) / 1000) + 3600),
+  });
+  assert.deepEqual(sent[0].apns.payload, {
+    aps: {
+      alert: { title: 'SalesDrone', body: 'You have a workspace update.' },
+      sound: 'default',
+    },
+  });
 });
 
 test('rescheduled/cancelled tasks and revoked users are not sent old reminders', async () => {

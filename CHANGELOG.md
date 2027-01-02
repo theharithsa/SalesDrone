@@ -9,8 +9,9 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 
 - Updated file matching, archive and YAML dependencies in the build tools and the Functions deployment package.
 
+## [Unreleased]
 
-
+- iPhone reminders use a generic lock-screen alert that expires after one hour. Opening the alert takes you to the related task or lead after access checks.
 
 ## [2.22.0] - 2027-01-03
 
