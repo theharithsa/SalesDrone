@@ -6,8 +6,9 @@ API contract versions track compatibility independently.
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
 
+## [Unreleased]
 
-
+- Updated file matching, archive and YAML dependencies in the build tools and the Functions deployment package.
 
 ## [2.22.0] - 2027-01-03
 
@@ -60,8 +61,6 @@ Confirm the published version and date in [GitHub Releases](https://github.com/t
 - See shared lead tasks and private reminders in Calendar’s Day, Week, Month and Agenda views in your saved timezone.
 - Download a one-time .ics file with your own pending tasks and reminders for the next 30 days. Events use generic titles to keep customer details private.
 - See your private activity grid and current and best streaks under Settings → Profile. Tracking starts with lead calls you log and shared tasks you complete after the update.
-
-## [Unreleased]
 
 ## [2.18.0] - 2026-12-13
 

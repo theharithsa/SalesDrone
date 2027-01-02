@@ -15,6 +15,11 @@ Resolve the intended behavior, defaults, personal/workspace scope, data exposure
 
 Audit both lockfiles after clean installs. Test the standalone Functions package outside the workspace on its declared Node runtime. Compare affected versions with GitHub alerts and recheck their resolution on main.
 
+Check nested dependency copies with `npm ls --all` after each clean install.
+For glob updates, check the nested minimatch under glob and the separate
+rimraf override in Functions. Keep legacy workbook dependencies on compatible
+majors and run the workbook round trip. See [dependency review](../../docs/DEPENDENCY-REVIEW.md).
+
 ## Before every version release
 
 For approved carryovers, reconcile the live milestone with the issue list before marking it ready. Keep deferred provider checks on the open issues. Verify the production feature stays off and exclude it from the announcement.

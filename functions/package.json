@@ -33,7 +33,7 @@
   },
   "overrides": {
     "rimraf@5": {
-      "glob": "14.0.9"
+      "glob": "15.0.14"
     },
     "htmlparser2@10": {
       "domutils": "4.1.2"
