@@ -5,6 +5,9 @@ API contract versions track compatibility independently.
 
 Confirm the published version and date in [GitHub Releases](https://github.com/theharithsa/SalesDrone/releases).
 
+## Pending security updates
+
+- Updated file matching, archive and YAML dependencies in the build tools and the Functions deployment package.
 
 ## [Unreleased]
 
