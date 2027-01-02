@@ -317,6 +317,6 @@ or [review the email preferences on a phone](site/assets/screenshots/email-prefe
 
 Calendar → Subscribe shows whether private links are available. When paused,
 new links and refreshes are blocked. The [privacy gate](docs/observability.md#calendar-link-verification)
-and manual client checks must pass before activation. Download .ics remains a separate one-time export. Never share a link.
+and [manual client checks](docs/CALENDAR-ACCEPTANCE.md) must pass before activation. Download .ics remains a separate one-time export. Never share a link.
 
 ![Calendar subscription preview using fictional data](site/assets/screenshots/calendar-subscription-demo.jpg)

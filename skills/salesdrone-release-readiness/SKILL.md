@@ -19,7 +19,7 @@ Inspect nested glob and minimatch copies with `npm ls --all`, including the Func
 
 ## Before every version release
 
-For approved carryovers, reconcile the live milestone with the issue list before marking it ready. Keep deferred provider checks on the open issues. Verify the production feature stays off and exclude it from the announcement.
+For approved carryovers, link the next milestone in the acceptance guide. Keep provider checks open. Match live scope to the release plan before marking it ready. Verify the flag stays off and never announce activation.
 
 1. Update affected module SKILL.md files with behavior, invariants, diagnosis and tests. Update skills/intent-map.json when routing changes; run skills:tree and skills:check.
 2. Explain every added/changed setting in docs/settings-reference.json: default, owner/scope, permission, API, behavior, effective timing, example and limits. Update the shared UI section catalog when navigation changes. Regenerate docs:settings; docs:check rejects stale references. Check the public guide as well as repository Markdown.

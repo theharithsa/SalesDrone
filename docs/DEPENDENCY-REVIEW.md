@@ -1,6 +1,6 @@
 # Reviewed dependency maintenance
 
-## Pending review for #399
+## v2.22.0 dependency changes (#399)
 
 Dependabot alerts 56–61 affect both installs. The workspace override alone leaves
 a second minimatch under glob. Both locks now select minimatch 11.0.33 and

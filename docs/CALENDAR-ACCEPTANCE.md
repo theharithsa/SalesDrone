@@ -68,6 +68,8 @@ Wait for each transition before making the next change. Record any alerts separa
 ## January 3 candidate and activation decision
 
 [Milestone 83](https://github.com/theharithsa/SalesDrone/milestone/83)
+covers the dependency fixes and the paused Calendar path. The January 10
+[verification milestone](https://github.com/theharithsa/SalesDrone/milestone/84)
 tracks #270, #273 and #274. Keep INS-217, INS-218 and INS-219 open.
 Production must remain paused. A PR, a passing emulator or a WebKit run
 cannot approve a provider, physical device or rollout.

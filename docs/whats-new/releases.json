@@ -1,9 +1,10 @@
 {
   "2.22.0": {
-    "summary": "Check calendar subscription availability in SalesDrone.",
+    "summary": "Calendar availability and security updates.",
     "emailHighlights": [
       "Open Calendar and choose Subscribe to check availability. Private links are paused for now.",
-      "You can still use Download .ics to save a one-time copy of your upcoming tasks and reminders."
+      "You can still use Download .ics to save a one-time copy of your upcoming tasks and reminders.",
+      "Security updates cover the tools SalesDrone uses to handle files and package the app."
     ]
   },
   "2.21.0": {

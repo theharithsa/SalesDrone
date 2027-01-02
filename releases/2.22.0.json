@@ -1,14 +1,16 @@
 {
   "schemaVersion": 1,
   "version": "2.22.0",
-  "summary": "Build an environment-specific Calendar subscription path and privacy checks. Production stays paused pending INS-219.",
+  "summary": "Patch dependencies in both installs and ship the Calendar availability check with production subscriptions paused.",
   "modules": [
     "salesdrone-calendar",
     "salesdrone-api-ingress",
     "salesdrone-testing",
     "salesdrone-observability",
     "salesdrone-finops",
-    "salesdrone-product-guide"
+    "salesdrone-product-guide",
+    "salesdrone-release-readiness",
+    "salesdrone-release"
   ],
   "documentation": [
     "docs/SETTINGS.md",
@@ -21,7 +23,8 @@
     "SECURITY.md",
     "CHANGELOG.md",
     "docs/PRODUCT-GUIDE.md",
-    "docs/whats-new/releases.json"
+    "docs/whats-new/releases.json",
+    "docs/DEPENDENCY-REVIEW.md"
   ],
   "settingsSections": [],
   "api": {
@@ -90,16 +93,14 @@
     "public-settings-guide",
     "dynatrace-receipts"
   ],
-  "manualVerification": "Follow docs/CALENDAR-ACCEPTANCE.md. Record build, signed-in roles, client refresh and revocation, iPhone Safari, VoiceOver, 24-hour cost and production log privacy separately. Do not activate or announce availability before INS-219 passes.",
+  "manualVerification": "Check both clean installs, the workbook round trip, deployed services and GitHub alerts #56–61. Verify production subscriptions stay paused and run inert privacy controls. Provider, role, accessibility and polling checks remain open under #270, #273 and #274 in milestone #84. No activation before INS-219 passes. See docs/CALENDAR-ACCEPTANCE.md.",
   "milestone": {
     "number": 83,
-    "title": "v2.22.0 — Calendar subscriptions and client verification",
+    "title": "v2.22.0 — Dependency security and paused Calendar subscriptions",
     "issues": [
-      270,
-      273,
-      274
+      399
     ],
-    "readiness": "planning"
+    "readiness": "ready"
   },
   "screenshots": [
     "calendar-subscription-demo.jpg"
